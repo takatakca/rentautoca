@@ -1,3 +1,5 @@
+- 2026-12-05 | Taktak | codex/rentauto-resume-audit-20261205 | active | Reprise : audit du HEAD 86aa49f, CI 47590285308, preuve Coolify des deux domaines, zéro véhicule/trajet, revue LC1 et Drive cutover | Consigner l'état complet et ouvrir une PR documentaire sans toucher aux données, secrets ni paiements
+
 # Work log
 
 - 2026-12-05 | Codex | codex/rentauto-release-20261205 | blocked on first real rental | Verified public baseline e7e24b9 and zero active cars/trips, corrected calendar failure handling and Coolify instructions | Verify CI and public revision, then execute LC1 with a real host, car and renter
