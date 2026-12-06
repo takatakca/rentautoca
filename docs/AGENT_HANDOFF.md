@@ -1,5 +1,11 @@
 # RENTAUTO.CA — AGENT HANDOFF
 
+## 2026-12-05 — Public rental verification
+
+Checked `e7e24b9d4454d086b049228c55d16d83e6189768`, [its CI](https://github.com/takatakca/rentautoca/actions/runs/42365789399), the signed release receipt, Drive cutover notes and the unfiltered public search. The dated search and discovery queries ignored calendar read errors. This change propagates those errors and offers a retry. Verify the exact candidate in CI and both public revision endpoints after deployment. An operator must coordinate the first real rental.
+
+Signed by Codex.
+
 ## 2026-11-07 — Sequential release checkpoint (current)
 
 Signature: Codex — ChatGPT Work.

@@ -1,5 +1,11 @@
 # RENTAUTO.CA — ARCHITECTURE DECISIONS
 
+## 2026-12-05 — Public rental verification
+
+On baseline `e7e24b9d4454d086b049228c55d16d83e6189768`, both public inventory queries could classify cars as available after a failed calendar read. Only a successful overlap lookup may establish availability. Preserve strict overlap comparisons so a return at the next pickup time does not block it. Surface a retry on lookup failure.
+
+Signed by Codex.
+
 ## 2026-11-07 — Sequential release checkpoint (current)
 
 Signature: Codex — ChatGPT Work.

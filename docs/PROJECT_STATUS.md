@@ -1,5 +1,11 @@
 # RENTAUTO.CA — PROJECT STATUS
 
+## 2026-12-05 — Public rental verification
+
+The unfiltered production search showed “No cars match your search”. A read-only aggregate found zero active vehicles in `rentauto.cars_public` and zero trips in `rentauto.trips`. The observed public revision was `e7e24b9d4454d086b049228c55d16d83e6189768`. Commercial acceptance remains blocked on a real listing and trip.
+
+Signed by Codex.
+
 ## 2026-11-07 — Sequential release checkpoint (current)
 
 Signature: Codex — ChatGPT Work.

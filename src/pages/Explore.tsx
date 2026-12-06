@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { getUnavailableCarIds } from "@/lib/availability";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
@@ -155,16 +156,9 @@ export default function Explore() {
         agg[r.car_id].n += 1;
       });
 
-      const unavailable = new Set<string>();
-      if (startDate && endDate) {
-        const { data: blocks } = await supabase
-          .from("availability_public")
-          .select("car_id")
-          .in("car_id", carIds)
-          .lt("start_at", endDate.toISOString())
-          .gt("end_at", startDate.toISOString());
-        (blocks || []).forEach((b) => unavailable.add(b.car_id));
-      }
+      const unavailable = startDate && endDate
+        ? await getUnavailableCarIds(carIds, startDate, endDate)
+        : new Set<string>();
 
       return carsData
         .filter((c) => !unavailable.has(c.id))
@@ -239,7 +233,7 @@ export default function Explore() {
     origin ? "Closest available first" : null,
     startDate && endDate ? `${format(startDate, "MMM d")}–${format(endDate, "MMM d")}` : null,
     filters.instant ? "Instant book" : null,
-    isLoading ? null : `${results.length} available`,
+    isLoading || isError ? null : `${results.length} available`,
   ]
     .filter(Boolean)
     .join(" · ");
@@ -279,7 +273,7 @@ export default function Explore() {
               setSheetOpen(false);
             }}
           >
-            Show {sortCars(applyFilters(cars || [], draftFilters), sort).length} cars
+            {isLoading || isError ? "Apply filters" : `Show ${applyFilters(cars || [], draftFilters).length} cars`}
           </Button>
         </div>
       </SheetContent>

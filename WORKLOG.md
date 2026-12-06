@@ -1,6 +1,6 @@
 # Work log
 
-- 2026-12-05 | Codex | codex/rentauto-release-20261205 | active | Verify public rental search and release evidence against main | Correct verified defects and run CI
+- 2026-12-05 | Codex | codex/rentauto-release-20261205 | blocked on first real rental | Verified public baseline e7e24b9 and zero active cars/trips, corrected calendar failure handling and Coolify instructions | Verify CI and public revision, then execute LC1 with a real host, car and renter
 
 - 2026-11-07 | Codex — ChatGPT Work | codex/sequential-release-20261107 | PR #43 merged; source verified | Integrate PR42, stamp uncached build revision, reconcile lockfile and retire obsolete MochaHost auto-trigger; five continuity files updated | Validate exact CI, deploy existing Coolify target and record public SHA; LC1 remains open
 

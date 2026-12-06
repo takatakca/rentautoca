@@ -8,7 +8,7 @@ Peer-to-peer vehicle rental marketplace for Canada, integrated with GROUPE TAKAT
 - Source of truth: this GitHub repository
 - Production branch: `main`
 - Frontend: React + TypeScript + Vite
-- Production runtime: cPanel Passenger on MochaHost
+- Production runtime: Coolify, running `node server.cjs` on port 3000
 - Shared identity/backend: TAKATAK Supabase
 - Payments and host payouts: Stripe / Stripe Connect
 
@@ -33,19 +33,11 @@ npm run lint
 
 ## Deployment model
 
-Production is deployed automatically from validated `main` commits.
+Rentauto CI validates typecheck, Edge Function source parity, lint, tests, the production build and both PostgreSQL suites. After the exact main commit passes CI, deploy it through the existing Rentauto application in Coolify with **Include Source Commit in Build** enabled.
 
-1. **Rentauto CI** runs typecheck, Edge Function source parity, lint, tests and the production build.
-2. A successful main CI run triggers **Deploy rentauto.ca to MochaHost**.
-3. The deploy workflow creates a SHA-stamped immutable artifact and preserves it in GitHub Actions.
-4. The artifact is uploaded over SSH to the MochaHost application root.
-5. Passenger binding for `rentauto.ca` is verified/self-healed before activation.
-6. The release is extracted to `releases/<git-sha>`.
-7. `CURRENT` is atomically changed to the new SHA and Passenger is restarted through `tmp/restart.txt`.
-8. Deployment succeeds only when the live `/healthz` response reports `ok=true` and the exact expected Git SHA.
-9. If verification fails, `CURRENT` is restored to the previous release.
+Verify `/healthz` returns `ok` and `/revision.txt` returns the exact main SHA on both `rentauto.ca` and `www.rentauto.ca`. Open the public vehicle search to check the client experience. The production receipts and rental acceptance procedure are in [the deployment log](docs/DEPLOYMENT.md) and [the LC1 runbook](docs/LC1_RUNBOOK.md).
 
-Do **not** run production frontend builds on MochaHost. GitHub Actions builds the artifact off-server.
+The MochaHost workflow is reserved for an explicitly approved manual fallback. Its Passenger probes and release pointer apply only to that host.
 
 ## Architecture boundaries
 
@@ -65,8 +57,8 @@ Canonical production function names use the `rentauto-*` prefix. See `docs/EDGE_
 ## Important production files
 
 - `.github/workflows/ci.yml` — validation pipeline
-- `.github/workflows/deploy-mochahost.yml` — immutable production deployment
+- `.github/workflows/deploy-mochahost.yml` — manual MochaHost fallback
 - `supabase/config.toml` — Edge Function JWT policy
 - `supabase/migrations/` — database authority and security changes
 - `docs/EDGE_FUNCTIONS.md` — Edge Function runtime guide
-- `docs/MOCHAHOST_DEPLOYMENT.md` — hosting/deployment notes
+- `docs/MOCHAHOST_DEPLOYMENT.md` — legacy hosting notes

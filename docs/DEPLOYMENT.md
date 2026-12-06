@@ -1,5 +1,11 @@
 # RENTAUTO.CA — DEPLOYMENT STATE
 
+## 2026-12-05 — Public rental verification
+
+The public revision returned HTTP 200 and `e7e24b9d4454d086b049228c55d16d83e6189768` on the apex. Its [main CI](https://github.com/takatakca/rentautoca/actions/runs/42365789399) passed. [PR #44](https://github.com/takatakca/rentautoca/pull/44#issuecomment-6705916978) identifies the Coolify production application. Verify both hostnames against the next merged SHA.
+
+Signed by Codex.
+
 ## 2026-11-07 — Sequential release checkpoint (current)
 
 Signature: Codex — ChatGPT Work.
