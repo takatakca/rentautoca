@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { getUnavailableCarIds } from "@/lib/availability";
 
 export interface DiscoveryCar {
   id: string;
@@ -51,15 +52,10 @@ export function useDiscoveryInventory(coords?: { lat: number; lng: number } | nu
       const now = new Date();
       const tomorrow = new Date(now.getTime() + 24 * 60 * 60 * 1000);
 
-      const [photosRes, reviewsRes, blocksRes] = await Promise.all([
+      const [photosRes, reviewsRes, blocked] = await Promise.all([
         supabase.from("car_photos").select("car_id, url").in("car_id", ids).order("sort_order"),
         supabase.from("reviews").select("car_id, rating_overall").in("car_id", ids),
-        supabase
-          .from("availability_public")
-          .select("car_id")
-          .in("car_id", ids)
-          .lt("start_at", tomorrow.toISOString())
-          .gt("end_at", now.toISOString()),
+        getUnavailableCarIds(ids, now, tomorrow),
       ]);
 
       const photoMap: Record<string, string> = {};
@@ -73,8 +69,6 @@ export function useDiscoveryInventory(coords?: { lat: number; lng: number } | nu
         ratings[r.car_id].sum += Number(r.rating_overall);
         ratings[r.car_id].count += 1;
       });
-
-      const blocked = new Set((blocksRes.data || []).map((b) => b.car_id));
 
       return carsData.map((c) => {
         const r = ratings[c.id];

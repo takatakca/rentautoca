@@ -54,11 +54,11 @@ const MONTREAL = { lat: 45.5019, lng: -73.5674 };
 
 export default function Home() {
   const { user, hasRole, displayName } = useAuth();
-  const { data: inventory, isLoading } = useDiscoveryInventory();
+  const { data: inventory, isLoading, isError, refetch } = useDiscoveryInventory();
   const { coords, status: geoStatus, request: requestGeo } = useNearbyLocation();
   const { items: recentlyViewed } = useRecentlyViewed();
 
-  const cars: DiscoveryCar[] = useMemo(() => inventory ?? [], [inventory]);
+  const cars: DiscoveryCar[] = useMemo(() => isError ? [] : inventory ?? [], [inventory, isError]);
 
   const nearby = useMemo(() => {
     const origin = coords ?? MONTREAL;
@@ -113,7 +113,7 @@ export default function Home() {
 
   return (
     <div className="pb-24 md:pb-0 overflow-x-hidden">
-      <EditorialHero availableToday={isLoading ? undefined : availableToday.length} />
+      <EditorialHero availableToday={isLoading || isError ? undefined : availableToday.length} />
 
       {/* SIGNED-IN STRIP */}
       {user && (
@@ -154,6 +154,13 @@ export default function Home() {
         </div>
       )}
 
+      {isError && (
+        <div className="container flex items-center gap-3 py-6" role="status">
+          <span>We couldn't check vehicle availability.</span>
+          <Button variant="outline" onClick={() => refetch()}>Retry</Button>
+        </div>
+      )}
+
       {/* NEAR YOU */}
       {!isLoading && nearby.length > 0 && (
         <div>
@@ -189,7 +196,7 @@ export default function Home() {
         />
       )}
 
-      {!isLoading && <OffersSection cars={cars} />}
+      {!isLoading && !isError && <OffersSection cars={cars} />}
 
       <CarRail title="Available this weekend" subtitle="No blocks on the calendar right now." cars={availableToday} seeAllHref={exploreUrl({})} />
       <CarRail title="Best value" subtitle="Lowest daily rates across active listings." cars={bestValue} seeAllHref={exploreUrl({ sort: "price_asc" })} />

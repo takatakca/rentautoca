@@ -1,5 +1,11 @@
 # RENTAUTO.CA — PRIORITY TASK QUEUE
 
+## 2026-12-05 — Public rental verification
+
+Baseline `e7e24b9d4454d086b049228c55d16d83e6189768` served an empty catalog. Validate the calendar-error correction in CI and on Coolify. With a consenting host, publish an approved vehicle and schedule a separate consenting renter for the [acceptance run](LC1_RUNBOOK.md). Record the payment, pickup, GPS stop, return and settlement evidence using redacted references.
+
+Signed by Codex.
+
 ## 2026-11-07 — Sequential release checkpoint (current)
 
 Signature: Codex — ChatGPT Work.

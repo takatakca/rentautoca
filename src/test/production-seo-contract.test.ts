@@ -24,10 +24,11 @@ describe("Rentauto production SEO contracts", () => {
     expect(marketing).not.toContain("Browse hundreds of cars");
   });
 
-  it("documents GitHub-to-MochaHost as the production deployment authority", () => {
-    expect(readme).toContain("GitHub Actions");
-    expect(readme).toContain("MochaHost");
-    expect(readme).toContain("CURRENT");
+  it("documents Coolify deployment and public release verification", () => {
+    expect(readme).toContain("Rentauto CI");
+    expect(readme).toContain("Production runtime: Coolify");
+    expect(readme).toContain("manual MochaHost fallback");
+    expect(readme).toContain("/revision.txt");
     expect(readme).not.toContain("Welcome to your Lovable project");
     expect(readme).not.toContain("Share -> Publish");
   });
