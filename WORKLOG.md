@@ -1,4 +1,4 @@
-- 2026-12-05 | Taktak | codex/rentauto-resume-audit-20261205 | active | Reprise : audit du HEAD 86aa49f, CI 47590285308, preuve Coolify des deux domaines, zéro véhicule/trajet, revue LC1 et Drive cutover | Consigner l'état complet et ouvrir une PR documentaire sans toucher aux données, secrets ni paiements
+- 2026-12-05 | Taktak | codex/rentauto-resume-audit-20261205 → PR pending | documented | Verified main 86aa49f, CI 47590285308, exact two-domain Coolify receipt, zero active inventory and LC1 blockers; appended audit + five continuity files; no runtime/DB/payment/secrets changed | Open documentation PR; await real consenting host/guest and approved LIVE payment/refund procedure
 
 # Work log
 
