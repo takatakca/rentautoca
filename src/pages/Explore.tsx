@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { getUnavailableCarIds } from "@/lib/availability";
@@ -375,12 +375,18 @@ export default function Explore() {
             action={{ label: "Retry", onClick: () => refetch() }}
           />
         ) : results.length === 0 ? (
-          <EmptyState
-            icon={Car}
-            title="No cars match your search"
-            description="Try a different city, widen your dates, or clear filters to see more options."
-            action={{ label: "Clear search", onClick: resetAll }}
-          />
+          <div>
+            <EmptyState
+              icon={Car}
+              title="No cars match your search"
+              description="Try a different city, widen your dates, or clear filters to see more options."
+              action={{ label: "Clear search", onClick: resetAll }}
+            />
+            <div className="mt-4 text-center">
+              <p className="text-sm text-muted-foreground">Have a vehicle to share? Apply to become a Rentauto host.</p>
+              <Button asChild variant="outline" className="mt-3"><Link to="/become-host">Become a host</Link></Button>
+            </div>
+          </div>
         ) : (
           <div className="grid grid-cols-1 gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
             {results.map((car, i) => (
