@@ -3,7 +3,7 @@ import { Car, Users, Clock, Sparkles, LifeBuoy, Phone } from "lucide-react";
 export function IncludedInPriceCard() {
   return (
     <div className="px-4 py-6">
-      <h2 className="text-xl font-bold mb-4">Included in the Price</h2>
+      <h2 className="text-xl font-bold mb-4">Before you book</h2>
 
       <h3 className="font-semibold mb-3">Convenience</h3>
       <div className="space-y-4 mb-6">
@@ -16,14 +16,14 @@ export function IncludedInPriceCard() {
         </div>
         <div className="flex items-start gap-3">
           <Users className="h-5 w-5 text-muted-foreground mt-0.5 shrink-0" />
-          <p className="font-medium">Add additional drivers for free</p>
+          <p className="font-medium">Check additional-driver eligibility and any applicable fees</p>
         </div>
         <div className="flex items-start gap-3">
           <Clock className="h-5 w-5 text-muted-foreground mt-0.5 shrink-0" />
           <div>
-            <p className="font-medium">30-minute return grace period</p>
+            <p className="font-medium">Check your agreed return time</p>
             <p className="text-sm text-success">
-              No need to extend your trip unless you're running more than 30 minutes late
+              Request any extension before the agreed return time.
             </p>
           </div>
         </div>
@@ -39,11 +39,11 @@ export function IncludedInPriceCard() {
         </div>
         <div className="flex items-start gap-3">
           <LifeBuoy className="h-5 w-5 text-muted-foreground mt-0.5 shrink-0" />
-          <p className="font-medium">Access to basic roadside assistance</p>
+          <p className="font-medium">Check roadside assistance in the applicable trip terms</p>
         </div>
         <div className="flex items-start gap-3">
           <Phone className="h-5 w-5 text-muted-foreground mt-0.5 shrink-0" />
-          <p className="font-medium">24/7 customer support</p>
+          <p className="font-medium">Report issues from your trip screen</p>
         </div>
       </div>
     </div>
