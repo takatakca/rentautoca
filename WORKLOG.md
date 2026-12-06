@@ -1,3 +1,5 @@
+- 2026-12-05 | Taktak | codex/rentauto-resume-audit-20261205 → PR #46 | CI pending | Verified main 86aa49f, CI 47590285308, exact two-domain Coolify receipt, zero active inventory and LC1 blockers; appended audit + five continuity files; no runtime/DB/payment/secrets changed | Wait for PR #46 CI; then keep LC1 blocked until real consenting host/guest and approved LIVE payment/refund procedure
+
 # Work log
 
 - 2026-12-05 | Codex | codex/rentauto-release-20261205 | blocked on first real rental | Verified public baseline e7e24b9 and zero active cars/trips, corrected calendar failure handling and Coolify instructions | Verify CI and public revision, then execute LC1 with a real host, car and renter

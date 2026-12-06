@@ -104,3 +104,8 @@ Main push ESLint gate now compares github.event.before with HEAD, not origin/mai
 
 ## 2026-10-16 full lint now mandatory
 - CI no longer uses `continue-on-error` on the full ESLint step, so any future lint errors block downstream deployment. This was enabled only after the previous run reported 0 errors (11 warnings) and deployed SHA `1a7b5098adbcab875bd41bc68d07ccf5f92ea71f` successfully via MochaHost run 38944889082.
+
+## 2026-12-05 — Reçu post-PR #45
+
+Le commit main `86aa49f80557c43317437ad39336ca90ee5ad43c` passe CI 47590285308. Le commentaire post-déploiement #45 (7448800539) atteste `/revision.txt` exact et sans cache sur `rentauto.ca` et `www.rentauto.ca`, accueil HTTP 200, `/healthz` ok sur les deux, bundles JS/CSS identiques. Coolify est la cible active; MochaHost reste un fallback manuel approuvé seulement. Pas de migration DB, Edge Function, secret ni opération client dans cette release. Le catalogue reste vide et LC1 non acceptée. Détails : `docs/RESUME_AUDIT_2026-12-05.md`. Signé Taktak.
+

@@ -210,3 +210,8 @@ Last completed task: fix CI changed TypeScript lint diff; main push now compares
 - **Blockers:** LC1 operational validation absent (current production Rentauto data was empty at recent read-only check), legacy issue #39 HTTP outbox intentionally uninstalled to prevent duplicate TAKATAK shared-DB writes; #40 former SSH intermittency.
 - **Access needed:** consented guest/host test accounts, operational Stripe/SMS/GPS environment; no secrets recorded.
 - **Exact next action:** inspect new CI full lint step and exact SHA web deploy; then resume work on LC1 production read-only readiness, booking/checkout validations, and backend authorization diagnostics.
+
+## 2026-12-05 — Reprise Taktak
+
+Repartir du HEAD `86aa49f80557c43317437ad39336ca90ee5ad43c`, run CI 47590285308 SUCCESS, reçu Coolify PR #45 commentaire 7448800539. Aucune PR ni issue ouverte au moment de l'audit. 0 compte/voiture/trajet/traceur selon agrégats read-only; catalogue public vide. La prochaine étape est l'acceptation LC1 avec un hôte, un véhicule et un invité réels consentants; pas de faux comptes ni véhicule fictif. Les paiements LIVE exigent une autorisation explicite de la procédure de paiement/remboursement. Les URLs n'ont pas pu être sondées depuis l'outil Web de cette session; le reçu GitHub post-déploiement est la preuve utilisée. Ne pas appliquer l'ancienne migration outbox ni activer une seconde voie de synchronisation. Détails : `docs/RESUME_AUDIT_2026-12-05.md`. Signé Taktak.
+
