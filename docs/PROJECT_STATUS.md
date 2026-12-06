@@ -110,3 +110,8 @@ Fixed CI changed-file lint: prior origin/main...HEAD comparison on push could be
 
 ## 2026-10-16 release lint enforced
 - Confirmed full-repository ESLint: 0 errors, 11 warnings at SHA `1a7b5098adbcab875bd41bc68d07ccf5f92ea71f`, all CI tests passed, MochaHost 38944889082 deployed exact SHA. Updated GitHub CI to enforce full `npm run lint` as blocking rather than continue-on-error. New commit result requires separate run verification.
+
+## 2026-12-05 — Reprise Taktak : audit de continuité
+
+HEAD vérifié `86aa49f80557c43317437ad39336ca90ee5ad43c` (PR #45). CI main run 47590285308 SUCCESS; reçu post-fusion #45 : 105 tests/16 fichiers, deux suites PostgreSQL, ESLint 0 erreur/11 avertissements. Le reçu 7448800539 confirme les deux domaines sur le SHA exact, `/healthz` ok, accueil 200 et bundles identiques. La recherche publique de Montréal affiche 0 disponible; agrégats read-only : 0 compte, 0 véhicule, 0 trajet, 0 traceur. LC1 reste non acceptée; aucune transaction ni opération réelle exécutée. Détails et limites dans `docs/RESUME_AUDIT_2026-12-05.md`. Signé Taktak.
+
