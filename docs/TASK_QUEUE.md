@@ -100,3 +100,14 @@ Issue #40: SSH authenticated but remote command channel rejected. GitHub build/t
 - [x] Resolve all 20 pre-existing ESLint errors, verify full lint exit 0 despite 11 nonblocking Fast Refresh warnings.
 - [x] Enforce full `npm run lint` in GitHub Actions, add regression check against continue-on-error bypass.
 - [ ] Verify new CI and deploy; remaining React warning cleanups are optional quality work; LC1 provider/customer real acceptance is still outstanding.
+
+## 2026-12-05 — Reprise Taktak : priorité commerciale LC1
+
+- [x] Reconfirmer HEAD, PR/issue, CI et reçu Coolify après PR #45.
+- [x] Relever l'état public et les agrégats d'inventaire en lecture seule.
+- [ ] Obtenir hôte et invité réels consentants; faire valider et publier un véhicule réel.
+- [ ] Exécuter LC1 LIVE après autorisation opérationnelle du montant et du remboursement : booking/webhook, prise en charge, GPS, retour, avis, remboursement/règlement et audit.
+- [ ] Après chaque changement : CI, SHA exact sur apex + www, santé et parcours public.
+
+Ne pas activer l'outbox HTTP secondaire ni la bascule backend historique; préserver les projections directes existantes. Voir `docs/RESUME_AUDIT_2026-12-05.md`. Signé Taktak.
+
