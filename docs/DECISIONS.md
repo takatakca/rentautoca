@@ -65,3 +65,14 @@ New changes should be append-only decisions with date, reasoning and tradeoffs. 
 21. **2026-10-16 remaining lint errors:** Replace concierge untyped tool-output shapes and unsafe ID access with bounded component props and explicit runtime type narrowing; use standard fetch signatures; fix preview timer binding. Promote `npm run lint` only after verifying all errors are actually cleared.
 
 22. **2026-10-16 full-repository ESLint quality gate:** After actual CI proved no remaining lint errors, make `npm run lint` blocking rather than advisory. Existing 11 React Fast Refresh warnings are nonfatal; changes must not introduce new ESLint errors.
+
+## 2026-12-05 — Reprise Taktak : décisions de sécurité
+
+- Le SHA déployé après PR #45 est `86aa49f80557c43317437ad39336ca90ee5ad43c`; se fier au reçu exact des deux domaines, pas à un simple CI vert.
+- Aucun véhicule/compte/trajet/traceur actif observé : pas d'acceptation commerciale LC1 possible à ce stade.
+- L'intégration directe Rentauto→TAKATAK reste la projection canonique; outbox HTTP secondaire désactivée. Ne pas appliquer la migration historique globale incompatible.
+- Le document Drive de cutover qui prescrit MochaHost et une variable d'approbation est historique et ne remplace pas la topologie Coolify vérifiée.
+- Pour cette reprise, LIVE seulement; pas de parcours Stripe test-mode. Aucun débit LIVE sans hôte/invité consentants et approbation explicite du montant/procédure de remboursement.
+
+Détails : `docs/RESUME_AUDIT_2026-12-05.md`. Signé Taktak.
+
