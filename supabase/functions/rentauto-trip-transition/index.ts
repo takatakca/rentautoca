@@ -95,11 +95,24 @@ Deno.serve(async (req: Request) => {
     return json({ granted: data });
   }
 
+  const transitionPayload = { ...payload } as Record<string, unknown>;
+  delete transitionPayload.consent_accepted_at;
+  if (action === "complete_check_in") {
+    if (transitionPayload.tracking_consent !== true) {
+      return json({ error: "Explicit tracking consent required" }, 409);
+    }
+    const { data: trip, error: tripError } = await admin.schema("rentauto").from("trips").select("guest_id").eq("id", tripId).maybeSingle();
+    if (tripError) return json({ error: "Trip verification failed" }, 503);
+    if (!trip || trip.guest_id !== authData.user.id) return json({ error: "Forbidden" }, 403);
+    transitionPayload.consent_accepted_at = new Date().toISOString();
+  }
+  delete transitionPayload.tracking_consent;
+
   const { data, error } = await admin.rpc("rentauto_transition_trip", {
     p_user_id: authData.user.id,
     p_trip_id: tripId,
     p_action: action,
-    p_payload: payload,
+    p_payload: transitionPayload,
   });
 
   if (error) {
