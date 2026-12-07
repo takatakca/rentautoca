@@ -12,6 +12,7 @@ const UUID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 const ACTIONS = new Set([
+  "gps_authorization",
   "start_check_in",
   "complete_check_in",
   "start_check_out",
@@ -83,6 +84,15 @@ Deno.serve(async (req: Request) => {
   const { data: authData, error: authError } = await admin.auth.getUser(token);
   if (authError || !authData.user) {
     return json({ error: "Unauthorized" }, 401);
+  }
+
+  if (action === "gps_authorization") {
+    const requested = (payload as Record<string, unknown>).granted;
+    if (requested !== undefined && typeof requested !== "boolean") return json({ error: "Invalid GPS choice" }, 400);
+    const client = createClient(supabaseUrl, Deno.env.get("SUPABASE_ANON_KEY") ?? "", { global: { headers: { Authorization: authHeader } }, auth: { persistSession: false, autoRefreshToken: false } });
+    const { data, error } = await client.rpc("rentauto_my_gps_authorization", { p_trip_id: tripId, p_granted: requested ?? null });
+    if (error) return json({ error: "GPS authorization failed" }, error.code === "42501" ? 403 : 500);
+    return json({ granted: data });
   }
 
   const { data, error } = await admin.rpc("rentauto_transition_trip", {
