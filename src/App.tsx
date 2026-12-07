@@ -1,4 +1,5 @@
 import { Suspense, lazy } from "react";
+import { SignupInvitation } from "@/components/SignupInvitation";
 import { GlobalPreferences } from "@/components/GlobalPreferences";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -84,6 +85,7 @@ const App = () => (
         <Sonner />
         <BrowserRouter>
           <GlobalPreferences />
+          <SignupInvitation />
           <RouteMeta />
           <Suspense fallback={<PageFallback />}>
             <Routes>
