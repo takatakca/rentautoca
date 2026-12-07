@@ -15,7 +15,7 @@ export default function Privacy() {
         <h2>Privacy policy</h2>
         <p>Rentauto.ca processes account information (name, email, phone, address, photo and protected credentials), verification information (licence, selfie, birth date), booking, payment and connection data to provide services, prevent fraud and meet legal obligations. Stripe processes cards; Rentauto does not store card numbers. Marketing requires separate consent.</p>
         <p>GPS location may support rental safety and management. Collection, duration, access and stopping conditions must be disclosed before activation; this policy is not consent to tracking.</p>
-        <p>Necessary information may be shared with the rental counterparty and providers including Stripe, Supabase and verification services. The shared TAKATAK Supabase project is configured in Western Europe; processing may occur outside Quebec and Canada. Retention depends on operational needs, disputes and legal obligations.</p>
+        <p>Necessary information may be shared with the rental counterparty and providers including Stripe, Supabase and verification services. The shared TAKATAK Supabase project is configured in Western Europe (EU West); providers may process information in additional jurisdictions outside Quebec and Canada. Retention depends on operational needs, disputes and legal obligations.</p>
         <p>For access, correction, portability, deletion or withdrawal of consent, contact Pierre Lévesque, privacy officer, at <a href="mailto:privacy@rentauto.ca">privacy@rentauto.ca</a>. Legal obligations may limit deletion. You may also complain to Quebec's Commission d'accès à l'information.</p>
       </section>
       <section id="es" lang="es">
