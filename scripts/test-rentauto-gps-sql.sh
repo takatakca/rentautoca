@@ -38,17 +38,36 @@ END $$;
 INSERT INTO rentauto.trip_handoff_snapshots VALUES ('00000000-0000-4000-8000-000000000001','check_in','00000000-0000-4000-8000-000000000002',now());
 DO $$ BEGIN
  IF (SELECT granted FROM rentauto.trip_gps_authorizations) IS DISTINCT FROM false THEN RAISE EXCEPTION 'reactivation failed'; END IF;
+ IF has_table_privilege('authenticated','rentauto.trip_gps_authorizations','INSERT,UPDATE,DELETE') OR has_table_privilege('anon','rentauto.trip_gps_authorizations','SELECT,INSERT,UPDATE,DELETE') THEN RAISE EXCEPTION 'authorization table exposed'; END IF;
  IF has_function_privilege('authenticated','public.rentauto_set_gps_authorization(uuid,boolean)','EXECUTE') THEN RAISE EXCEPTION 'setter exposed'; END IF;
 END $$;
 SQL
-# Concurrent revocation holds row lock while ingestion waits.
+# Concurrent revocation: hold transaction open until PostgreSQL confirms blocking.
 psql -X -v ON_ERROR_STOP=1 -c "SELECT public.rentauto_set_gps_authorization('00000000-0000-4000-8000-000000000001',true)"
-psql -X -v ON_ERROR_STOP=1 -c "BEGIN; SELECT public.rentauto_set_gps_authorization('00000000-0000-4000-8000-000000000001',false); SELECT pg_sleep(4); COMMIT;" &
-pid=$!
-trap 'kill "$pid" 2>/dev/null || true' EXIT
-sleep 1
-result=$(psql -X -At -v ON_ERROR_STOP=1 -c "SELECT public.rentauto_ingest_location('test','device',45,-73)->>'recorded'")
-wait "$pid"
-trap - EXIT
-[[ "$result" == false ]]
-echo "GPS smoke scenarios passed"
+tmp=$(mktemp -d)
+mkfifo "$tmp/control"
+exec 3<>"$tmp/control"
+PGAPPNAME=gps_revoke psql -X -qAt -v ON_ERROR_STOP=1 <"$tmp/control" >"$tmp/revoke" &
+rev=$!
+ing=
+trap 'kill "$rev" ${ing:-} 2>/dev/null || true; exec 3>&-; rm -rf "$tmp"' EXIT
+printf '%s\n' "BEGIN;" "SELECT public.rentauto_set_gps_authorization('00000000-0000-4000-8000-000000000001',false);" "SELECT 'ready';" >&3
+for i in $(seq 1 100); do
+  grep -qx ready "$tmp/revoke" && break
+  sleep 0.1
+done
+grep -qx ready "$tmp/revoke"
+PGAPPNAME=gps_ingest psql -X -At -v ON_ERROR_STOP=1 -c "SELECT public.rentauto_ingest_location('test','device',45,-73)->>'recorded'" >"$tmp/result" &
+ing=$!
+blocked=false
+for i in $(seq 1 100); do
+  blocked=$(psql -X -At -v ON_ERROR_STOP=1 -c "SELECT EXISTS (SELECT 1 FROM pg_stat_activity a JOIN pg_stat_activity b ON b.pid = ANY(pg_blocking_pids(a.pid)) WHERE a.application_name='gps_ingest' AND b.application_name='gps_revoke')")
+  [[ "$blocked" == t ]] && break
+  sleep 0.1
+done
+[[ "$blocked" == t ]]
+printf '%s\n' "COMMIT;" '\q' >&3
+wait "$rev"
+wait "$ing"
+[[ "$(cat "$tmp/result")" == false ]]
+echo "GPS smoke scenarios passed (blocking verified)"
