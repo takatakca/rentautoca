@@ -10,6 +10,7 @@ import { ErrorState } from "@/components/ui/error-state";
 import { ArrowLeft, MapPin, Calendar, Shield, AlertTriangle, KeyRound, LogOut, MessageCircle, CreditCard, Clock3 } from "lucide-react";
 import { format } from "date-fns";
 import { bookingRef } from "@/lib/dashboard-utils";
+import { GpsAuthorizationCard } from "@/components/tracking/GpsAuthorizationCard";
 import { LiveLocationCard } from "@/components/tracking/LiveLocationCard";
 import { TripReviewCard } from "@/components/trips/TripReviewCard";
 import { TripEvidenceCard } from "@/components/trips/TripEvidenceCard";
@@ -184,6 +185,8 @@ export default function TripDetail() {
           </CardContent>
         </Card>
       ) : null}
+
+      {trip.guest_id === user?.id && <GpsAuthorizationCard key={trip.id} tripId={trip.id} />}
 
       {["active", "check_out_pending"].includes(trip.status) && (
         <LiveLocationCard tripId={trip.id} showRoute />
