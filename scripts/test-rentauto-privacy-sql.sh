@@ -23,6 +23,8 @@ INSERT INTO rentauto.account_roles VALUES ('00000000-0000-4000-8000-000000000002
 SQL
 psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261208001500_rentauto_privacy_rights_intake.sql
 psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261208030000_rentauto_privacy_admin_workflow.sql
+psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261208032000_rentauto_visitor_consent_ledger.sql
+psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261208032500_rentauto_consent_denial_decision.sql
 psql -X -v ON_ERROR_STOP=1 <<'SQL'
 SET ROLE service_role;
 INSERT INTO rentauto.privacy_requests(auth_user_id,request_type,message,receipt_code)
@@ -70,16 +72,28 @@ EXCEPTION WHEN insufficient_privilege THEN
  NULL;
 END $$;
 SET ROLE service_role;
-INSERT INTO rentauto.privacy_consent_events(auth_user_id,purpose,decision)
+INSERT INTO rentauto.privacy_consent_events(auth_user_id,visitor_id,purpose,decision,source)
 VALUES
- ('00000000-0000-4000-8000-000000000001','optional_analytics','withdrawn'),
- ('00000000-0000-4000-8000-000000000001','optional_marketing','withdrawn'),
- ('00000000-0000-4000-8000-000000000001','optional_personalization','withdrawn');
+ ('00000000-0000-4000-8000-000000000001','11111111-1111-4111-8111-111111111111','optional_analytics','withdrawn','privacy-center'),
+ ('00000000-0000-4000-8000-000000000001','11111111-1111-4111-8111-111111111111','optional_marketing','withdrawn','privacy-center'),
+ ('00000000-0000-4000-8000-000000000001','11111111-1111-4111-8111-111111111111','optional_personalization','withdrawn','privacy-center'),
+ (NULL,'22222222-2222-4222-8222-222222222222','optional_analytics','denied','global-preferences'),
+ (NULL,'22222222-2222-4222-8222-222222222222','optional_marketing','denied','global-preferences'),
+ (NULL,'22222222-2222-4222-8222-222222222222','optional_personalization','denied','global-preferences'),
+ ('00000000-0000-4000-8000-000000000001','33333333-3333-4333-8333-333333333333','optional_analytics','granted','global-preferences'),
+ ('00000000-0000-4000-8000-000000000001','33333333-3333-4333-8333-333333333333','optional_marketing','granted','global-preferences'),
+ ('00000000-0000-4000-8000-000000000001','33333333-3333-4333-8333-333333333333','optional_personalization','granted','global-preferences');
 RESET ROLE;
-DO $$ BEGIN
+DO $ BEGIN
  IF (SELECT count(*) FROM rentauto.privacy_consent_events WHERE decision='withdrawn') <> 3 THEN
   RAISE EXCEPTION 'all optional withdrawals were not persisted';
  END IF;
-END $$;
+ IF (SELECT count(*) FROM rentauto.privacy_consent_events WHERE decision='denied' AND auth_user_id IS NULL AND visitor_id='22222222-2222-4222-8222-222222222222') <> 3 THEN
+  RAISE EXCEPTION 'anonymous refusal was not persisted';
+ END IF;
+ IF (SELECT count(*) FROM rentauto.privacy_consent_events WHERE decision='granted' AND auth_user_id IS NOT NULL) <> 3 THEN
+  RAISE EXCEPTION 'authenticated grant was not persisted';
+ END IF;
+END $;
 SELECT 'PRIVACY SQL SMOKE PASSED';
 SQL
