@@ -30,8 +30,6 @@ Deno.serve(async (req: Request) => {
    const receipt="RA-"+crypto.randomUUID().replaceAll("-","").slice(0,16).toUpperCase();
    const {data,error}=await admin.schema("rentauto").from("privacy_requests").insert({auth_user_id:user.id,request_type:requestType,message,receipt_code:receipt}).select("id,receipt_code,request_type,status,created_at").single();
    if(error||!data) { console.error("[rentauto-privacy-center] request write failed",error?.code??"unknown"); return json({error:"Could not submit request"},503); }
-   const {error:eventError}=await admin.schema("rentauto").from("privacy_request_events").insert({request_id:data.id,event_type:"received",actor_auth_user_id:user.id,details:{receipt_code:receipt}});
-   if(eventError) { console.error("[rentauto-privacy-center] receipt event failed",eventError.code); return json({error:"Request receipt could not be completed"},503); }
    return json({ok:true,request:data,acknowledgement:"Your request has been received. The privacy officer will review it."},201);
  }
  return json({error:"Unsupported action"},400);
