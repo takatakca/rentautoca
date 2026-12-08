@@ -79,3 +79,8 @@ verify_jwt = true
 # Server-to-server TAKATAK outbox delivery authenticates with its own secret.
 [functions.takatak-sync-outbox]
 verify_jwt = false
+
+# The endpoint manually validates the public API key; user-only actions verify the JWT,
+# while the consent ledger also accepts anonymous visitor decisions.
+[functions.rentauto-privacy-center]
+verify_jwt = false

@@ -1,3 +1,26 @@
+## 2026-12-08 — latest consent follow-up
+
+Latest code SHA: `39cf10164658420f53cf2a608056f29540737e8d` (the later commits d3403e3 and d6c30b8 moved consent copy initialization before the handler and recorded prior grant → withdrawal distinctly; this SHA adds the same-visitor grant/withdraw regression assertion). PR #48 remains draft. Exact-head CI run #48011865580 (PR) and #48011855414 (push) are queued; earlier full green run #48009293295 predates the anonymous visitor consent chain. No production migration or Edge deployment, no secrets/config changes, no payment. LIVE aggregate remains empty. Actual privacy request fulfilment, mobile QA, SMTP, live release verification and LC1 remain open. Next: inspect all exact-head CI jobs; repair failures; do not merge/deploy without Matt.
+
+## 2026-12-08 — Finalization checkpoint
+
+1. [ ] Verify every job in exact-head CI run #48010659794 for branch code checkpoint `6333e9495aa5419ce4554ca54f81302ceba2b569`; repair failures and rerun exact SHA.
+2. [ ] Review anonymous consent API manual authentication (public API key check plus JWT validation for account/admin actions); verify fail-closed UI and server-side ledger after staged deployment.
+3. [ ] Complete privacy-officer operational workflow: secure identity verification, export, correction, deletion/retention decision and auditable closure. Do not automate destructive deletion without an approved retention map.
+4. [ ] Complete mobile FR/EN/ES and accessibility QA; test visitor consent across refresh, tabs, sign-in/out and storage-disabled browsers.
+5. [ ] Certify SMTP from owner-approved relay settings and recipient test; secrets remain server-only.
+6. [ ] Owner-approved rollout in order: migrations, Edge Function, frontend; then exact-SHA /healthz + revision and real consent flow. No deployment before approval.
+7. [ ] LC1 real acceptance with consenting host + guest, real vehicle, verified SMS/identity, Stripe test failure/replay/refund, approved live $1 procedure/refund, GPS, check-in/out, review, settlement and reconciliation.
+8. [ ] Review Turo benchmark in `docs/COMPETITOR_TURO_CANADA.md`; decide photo-evidence depth and obtain insurer/legal approval for protection/roadside/cancellation terms.
+
+Code checkpoint before documentation commits: `6333e9495aa5419ce4554ca54f81302ceba2b569`; main: `209827b8157bf146476f1a188e7464f6df03fb40`; PR #48 remains draft. Current exact-head CI run #48010659794 was queued at last check. Earlier run #48009293295 passed 5/5 on merge candidate 26ccaf8, but it predates anonymous visitor-consent migrations and the latest trilingual consent UI; do not count it as certification of 6333e9495aa5419ce4554ca54f81302ceba2b569.
+
+Implemented on branch only: privacy-rights intake (access/rectification/deletion/portability), receipt/history, admin-only audited status workflow, FR/EN/ES privacy centre and admin queue, consent ledger for anonymous and authenticated visitors (grant/deny/withdraw distinct), fail-closed optional tools until consent write succeeds, and trilingual disclosure of the pseudonymous visitor identifier. Direct Rentauto→TAKATAK order projection minimization removes guest UUID, car ID, trip dates, pickup/return location and full pricing breakdown from shared collectedFields; customerReference is null. Disposable PostgreSQL tests cover these boundaries.
+
+Read-only LIVE aggregate on 2026-12-08: 0 Rentauto accounts, master-linked accounts, host roles, cars/active cars, approved drivers/hosts, payout-ready Connect accounts, active tracking devices, Stripe webhook events (processed or failed), paid/completed trips, reviews, incidents, disputes and projected orders. The live privacy tables and Edge Function are not deployed. No production migration, secret/config change, payment or deployment occurred.
+
+Remaining: exact-head CI; manual privacy-officer fulfilment of actual access/correction/deletion/portability (admin queue records disposition but does not autonomously export/delete); mobile QA; SMTP certification; staged owner-approved migration → Edge Function → frontend rollout and exact live SHA verification; LC1 with two genuinely consenting identities, real host/vehicle, SMS/identity, Stripe test/failure/replay/refund, approved live payment/refund procedure, GPS and completed return/review/settlement. Issue #41 is closed as not planned, but LC1 remains a release gate, not passed. The old HTTP outbox remains intentionally undeployed; direct projection is canonical. See `docs/COMPETITOR_TURO_CANADA.md` for the official competitor snapshot. No merge or deployment without Matt.
+
 # RENTAUTO.CA — PRIORITY TASK QUEUE
 
 ## 2026-12-05 — Public rental verification

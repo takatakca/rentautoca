@@ -9,6 +9,8 @@ import { Route, Maximize2 } from "lucide-react";
 
 const HIDDEN_PREFIXES = [
   "/cars/",
+  "/checkout/",
+  "/trips/",
   "/concierge",
   "/travel-planner",
   "/login",
@@ -28,14 +30,14 @@ export function ConciergeLauncher() {
   const { createThread } = useConciergeActions();
 
   useEffect(() => {
-    if (!open || threadId || !user) return;
+    if (!open || threadId || !user || HIDDEN_PREFIXES.some(p => pathname.startsWith(p))) return;
     if (threads && threads.length > 0) {
       setThreadId(threads[0].id);
       return;
     }
     if (!threads) return;
     void createThread().then(setThreadId);
-  }, [open, threadId, threads, user, createThread]);
+  }, [open, threadId, threads, user, createThread, pathname]);
 
   if (HIDDEN_PREFIXES.some((p) => pathname.startsWith(p))) return null;
 
