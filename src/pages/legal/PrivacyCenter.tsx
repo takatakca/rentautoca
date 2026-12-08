@@ -1,0 +1,51 @@
+import { useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
+
+type RequestType = "access" | "rectification" | "deletion" | "portability";
+const labels = {
+ fr: { title:"Centre de confidentialité", intro:"Exercez vos droits sur vos renseignements personnels. Votre demande est transmise au responsable, Pierre Lévesque.", type:"Type de demande", access:"Accès", rectification:"Rectification", deletion:"Suppression", portability:"Portabilité", details:"Précisions (facultatif)", submit:"Envoyer la demande", withdraw:"Retirer le consentement aux outils facultatifs", success:"Demande reçue. Conservez votre numéro de reçu :", withdrawn:"Retrait enregistré par le serveur.", login:"Connectez-vous pour envoyer une demande.", error:"La demande n'a pas pu être enregistrée. Réessayez plus tard." },
+ en: { title:"Privacy centre", intro:"Exercise your rights over your personal information. Your request is sent to privacy officer Pierre Lévesque.", type:"Request type", access:"Access", rectification:"Correction", deletion:"Deletion", portability:"Portability", details:"Details (optional)", submit:"Submit request", withdraw:"Withdraw optional tools consent", success:"Request received. Keep your receipt number:", withdrawn:"Withdrawal recorded by the server.", login:"Sign in to submit a request.", error:"The request could not be recorded. Please try again." },
+ es: { title:"Centro de privacidad", intro:"Ejerza sus derechos sobre sus datos personales. Su solicitud se envía al responsable de privacidad, Pierre Lévesque.", type:"Tipo de solicitud", access:"Acceso", rectification:"Rectificación", deletion:"Eliminación", portability:"Portabilidad", details:"Detalles (opcional)", submit:"Enviar solicitud", withdraw:"Retirar el consentimiento para herramientas opcionales", success:"Solicitud recibida. Guarde su número de recibo:", withdrawn:"Retirada registrada por el servidor.", login:"Inicie sesión para enviar una solicitud.", error:"No se pudo registrar la solicitud. Inténtelo más tarde." }
+};
+export default function PrivacyCenter() {
+ const { user, isLoading } = useAuth();
+ const langValue = typeof document !== "undefined" ? document.documentElement.lang : "fr";
+ const lang = (["en","es"].includes(langValue) ? langValue : "fr") as keyof typeof labels;
+ const t=labels[lang];
+ const [kind,setKind]=useState<RequestType>("access");
+ const [message,setMessage]=useState("");
+ const [busy,setBusy]=useState(false);
+ const [notice,setNotice]=useState("");
+ const [receipt,setReceipt]=useState("");
+ const submit=async()=>{
+  if(!user||busy)return;
+  setBusy(true);setNotice("");setReceipt("");
+  const {data,error}=await supabase.functions.invoke("rentauto-privacy-center",{body:{action:"submit_request",request_type:kind,message}});
+  if(error||!data?.ok){setNotice(t.error);}else{setReceipt(data.request.receipt_code);setNotice(t.success);setMessage("");}
+  setBusy(false);
+ };
+ const withdraw=async()=>{
+  if(!user||busy)return;
+  setBusy(true);setNotice("");
+  const {data,error}=await supabase.functions.invoke("rentauto-privacy-center",{body:{action:"withdraw_optional_consent",purpose:"optional_analytics"}});
+  if(error||!data?.ok){setNotice(t.error);}else{localStorage.setItem("rentauto-consent-v1","denied");window.dispatchEvent(new Event("rentauto-consent-change"));setNotice(t.withdrawn);}
+  setBusy(false);
+ };
+ return <main className="mx-auto w-full max-w-2xl space-y-5 px-4 py-8">
+  <header><h1 className="text-2xl font-semibold">{t.title}</h1><p className="mt-2 text-sm text-muted-foreground">{t.intro}</p></header>
+  {isLoading?<p>…</p>:!user?<p role="status">{t.login}</p>:<>
+   <section className="space-y-3 rounded-lg border p-4">
+    <label className="block text-sm font-medium" htmlFor="privacy-request-type">{t.type}</label>
+    <select id="privacy-request-type" className="w-full rounded border bg-background p-2" value={kind} onChange={e=>setKind(e.target.value as RequestType)}>
+     <option value="access">{t.access}</option><option value="rectification">{t.rectification}</option><option value="deletion">{t.deletion}</option><option value="portability">{t.portability}</option>
+    </select>
+    <label className="block text-sm font-medium" htmlFor="privacy-request-message">{t.details}</label>
+    <textarea id="privacy-request-message" maxLength={4000} rows={4} className="w-full rounded border bg-background p-2" value={message} onChange={e=>setMessage(e.target.value)}/>
+    <button type="button" disabled={busy} onClick={submit} className="rounded bg-primary px-4 py-2 text-primary-foreground disabled:opacity-50">{t.submit}</button>
+   </section>
+   <section className="rounded-lg border p-4"><button type="button" disabled={busy} onClick={withdraw} className="rounded border px-4 py-2 disabled:opacity-50">{t.withdraw}</button></section>
+  </>}
+  {notice&&<p role="status" aria-live="polite" className="text-sm">{notice} {receipt&&<strong>{receipt}</strong>}</p>}
+ </main>;
+}
