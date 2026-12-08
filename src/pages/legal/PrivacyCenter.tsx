@@ -19,20 +19,29 @@ export default function PrivacyCenter() {
  const [notice,setNotice]=useState("");
  const [receipt,setReceipt]=useState("");
  const [history,setHistory]=useState<Array<{id:string;request_type:string;status:string;receipt_code:string;created_at:string}>>([]);
- useEffect(()=>{ if(!user)return; supabase.functions.invoke("rentauto-privacy-center",{body:{action:"list_requests"}}).then(({data,error})=>{if(!error&&data?.ok)setHistory(data.requests??[]);}); },[user]);
+ const refreshHistory=async()=>{
+  if(!user)return;
+  const {data,error}=await supabase.functions.invoke("rentauto-privacy-center",{body:{action:"list_requests"}});
+  if(!error&&data?.ok)setHistory(data.requests??[]);
+ };
+ useEffect(()=>{ void refreshHistory(); },[user]);
  const submit=async()=>{
   if(!user||busy)return;
   setBusy(true);setNotice("");setReceipt("");
-  const {data,error}=await supabase.functions.invoke("rentauto-privacy-center",{body:{action:"submit_request",request_type:kind,message}});
-  if(error||!data?.ok){setNotice(t.error);}else{setReceipt(data.request.receipt_code);setNotice(t.success);setMessage("");}
-  setBusy(false);
+  try {
+   const {data,error}=await supabase.functions.invoke("rentauto-privacy-center",{body:{action:"submit_request",request_type:kind,message}});
+   if(error||!data?.ok){setNotice(t.error);}else{setReceipt(data.request.receipt_code);setNotice(t.success);setMessage("");await refreshHistory();}
+  } catch { setNotice(t.error); }
+  finally { setBusy(false); }
  };
  const withdraw=async()=>{
   if(!user||busy)return;
   setBusy(true);setNotice("");
-  const {data,error}=await supabase.functions.invoke("rentauto-privacy-center",{body:{action:"withdraw_optional_consent"}});
-  if(error||!data?.ok){setNotice(t.error);}else{localStorage.setItem("rentauto-consent-v1","denied");window.dispatchEvent(new Event("rentauto-consent-change"));setNotice(t.withdrawn);}
-  setBusy(false);
+  try {
+   const {data,error}=await supabase.functions.invoke("rentauto-privacy-center",{body:{action:"withdraw_optional_consent"}});
+   if(error||!data?.ok){setNotice(t.error);}else{try{localStorage.setItem("rentauto-consent-v1","denied");}catch{/* session-only fallback */}window.dispatchEvent(new Event("rentauto-consent-change"));setNotice(t.withdrawn);}
+  } catch { setNotice(t.error); }
+  finally { setBusy(false); }
  };
  return <main className="mx-auto w-full max-w-2xl space-y-5 px-4 py-8">
   <header><h1 className="text-2xl font-semibold">{t.title}</h1><p className="mt-2 text-sm text-muted-foreground">{t.intro}</p></header>
