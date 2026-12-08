@@ -16,6 +16,22 @@ Deno.serve(async (req: Request) => {
  let body:Record<string,unknown>;
  try { body=await req.json(); } catch { return json({error:"Invalid JSON"},400); }
  const action=body.action;
+ if(action==="admin_list_requests" || action==="admin_update_request") {
+   const {data:role,error:roleError}=await admin.schema("rentauto").from("account_roles").select("role").eq("auth_user_id",user.id).eq("role","admin").maybeSingle();
+   if(roleError||!role) return json({error:"Administrator access required"},403);
+   if(action==="admin_list_requests") {
+     const {data,error}=await admin.schema("rentauto").from("privacy_requests").select("id,auth_user_id,request_type,status,receipt_code,message,handler_note,created_at,updated_at,handled_at").order("created_at",{ascending:false}).limit(200);
+     if(error) return json({error:"Could not load privacy requests"},503);
+     return json({ok:true,requests:data??[]});
+   }
+   const requestId=String(body.request_id??"");
+   const status=String(body.status??"");
+   const note=typeof body.handler_note==="string"?body.handler_note.trim():"";
+   if(!/^[0-9a-f-]{36}$/i.test(requestId)||!["received","in_review","fulfilled","partially_fulfilled","declined"].includes(status)||note.length>4000) return json({error:"Invalid update"},400);
+   const {error}=await admin.schema("rentauto").rpc("admin_update_privacy_request",{p_request_id:requestId,p_status:status,p_handler_note:note,p_actor_user_id:user.id});
+   if(error) { console.error("[rentauto-privacy-center] admin update failed",error.code); return json({error:"Could not update request"},503); }
+   return json({ok:true});
+ }
  if(action==="list_requests") {
    const {data,error}=await admin.schema("rentauto").from("privacy_requests").select("id,request_type,status,receipt_code,created_at,updated_at").eq("auth_user_id",user.id).order("created_at",{ascending:false}).limit(50);
    if(error) return json({error:"Could not load request history"},503);
