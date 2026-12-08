@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 
@@ -10,8 +10,8 @@ const labels = {
 };
 export default function PrivacyCenter() {
  const { user, isLoading } = useAuth();
- const langValue = typeof document !== "undefined" ? document.documentElement.lang : "fr";
- const lang = (["en","es"].includes(langValue) ? langValue : "fr") as keyof typeof labels;
+ const [lang,setLang]=useState<keyof typeof labels>(() => (document.documentElement.lang === "en" || document.documentElement.lang === "es" ? document.documentElement.lang : "fr") as keyof typeof labels);
+ useEffect(() => { const sync=()=>setLang((document.documentElement.lang === "en" || document.documentElement.lang === "es" ? document.documentElement.lang : "fr") as keyof typeof labels); window.addEventListener("rentauto-language-change",sync); const observer=new MutationObserver(sync); observer.observe(document.documentElement,{attributes:true,attributeFilter:["lang"]}); return ()=>{window.removeEventListener("rentauto-language-change",sync);observer.disconnect();}; }, []);
  const t=labels[lang];
  const [kind,setKind]=useState<RequestType>("access");
  const [message,setMessage]=useState("");
