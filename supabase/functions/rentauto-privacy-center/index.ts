@@ -26,7 +26,7 @@ Deno.serve(async (req: Request) => {
  if(action==="record_optional_consent") {
    const visitorId=String(body.visitor_id??"");
    const decision=String(body.decision??"");
-   if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(visitorId)||!["granted","withdrawn"].includes(decision)) return json({error:"Invalid consent record"},400);
+   if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(visitorId)||!["granted","denied","withdrawn"].includes(decision)) return json({error:"Invalid consent record"},400);
    const purposes=["optional_analytics","optional_marketing","optional_personalization"];
    const rows=purposes.map(purpose=>({auth_user_id:user?.id??null,visitor_id:visitorId,purpose,decision,source:"global-preferences",policy_version:"2026-12-08"}));
    const {error}=await admin.schema("rentauto").from("privacy_consent_events").insert(rows);
