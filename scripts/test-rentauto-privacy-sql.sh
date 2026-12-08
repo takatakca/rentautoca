@@ -74,9 +74,9 @@ END $$;
 SET ROLE service_role;
 INSERT INTO rentauto.privacy_consent_events(auth_user_id,visitor_id,purpose,decision,source)
 VALUES
- ('00000000-0000-4000-8000-000000000001','11111111-1111-4111-8111-111111111111','optional_analytics','withdrawn','privacy-center'),
- ('00000000-0000-4000-8000-000000000001','11111111-1111-4111-8111-111111111111','optional_marketing','withdrawn','privacy-center'),
- ('00000000-0000-4000-8000-000000000001','11111111-1111-4111-8111-111111111111','optional_personalization','withdrawn','privacy-center'),
+ ('00000000-0000-4000-8000-000000000001','33333333-3333-4333-8333-333333333333','optional_analytics','withdrawn','privacy-center'),
+ ('00000000-0000-4000-8000-000000000001','33333333-3333-4333-8333-333333333333','optional_marketing','withdrawn','privacy-center'),
+ ('00000000-0000-4000-8000-000000000001','33333333-3333-4333-8333-333333333333','optional_personalization','withdrawn','privacy-center'),
  (NULL,'22222222-2222-4222-8222-222222222222','optional_analytics','denied','global-preferences'),
  (NULL,'22222222-2222-4222-8222-222222222222','optional_marketing','denied','global-preferences'),
  (NULL,'22222222-2222-4222-8222-222222222222','optional_personalization','denied','global-preferences'),
@@ -91,8 +91,11 @@ DO $$ BEGIN
  IF (SELECT count(*) FROM rentauto.privacy_consent_events WHERE decision='denied' AND auth_user_id IS NULL AND visitor_id='22222222-2222-4222-8222-222222222222') <> 3 THEN
   RAISE EXCEPTION 'anonymous refusal was not persisted';
  END IF;
- IF (SELECT count(*) FROM rentauto.privacy_consent_events WHERE decision='granted' AND auth_user_id IS NOT NULL) <> 3 THEN
+ IF (SELECT count(*) FROM rentauto.privacy_consent_events WHERE decision='granted' AND auth_user_id IS NOT NULL AND visitor_id='33333333-3333-4333-8333-333333333333') <> 3 THEN
   RAISE EXCEPTION 'authenticated grant was not persisted';
+ END IF;
+ IF (SELECT count(*) FROM rentauto.privacy_consent_events WHERE decision='withdrawn' AND visitor_id='33333333-3333-4333-8333-333333333333') <> 3 THEN
+  RAISE EXCEPTION 'subsequent withdrawal was not persisted for the same visitor';
  END IF;
 END $$;
 SELECT 'PRIVACY SQL SMOKE PASSED';
