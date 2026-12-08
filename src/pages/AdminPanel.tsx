@@ -107,6 +107,9 @@ export default function AdminPanel() {
             <Link to="/admin/support"><LifeBuoy className="h-4 w-4" />Support</Link>
           </Button>
           <Button asChild variant="outline" size="sm">
+            <Link to="/admin/privacy-requests"><ShieldCheck className="h-4 w-4" />Privacy requests</Link>
+          </Button>
+          <Button asChild variant="outline" size="sm">
             <Link to="/admin/launch-checklist">LC1 Launch Checklist</Link>
           </Button>
         </div>
