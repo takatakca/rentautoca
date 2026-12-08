@@ -1,3 +1,5 @@
+- 2026-12-08 | ChatGPT | codex/privacy-trilingual-20261207 → PR #48 | privacy rights intake staged; CI pending | Read Drive audit + WORKLOG/PROJECT_STATUS; added isolated rentauto privacy request, event history and consent audit tables, authenticated Edge endpoint (submit/list/withdraw), trilingual privacy centre route and link, JWT=true config, PostgreSQL 16 privacy migration smoke CI job; no shared DB migration applied, no secrets, no deploy | Verify latest PR head + all CI jobs including privacy SQL smoke; fix any errors; audit pricing_breakdown minimization; finish consent tool wiring, mobile, SMTP, live release and owner-dependent LC1
+
 - 2026-12-05 | Taktak | codex/rentauto-resume-audit-20261205 → PR #46 | CI pending | Verified main 86aa49f, CI 47590285308, exact two-domain Coolify receipt, zero active inventory and LC1 blockers; appended audit + five continuity files; no runtime/DB/payment/secrets changed | Wait for PR #46 CI; then keep LC1 blocked until real consenting host/guest and approved LIVE payment/refund procedure
 
 # Work log
