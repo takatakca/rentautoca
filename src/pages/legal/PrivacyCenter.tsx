@@ -18,6 +18,8 @@ export default function PrivacyCenter() {
  const [busy,setBusy]=useState(false);
  const [notice,setNotice]=useState("");
  const [receipt,setReceipt]=useState("");
+ const [history,setHistory]=useState<Array<{id:string;request_type:string;status:string;receipt_code:string;created_at:string}>>([]);
+ useEffect(()=>{ if(!user)return; supabase.functions.invoke("rentauto-privacy-center",{body:{action:"list_requests"}}).then(({data,error})=>{if(!error&&data?.ok)setHistory(data.requests??[]);}); },[user]);
  const submit=async()=>{
   if(!user||busy)return;
   setBusy(true);setNotice("");setReceipt("");
@@ -47,5 +49,6 @@ export default function PrivacyCenter() {
    <section className="rounded-lg border p-4"><button type="button" disabled={busy} onClick={withdraw} className="rounded border px-4 py-2 disabled:opacity-50">{t.withdraw}</button></section>
   </>}
   {notice&&<p role="status" aria-live="polite" className="text-sm">{notice} {receipt&&<strong>{receipt}</strong>}</p>}
+  {user&&<section className="space-y-2 rounded-lg border p-4"><h2 className="font-semibold">{lang==="fr"?"Historique des demandes":lang==="es"?"Historial de solicitudes":"Request history"}</h2>{history.length===0?<p className="text-sm text-muted-foreground">{lang==="fr"?"Aucune demande enregistrée":lang==="es"?"No hay solicitudes":"No requests yet"}</p>:history.map(item=><div key={item.id} className="border-t py-2 text-sm"><strong>{item.request_type}</strong> · {item.status} · {item.receipt_code}</div>)}</section>}
  </main>;
 }
