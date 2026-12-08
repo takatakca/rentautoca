@@ -6,16 +6,34 @@ const TYPES = new Set(["access","rectification","deletion","portability"]);
 Deno.serve(async (req: Request) => {
  if(req.method==="OPTIONS") return new Response(null,{headers});
  if(req.method!=="POST") return json({error:"Method not allowed"},405);
+ const apiKey=req.headers.get("apikey");
+ const anonKey=Deno.env.get("SUPABASE_ANON_KEY");
+ if(!anonKey||apiKey!==anonKey) return json({error:"Unauthorized"},401);
  const auth=req.headers.get("Authorization");
- if(!auth?.startsWith("Bearer ")) return json({error:"Authentication required"},401);
+ const token=auth?.startsWith("Bearer ")?auth.slice(7):"";
  const url=Deno.env.get("SUPABASE_URL"), key=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
  if(!url||!key) return json({error:"Service unavailable"},503);
  const admin=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
- const {data:{user},error:authError}=await admin.auth.getUser(auth.slice(7));
- if(authError||!user) return json({error:"Authentication required"},401);
+ let user:{id:string}|null=null;
+ if(token&&token!==anonKey) {
+   const {data:{user:authenticatedUser},error:authError}=await admin.auth.getUser(token);
+   if(authError||!authenticatedUser) return json({error:"Authentication required"},401);
+   user={id:authenticatedUser.id};
+ }
  let body:Record<string,unknown>;
  try { body=await req.json(); } catch { return json({error:"Invalid JSON"},400); }
  const action=body.action;
+ if(action==="record_optional_consent") {
+   const visitorId=String(body.visitor_id??"");
+   const decision=String(body.decision??"");
+   if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(visitorId)||!["granted","withdrawn"].includes(decision)) return json({error:"Invalid consent record"},400);
+   const purposes=["optional_analytics","optional_marketing","optional_personalization"];
+   const rows=purposes.map(purpose=>({auth_user_id:user?.id??null,visitor_id:visitorId,purpose,decision,source:"global-preferences",policy_version:"2026-12-08"}));
+   const {error}=await admin.schema("rentauto").from("privacy_consent_events").insert(rows);
+   if(error) { console.error("[rentauto-privacy-center] consent write failed",error.code); return json({error:"Could not record consent"},503); }
+   return json({ok:true,decision,purposes,visitor_id:visitorId,captured_at:new Date().toISOString()},201);
+ }
+ if(!user) return json({error:"Authentication required"},401);
  if(action==="admin_list_requests" || action==="admin_update_request") {
    const {data:role,error:roleError}=await admin.schema("rentauto").from("account_roles").select("role").eq("auth_user_id",user.id).eq("role","admin").maybeSingle();
    if(roleError||!role) return json({error:"Administrator access required"},403);
