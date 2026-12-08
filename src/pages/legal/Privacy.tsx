@@ -3,6 +3,7 @@ import { LegalLayout } from "@/components/legal/LegalLayout";
 export default function Privacy() {
   return (
     <LegalLayout title="Confidentialité / Privacy / Privacidad" updated="2026-12-07">
+      <p><a className="underline" href="/privacy-center">Centre de confidentialité / Privacy centre / Centro de privacidad</a></p>
       <nav aria-label="Langues / Languages / Idiomas"><a href="#fr">FR</a> · <a href="#en">EN</a> · <a href="#es">ES</a></nav>
       <section id="fr" lang="fr">
         <h2>Politique de confidentialité</h2>
