@@ -30,7 +30,7 @@ export default function PrivacyCenter() {
  const withdraw=async()=>{
   if(!user||busy)return;
   setBusy(true);setNotice("");
-  const {data,error}=await supabase.functions.invoke("rentauto-privacy-center",{body:{action:"withdraw_optional_consent",purpose:"optional_analytics"}});
+  const {data,error}=await supabase.functions.invoke("rentauto-privacy-center",{body:{action:"withdraw_optional_consent"}});
   if(error||!data?.ok){setNotice(t.error);}else{localStorage.setItem("rentauto-consent-v1","denied");window.dispatchEvent(new Event("rentauto-consent-change"));setNotice(t.withdrawn);}
   setBusy(false);
  };
