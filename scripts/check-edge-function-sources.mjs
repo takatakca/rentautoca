@@ -10,6 +10,7 @@ const customAuth = new Set([
   "rentauto-quote-trip",
   "rentauto-stripe-webhook",
   "rentauto-tracking-ingest",
+  "rentauto-privacy-center", // public consent capture; user actions validate JWT in the function
   "takatak-sync-outbox",
 ]);
 
