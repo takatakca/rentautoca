@@ -58,7 +58,7 @@ BEGIN
  IF (SELECT handled_at FROM rentauto.privacy_requests WHERE receipt_code='RA-TEST-000000000001') IS NULL THEN
   RAISE EXCEPTION 'handled timestamp missing';
  END IF;
-END $;
+END $$;
 DO $$
 BEGIN
  PERFORM rentauto.admin_update_privacy_request(
@@ -68,7 +68,7 @@ BEGIN
  RAISE EXCEPTION 'non-admin update unexpectedly succeeded';
 EXCEPTION WHEN insufficient_privilege THEN
  NULL;
-END $;
+END $$;
 SET ROLE service_role;
 INSERT INTO rentauto.privacy_consent_events(auth_user_id,purpose,decision)
 VALUES
