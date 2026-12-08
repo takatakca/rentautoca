@@ -21,6 +21,7 @@ export function GlobalPreferences() {
   const [lang, setLang] = useState<Lang>(initialLanguage);
   const [open, setOpen] = useState(() => !["denied", "granted"].includes(read(consentKey) ?? ""));
   useEffect(() => { document.documentElement.lang = lang; }, [lang]);
+  useEffect(() => { const sync = () => setOpen(read(consentKey) !== "denied" && read(consentKey) !== "granted"); window.addEventListener("rentauto-consent-change", sync); return () => window.removeEventListener("rentauto-consent-change", sync); }, []);
   const choose = (choice: Choice) => {
     save(consentKey, choice);
     window.dispatchEvent(new Event("rentauto-consent-change"));
