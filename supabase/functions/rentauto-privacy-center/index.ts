@@ -16,6 +16,11 @@ Deno.serve(async (req: Request) => {
  let body:Record<string,unknown>;
  try { body=await req.json(); } catch { return json({error:"Invalid JSON"},400); }
  const action=body.action;
+ if(action==="list_requests") {
+   const {data,error}=await admin.schema("rentauto").from("privacy_requests").select("id,request_type,status,receipt_code,created_at,updated_at").eq("auth_user_id",user.id).order("created_at",{ascending:false}).limit(50);
+   if(error) return json({error:"Could not load request history"},503);
+   return json({ok:true,requests:data??[]});
+ }
  if(action==="withdraw_optional_consent") {
    const purpose=body.purpose;
    if(!["optional_analytics","optional_marketing","optional_personalization"].includes(String(purpose))) return json({error:"Invalid purpose"},400);
