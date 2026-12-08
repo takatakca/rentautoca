@@ -84,7 +84,7 @@ VALUES
  ('00000000-0000-4000-8000-000000000001','33333333-3333-4333-8333-333333333333','optional_marketing','granted','global-preferences'),
  ('00000000-0000-4000-8000-000000000001','33333333-3333-4333-8333-333333333333','optional_personalization','granted','global-preferences');
 RESET ROLE;
-DO $ BEGIN
+DO $$ BEGIN
  IF (SELECT count(*) FROM rentauto.privacy_consent_events WHERE decision='withdrawn') <> 3 THEN
   RAISE EXCEPTION 'all optional withdrawals were not persisted';
  END IF;
@@ -94,6 +94,6 @@ DO $ BEGIN
  IF (SELECT count(*) FROM rentauto.privacy_consent_events WHERE decision='granted' AND auth_user_id IS NOT NULL) <> 3 THEN
   RAISE EXCEPTION 'authenticated grant was not persisted';
  END IF;
-END $;
+END $$;
 SELECT 'PRIVACY SQL SMOKE PASSED';
 SQL
