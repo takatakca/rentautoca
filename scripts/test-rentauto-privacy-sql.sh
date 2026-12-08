@@ -4,7 +4,7 @@ set -euo pipefail
 psql -X -v ON_ERROR_STOP=1 <<'SQL'
 CREATE ROLE anon;
 CREATE ROLE authenticated;
-CREATE ROLE service_role;
+CREATE ROLE service_role BYPASSRLS;
 CREATE SCHEMA auth;
 CREATE TABLE auth.users(id uuid PRIMARY KEY);
 CREATE SCHEMA rentauto;
@@ -26,6 +26,9 @@ BEGIN
  END IF;
  IF has_table_privilege('authenticated','rentauto.privacy_requests','SELECT,INSERT,UPDATE,DELETE') THEN
   RAISE EXCEPTION 'authenticated has direct privacy request access';
+ END IF;
+ IF NOT has_schema_privilege('service_role','rentauto','USAGE') THEN
+  RAISE EXCEPTION 'service role cannot use rentauto schema';
  END IF;
  IF NOT has_table_privilege('service_role','rentauto.privacy_requests','INSERT') THEN
   RAISE EXCEPTION 'service role cannot submit requests';
