@@ -22,11 +22,11 @@ Deno.serve(async (req: Request) => {
    return json({ok:true,requests:data??[]});
  }
  if(action==="withdraw_optional_consent") {
-   const purpose=body.purpose;
-   if(!["optional_analytics","optional_marketing","optional_personalization"].includes(String(purpose))) return json({error:"Invalid purpose"},400);
-   const {error}=await admin.schema("rentauto").from("privacy_consent_events").insert({auth_user_id:user.id,purpose,decision:"withdrawn",source:"privacy-center"});
+   const purposes=["optional_analytics","optional_marketing","optional_personalization"];
+   const rows=purposes.map(purpose=>({auth_user_id:user.id,purpose,decision:"withdrawn",source:"privacy-center"}));
+   const {error}=await admin.schema("rentauto").from("privacy_consent_events").insert(rows);
    if(error) { console.error("[rentauto-privacy-center] withdrawal write failed",error.code); return json({error:"Could not record withdrawal"},503); }
-   return json({ok:true,decision:"withdrawn",purpose,captured_at:new Date().toISOString()});
+   return json({ok:true,decision:"withdrawn",purposes,captured_at:new Date().toISOString()});
  }
  if(action==="submit_request") {
    const requestType=String(body.request_type??"");
