@@ -1,3 +1,7 @@
+## 2026-12-08 — latest consent follow-up
+
+Latest code SHA: `39cf10164658420f53cf2a608056f29540737e8d` (the later commits d3403e3 and d6c30b8 moved consent copy initialization before the handler and recorded prior grant → withdrawal distinctly; this SHA adds the same-visitor grant/withdraw regression assertion). PR #48 remains draft. Exact-head CI run #48011865580 (PR) and #48011855414 (push) are queued; earlier full green run #48009293295 predates the anonymous visitor consent chain. No production migration or Edge deployment, no secrets/config changes, no payment. LIVE aggregate remains empty. Actual privacy request fulfilment, mobile QA, SMTP, live release verification and LC1 remain open. Next: inspect all exact-head CI jobs; repair failures; do not merge/deploy without Matt.
+
 ## 2026-12-08 — Privacy, consent and shared projection decisions
 
 - Keep Rentauto-owned requests, consent evidence, GPS, trip and rental data in `rentauto.*`; only the minimal order/payment summary may project to TAKATAK master.
