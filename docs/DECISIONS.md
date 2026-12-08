@@ -1,3 +1,19 @@
+## 2026-12-08 — Privacy, consent and shared projection decisions
+
+- Keep Rentauto-owned requests, consent evidence, GPS, trip and rental data in `rentauto.*`; only the minimal order/payment summary may project to TAKATAK master.
+- Optional analytics/marketing/personalization consent is recorded for anonymous visitor IDs and authenticated users. Distinguish explicit denial from later withdrawal. Optional tools remain disabled if the consent write fails.
+- The privacy request admin queue may record review/disposition, but actual access/export, correction and deletion remain controlled by the privacy officer and an approved retention map. Never treat a status label alone as proof the data action occurred.
+- Minimize the direct master projection: no guest UUID, car ID, trip dates, pickup/return locations or pricing breakdown; retain only booking/order status, reference, total and currency, with master identity link. Do not create a duplicate HTTP outbox.
+- No production rollout, secret change, merge or LIVE charge without owner approval. LC1 requires real consenting participants and real operational evidence.
+
+Code checkpoint before documentation commits: `6333e9495aa5419ce4554ca54f81302ceba2b569`; main: `209827b8157bf146476f1a188e7464f6df03fb40`; PR #48 remains draft. Current exact-head CI run #48010659794 was queued at last check. Earlier run #48009293295 passed 5/5 on merge candidate 26ccaf8, but it predates anonymous visitor-consent migrations and the latest trilingual consent UI; do not count it as certification of 6333e9495aa5419ce4554ca54f81302ceba2b569.
+
+Implemented on branch only: privacy-rights intake (access/rectification/deletion/portability), receipt/history, admin-only audited status workflow, FR/EN/ES privacy centre and admin queue, consent ledger for anonymous and authenticated visitors (grant/deny/withdraw distinct), fail-closed optional tools until consent write succeeds, and trilingual disclosure of the pseudonymous visitor identifier. Direct Rentauto→TAKATAK order projection minimization removes guest UUID, car ID, trip dates, pickup/return location and full pricing breakdown from shared collectedFields; customerReference is null. Disposable PostgreSQL tests cover these boundaries.
+
+Read-only LIVE aggregate on 2026-12-08: 0 Rentauto accounts, master-linked accounts, host roles, cars/active cars, approved drivers/hosts, payout-ready Connect accounts, active tracking devices, Stripe webhook events (processed or failed), paid/completed trips, reviews, incidents, disputes and projected orders. The live privacy tables and Edge Function are not deployed. No production migration, secret/config change, payment or deployment occurred.
+
+Remaining: exact-head CI; manual privacy-officer fulfilment of actual access/correction/deletion/portability (admin queue records disposition but does not autonomously export/delete); mobile QA; SMTP certification; staged owner-approved migration → Edge Function → frontend rollout and exact live SHA verification; LC1 with two genuinely consenting identities, real host/vehicle, SMS/identity, Stripe test/failure/replay/refund, approved live payment/refund procedure, GPS and completed return/review/settlement. Issue #41 is closed as not planned, but LC1 remains a release gate, not passed. The old HTTP outbox remains intentionally undeployed; direct projection is canonical. See `docs/COMPETITOR_TURO_CANADA.md` for the official competitor snapshot. No merge or deployment without Matt.
+
 # RENTAUTO.CA — ARCHITECTURE DECISIONS
 
 ## 2026-12-05 — Public rental verification
