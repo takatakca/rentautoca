@@ -1,3 +1,9 @@
+## 2026-12-08 — Loi 25 rights intake staged
+
+- 2026-12-08 | ChatGPT | codex/privacy-trilingual-20261207 → PR #48 | privacy rights intake staged; CI pending | Read Drive audit + WORKLOG/PROJECT_STATUS; added isolated rentauto privacy request, event history and consent audit tables, authenticated Edge endpoint (submit/list/withdraw), trilingual privacy centre route and link, JWT=true config, PostgreSQL 16 privacy migration smoke CI job; no shared DB migration applied, no secrets, no deploy | Verify latest PR head + all CI jobs including privacy SQL smoke; fix any errors; audit pricing_breakdown minimization; finish consent tool wiring, mobile, SMTP, live release and owner-dependent LC1
+
+Important: the migration and Edge Function are committed to the PR branch only. They are NOT applied/deployed to the shared production Supabase project. Request fulfilment remains a manual privacy-officer workflow; submission, receipt, and history are implemented, but actual access/correction/deletion fulfilment is not automated. The optional-consent withdrawal endpoint currently records optional_analytics withdrawal only; GPS authorization remains a separate trip-level control. SMTP, mobile, production deployment and real rental LC1 remain uncertified.
+
 # RENTAUTO.CA — PROJECT STATUS
 
 ## 2026-12-05 — Public rental verification
