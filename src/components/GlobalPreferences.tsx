@@ -40,7 +40,7 @@ export function GlobalPreferences() {
     setNotice("");
     try {
       const { data, error } = await supabase.functions.invoke("rentauto-privacy-center", {
-        body: { action: "record_optional_consent", visitor_id: consentVisitorId(), decision: choice === "granted" ? "granted" : "denied" },
+        body: { action: "record_optional_consent", visitor_id: consentVisitorId(), decision: choice === "granted" ? "granted" : read(consentKey) === "granted" ? "withdrawn" : "denied" },
       });
       if (error || !data?.ok) throw new Error("consent-write-failed");
       save(consentKey, choice);
