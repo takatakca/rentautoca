@@ -8,17 +8,32 @@ CREATE ROLE service_role BYPASSRLS;
 CREATE SCHEMA auth;
 CREATE TABLE auth.users(id uuid PRIMARY KEY);
 CREATE SCHEMA rentauto;
-INSERT INTO auth.users VALUES ('00000000-0000-4000-8000-000000000001');
+CREATE TYPE rentauto.app_role AS ENUM ('admin','host','guest');
+CREATE TABLE rentauto.account_roles(auth_user_id uuid NOT NULL, role rentauto.app_role NOT NULL);
+CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $ SELECT null::uuid $;
+CREATE FUNCTION rentauto.has_role(p_role rentauto.app_role,p_user_id uuid DEFAULT auth.uid())
+RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $
+ SELECT (auth.uid() IS NULL OR p_user_id = auth.uid())
+ AND EXISTS(SELECT 1 FROM rentauto.account_roles r WHERE r.auth_user_id=p_user_id AND r.role=p_role)
+$;
+INSERT INTO auth.users VALUES
+ ('00000000-0000-4000-8000-000000000001'),
+ ('00000000-0000-4000-8000-000000000002');
+INSERT INTO rentauto.account_roles VALUES ('00000000-0000-4000-8000-000000000002','admin');
 SQL
-psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261208001500_rentauto_privacy_rights_intake.sql
+psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261208001500_rentauto_privacy_rights_intake.sql\npsql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261208030000_rentauto_privacy_admin_workflow.sql
 psql -X -v ON_ERROR_STOP=1 <<'SQL'
 SET ROLE service_role;
 INSERT INTO rentauto.privacy_requests(auth_user_id,request_type,message,receipt_code)
 VALUES ('00000000-0000-4000-8000-000000000001','access','Please provide my account data','RA-TEST-000000000001');
 RESET ROLE;
-DO $$
+SELECT rentauto.admin_update_privacy_request(
+ (SELECT id FROM rentauto.privacy_requests WHERE receipt_code='RA-TEST-000000000001'),
+ 'fulfilled','Verified export delivered','00000000-0000-4000-8000-000000000002'
+);
+DO $
 BEGIN
- IF (SELECT count(*) FROM rentauto.privacy_request_events) <> 1 THEN
+ IF (SELECT count(*) FROM rentauto.privacy_request_events) <> 2 THEN
   RAISE EXCEPTION 'receipt event must be atomic with request';
  END IF;
  IF has_table_privilege('anon','rentauto.privacy_requests','SELECT,INSERT,UPDATE,DELETE') THEN
@@ -33,7 +48,26 @@ BEGIN
  IF NOT has_table_privilege('service_role','rentauto.privacy_requests','INSERT') THEN
   RAISE EXCEPTION 'service role cannot submit requests';
  END IF;
-END $$;
+ IF has_function_privilege('authenticated','rentauto.admin_update_privacy_request(uuid,text,text,uuid)','EXECUTE') THEN
+  RAISE EXCEPTION 'admin workflow RPC exposed to authenticated clients';
+ END IF;
+ IF (SELECT status FROM rentauto.privacy_requests WHERE receipt_code='RA-TEST-000000000001') <> 'fulfilled' THEN
+  RAISE EXCEPTION 'admin status update not persisted';
+ END IF;
+ IF (SELECT handled_at FROM rentauto.privacy_requests WHERE receipt_code='RA-TEST-000000000001') IS NULL THEN
+  RAISE EXCEPTION 'handled timestamp missing';
+ END IF;
+END $;
+DO $
+BEGIN
+ PERFORM rentauto.admin_update_privacy_request(
+  (SELECT id FROM rentauto.privacy_requests WHERE receipt_code='RA-TEST-000000000001'),
+  'declined','unauthorized','00000000-0000-4000-8000-000000000001'
+ );
+ RAISE EXCEPTION 'non-admin update unexpectedly succeeded';
+EXCEPTION WHEN insufficient_privilege THEN
+ NULL;
+END $;
 SET ROLE service_role;
 INSERT INTO rentauto.privacy_consent_events(auth_user_id,purpose,decision)
 VALUES
