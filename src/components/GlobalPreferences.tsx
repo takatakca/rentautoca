@@ -33,6 +33,7 @@ export function GlobalPreferences() {
   const [notice, setNotice] = useState("");
   useEffect(() => { document.documentElement.lang = lang; }, [lang]);
   useEffect(() => { const sync = () => setOpen(read(consentKey) !== "denied" && read(consentKey) !== "granted"); window.addEventListener("rentauto-consent-change", sync); return () => window.removeEventListener("rentauto-consent-change", sync); }, []);
+  const t = copy[lang];
   const choose = async (choice: Choice) => {
     if (busy) return;
     setBusy(true);
@@ -51,7 +52,6 @@ export function GlobalPreferences() {
       setBusy(false);
     }
   };
-  const t = copy[lang];
   return <aside className="border-b bg-background px-3 py-2 text-sm" aria-label={t.settings}>
     <div className="flex flex-wrap items-center justify-end gap-3">
       <select aria-label="Language / Langue / Idioma" value={lang} onChange={e => { const next = e.target.value as Lang; save(languageKey, next); setLang(next); window.dispatchEvent(new Event("rentauto-language-change")); }}>
