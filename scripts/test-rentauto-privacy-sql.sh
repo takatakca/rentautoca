@@ -21,7 +21,8 @@ INSERT INTO auth.users VALUES
  ('00000000-0000-4000-8000-000000000002');
 INSERT INTO rentauto.account_roles VALUES ('00000000-0000-4000-8000-000000000002','admin');
 SQL
-psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261208001500_rentauto_privacy_rights_intake.sql\npsql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261208030000_rentauto_privacy_admin_workflow.sql
+psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261208001500_rentauto_privacy_rights_intake.sql
+psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261208030000_rentauto_privacy_admin_workflow.sql
 psql -X -v ON_ERROR_STOP=1 <<'SQL'
 SET ROLE service_role;
 INSERT INTO rentauto.privacy_requests(auth_user_id,request_type,message,receipt_code)
