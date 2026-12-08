@@ -39,6 +39,7 @@ const AdminTripIncidents = lazy(() => import("./pages/AdminTripIncidents"));
 const AdminCancellations = lazy(() => import("./pages/AdminCancellations"));
 const AdminSettlements = lazy(() => import("./pages/AdminSettlements"));
 const AdminSupport = lazy(() => import("./pages/AdminSupport"));
+const AdminPrivacyRequests = lazy(() => import("./pages/AdminPrivacyRequests"));
 const BecomeHost = lazy(() => import("./pages/BecomeHost"));
 const Profile = lazy(() => import("./pages/Profile"));
 const More = lazy(() => import("./pages/More"));
