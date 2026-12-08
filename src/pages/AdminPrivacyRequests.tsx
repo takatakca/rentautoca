@@ -6,6 +6,8 @@ type PrivacyRequest = {
  message:string; handler_note:string|null; created_at:string; updated_at:string; handled_at:string|null;
 };
 const statuses=["received","in_review","fulfilled","partially_fulfilled","declined"] as const;
+const statusNames={fr:{received:"Reçue",in_review:"En examen",fulfilled:"Traitée",partially_fulfilled:"Partiellement traitée",declined:"Refusée"},en:{received:"Received",in_review:"In review",fulfilled:"Fulfilled",partially_fulfilled:"Partially fulfilled",declined:"Declined"},es:{received:"Recibida",in_review:"En revisión",fulfilled:"Resuelta",partially_fulfilled:"Parcialmente resuelta",declined:"Rechazada"}};
+const typeNames={fr:{access:"Accès",rectification:"Rectification",deletion:"Suppression",portability:"Portabilité"},en:{access:"Access",rectification:"Correction",deletion:"Deletion",portability:"Portability"},es:{access:"Acceso",rectification:"Rectificación",deletion:"Eliminación",portability:"Portabilidad"}};
 const copy={
  fr:{title:"Demandes de confidentialité",reload:"Actualiser",empty:"Aucune demande.",status:"Statut",note:"Note interne du responsable",save:"Enregistrer",error:"Impossible de charger ou modifier les demandes.",saved:"Mise à jour enregistrée.",owner:"Compte",details:"Détails"},
  en:{title:"Privacy requests",reload:"Refresh",empty:"No requests.",status:"Status",note:"Privacy officer note",save:"Save",error:"Could not load or update requests.",saved:"Update saved.",owner:"Account",details:"Details"},
@@ -38,7 +40,7 @@ export default function AdminPrivacyRequests(){
   try{
    const {data,error}=await supabase.functions.invoke("rentauto-privacy-center",{body:{action:"admin_update_request",request_id:row.id,status:nextStatus[row.id]??row.status,handler_note:notes[row.id]??""}});
    if(error||!data?.ok)throw new Error("save");
-   setNotice(t.saved);await load();
+   await load();setNotice(t.saved);
   }catch{setNotice(t.error);}
   finally{setSaving(null);}
  };
@@ -46,11 +48,11 @@ export default function AdminPrivacyRequests(){
   <header className="flex flex-wrap items-center justify-between gap-3"><h1 className="text-2xl font-semibold">{t.title}</h1><button type="button" onClick={()=>void load()} disabled={loading} className="rounded border px-3 py-2">{t.reload}</button></header>
   {notice&&<p role="status" aria-live="polite">{notice}</p>}
   {loading?<p>…</p>:rows.length===0?<p>{t.empty}</p>:<div className="space-y-4">{rows.map(row=><section key={row.id} className="space-y-3 rounded-lg border p-4">
-   <div className="flex flex-wrap items-center justify-between gap-2"><strong>{row.request_type} · {row.receipt_code}</strong><span className="text-sm text-muted-foreground">{new Date(row.created_at).toLocaleString()}</span></div>
+   <div className="flex flex-wrap items-center justify-between gap-2"><strong>{typeNames[lang][row.request_type as keyof typeof typeNames.fr]??row.request_type} · {row.receipt_code}</strong><span className="text-sm text-muted-foreground">{new Date(row.created_at).toLocaleString()}</span></div>
    <p className="text-sm">{t.owner}: <code>{row.auth_user_id}</code></p>
    {row.message&&<p className="whitespace-pre-wrap text-sm">{t.details}: {row.message}</p>}
    <div className="grid gap-3 sm:grid-cols-2">
-    <label className="space-y-1 text-sm"><span>{t.status}</span><select className="w-full rounded border bg-background p-2" value={nextStatus[row.id]??row.status} onChange={e=>setNextStatus(v=>({...v,[row.id]:e.target.value}))}>{statuses.map(status=><option key={status} value={status}>{status}</option>)}</select></label>
+    <label className="space-y-1 text-sm"><span>{t.status}</span><select className="w-full rounded border bg-background p-2" value={nextStatus[row.id]??row.status} onChange={e=>setNextStatus(v=>({...v,[row.id]:e.target.value}))}>{statuses.map(status=><option key={status} value={status}>{statusNames[lang][status]}</option>)}</select></label>
     <label className="space-y-1 text-sm"><span>{t.note}</span><textarea className="w-full rounded border bg-background p-2" rows={2} maxLength={4000} value={notes[row.id]??""} onChange={e=>setNotes(v=>({...v,[row.id]:e.target.value}))}/></label>
    </div>
    <button type="button" disabled={saving===row.id} onClick={()=>void save(row)} className="rounded bg-primary px-4 py-2 text-primary-foreground disabled:opacity-50">{saving===row.id?"…":t.save}</button>
