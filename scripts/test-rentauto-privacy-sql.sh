@@ -33,11 +33,14 @@ BEGIN
 END $$;
 SET ROLE service_role;
 INSERT INTO rentauto.privacy_consent_events(auth_user_id,purpose,decision)
-VALUES ('00000000-0000-4000-8000-000000000001','optional_analytics','withdrawn');
+VALUES
+ ('00000000-0000-4000-8000-000000000001','optional_analytics','withdrawn'),
+ ('00000000-0000-4000-8000-000000000001','optional_marketing','withdrawn'),
+ ('00000000-0000-4000-8000-000000000001','optional_personalization','withdrawn');
 RESET ROLE;
 DO $$ BEGIN
- IF (SELECT decision FROM rentauto.privacy_consent_events ORDER BY id DESC LIMIT 1) <> 'withdrawn' THEN
-  RAISE EXCEPTION 'withdrawal was not persisted';
+ IF (SELECT count(*) FROM rentauto.privacy_consent_events WHERE decision='withdrawn') <> 3 THEN
+  RAISE EXCEPTION 'all optional withdrawals were not persisted';
  END IF;
 END $$;
 SELECT 'PRIVACY SQL SMOKE PASSED';
