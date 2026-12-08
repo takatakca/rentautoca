@@ -10,12 +10,12 @@ CREATE TABLE auth.users(id uuid PRIMARY KEY);
 CREATE SCHEMA rentauto;
 CREATE TYPE rentauto.app_role AS ENUM ('admin','host','guest');
 CREATE TABLE rentauto.account_roles(auth_user_id uuid NOT NULL, role rentauto.app_role NOT NULL);
-CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $ SELECT null::uuid $;
+CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$ SELECT null::uuid $$;
 CREATE FUNCTION rentauto.has_role(p_role rentauto.app_role,p_user_id uuid DEFAULT auth.uid())
-RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $
+RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $$
  SELECT (auth.uid() IS NULL OR p_user_id = auth.uid())
  AND EXISTS(SELECT 1 FROM rentauto.account_roles r WHERE r.auth_user_id=p_user_id AND r.role=p_role)
-$;
+$$;
 INSERT INTO auth.users VALUES
  ('00000000-0000-4000-8000-000000000001'),
  ('00000000-0000-4000-8000-000000000002');
@@ -32,7 +32,7 @@ SELECT rentauto.admin_update_privacy_request(
  (SELECT id FROM rentauto.privacy_requests WHERE receipt_code='RA-TEST-000000000001'),
  'fulfilled','Verified export delivered','00000000-0000-4000-8000-000000000002'
 );
-DO $
+DO $$
 BEGIN
  IF (SELECT count(*) FROM rentauto.privacy_request_events) <> 2 THEN
   RAISE EXCEPTION 'receipt event must be atomic with request';
@@ -59,7 +59,7 @@ BEGIN
   RAISE EXCEPTION 'handled timestamp missing';
  END IF;
 END $;
-DO $
+DO $$
 BEGIN
  PERFORM rentauto.admin_update_privacy_request(
   (SELECT id FROM rentauto.privacy_requests WHERE receipt_code='RA-TEST-000000000001'),
