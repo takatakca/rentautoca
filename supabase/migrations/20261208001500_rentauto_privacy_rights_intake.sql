@@ -35,6 +35,7 @@ CREATE INDEX IF NOT EXISTS privacy_consent_owner_idx
 ALTER TABLE rentauto.privacy_requests ENABLE ROW LEVEL SECURITY;
 ALTER TABLE rentauto.privacy_request_events ENABLE ROW LEVEL SECURITY;
 ALTER TABLE rentauto.privacy_consent_events ENABLE ROW LEVEL SECURITY;
+GRANT USAGE ON SCHEMA rentauto TO service_role;
 REVOKE ALL ON rentauto.privacy_requests, rentauto.privacy_request_events, rentauto.privacy_consent_events FROM PUBLIC, anon, authenticated;
 GRANT SELECT, INSERT, UPDATE ON rentauto.privacy_requests TO service_role;
 GRANT SELECT, INSERT ON rentauto.privacy_request_events TO service_role;
