@@ -40,3 +40,18 @@ GRANT SELECT, INSERT, UPDATE ON rentauto.privacy_requests TO service_role;
 GRANT SELECT, INSERT ON rentauto.privacy_request_events TO service_role;
 GRANT SELECT, INSERT ON rentauto.privacy_consent_events TO service_role;
 GRANT USAGE, SELECT ON SEQUENCE rentauto.privacy_request_events_id_seq, rentauto.privacy_consent_events_id_seq TO service_role;
+
+CREATE OR REPLACE FUNCTION rentauto.record_privacy_request_received()
+RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = pg_catalog, rentauto AS $$
+BEGIN
+ INSERT INTO rentauto.privacy_request_events(request_id,event_type,actor_auth_user_id,details)
+ VALUES(NEW.id,'received',NEW.auth_user_id,jsonb_build_object('receipt_code',NEW.receipt_code));
+ RETURN NEW;
+END;
+$$;
+REVOKE ALL ON FUNCTION rentauto.record_privacy_request_received() FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION rentauto.record_privacy_request_received() TO service_role;
+CREATE TRIGGER privacy_request_received_event
+AFTER INSERT ON rentauto.privacy_requests
+FOR EACH ROW EXECUTE FUNCTION rentauto.record_privacy_request_received();
