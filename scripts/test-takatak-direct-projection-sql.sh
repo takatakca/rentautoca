@@ -53,11 +53,14 @@ INSERT INTO rentauto.accounts VALUES
 ('11111111-1111-4111-8111-111111111111','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'),
 ('22222222-2222-4222-8222-222222222222','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb');
 INSERT INTO rentauto.trips(
- id,guest_id,status,payment_status,total_cents,currency,booking_reference
+ id,guest_id,car_id,status,payment_status,total_cents,currency,booking_reference,
+ start_at,end_at,pickup_location,return_location,pricing_breakdown
 ) VALUES(
  '33333333-3333-4333-8333-333333333333',
  '11111111-1111-4111-8111-111111111111',
- 'draft','pending',12345,'CAD','RA-CI-001'
+ '55555555-5555-4555-8555-555555555555','draft','pending',12345,'CAD','RA-CI-001',
+ now(),now()+interval '1 day','Sensitive pickup address','Sensitive return address',
+ '{"guest_identity_document":"secret","protection_snapshot":{"plan":"premium"},"base_price":12345}'::jsonb
 );
 DO $assert$
 BEGIN
