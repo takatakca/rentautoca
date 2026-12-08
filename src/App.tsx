@@ -217,6 +217,14 @@ const App = () => (
                   }
                 />
                 <Route
+                  path="/admin/privacy-requests"
+                  element={
+                    <ProtectedRoute requiredRole="admin">
+                      <AdminPrivacyRequests />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
                   path="/admin/support"
                   element={
                     <ProtectedRoute requiredRole="admin">
