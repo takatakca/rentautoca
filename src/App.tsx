@@ -46,6 +46,7 @@ const CarListing = lazy(() => import("./pages/CarListing"));
 const Favorites = lazy(() => import("./pages/Favorites"));
 const Terms = lazy(() => import("./pages/legal/Terms"));
 const Privacy = lazy(() => import("./pages/legal/Privacy"));
+const PrivacyCenter = lazy(() => import("./pages/legal/PrivacyCenter"));
 const Insurance = lazy(() => import("./pages/legal/Insurance"));
 const CancellationPolicy = lazy(() => import("./pages/legal/CancellationPolicy"));
 const Help = lazy(() => import("./pages/legal/Help"));
@@ -243,6 +244,7 @@ const App = () => (
                 </Route>
                 <Route path="/terms" element={<Terms />} />
                 <Route path="/privacy" element={<Privacy />} />
+                <Route path="/privacy-center" element={<PrivacyCenter />} />
                 <Route path="/insurance" element={<Insurance />} />
                 <Route path="/cancellation-policy" element={<CancellationPolicy />} />
                 <Route path="/help" element={<Help />} />
