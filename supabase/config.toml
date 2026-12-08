@@ -79,3 +79,6 @@ verify_jwt = true
 # Server-to-server TAKATAK outbox delivery authenticates with its own secret.
 [functions.takatak-sync-outbox]
 verify_jwt = false
+
+[functions.rentauto-privacy-center]
+verify_jwt = true
