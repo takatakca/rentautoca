@@ -38,6 +38,7 @@ SQL
 # Actual deployed migration source: extract only the direct-trip contract.
 awk '/^create or replace function public.rentauto_record_payment_refund\(/ {exit} {print}' "$source_sql" |
   psql -X -v ON_ERROR_STOP=1
+psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261208024500_rentauto_takatak_projection_minimization.sql
 psql -X -v ON_ERROR_STOP=1 <<'SQL'
 DO $assert$
 BEGIN
@@ -71,7 +72,10 @@ BEGIN
     AND "sourceApplication"='RENTAUTO'
     AND "identityId"='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
     AND total=123.45 AND "paymentStatus"='PENDING'
-    AND "fulfillmentStatus"='CONFIRMED')
+    AND "fulfillmentStatus"='CONFIRMED'
+    AND "customerReference" IS NULL
+    AND NOT ("collectedFields" ?| ARRAY['guestId','carId','startAt','endAt','pickupLocation','returnLocation','pricingBreakdown','guest_identity_document'])
+    AND "collectedFields"->>'bookingReference'='RA-CI-001')
  THEN RAISE EXCEPTION 'Initial order projection invalid'; END IF;
 END $assert$;
 UPDATE rentauto.trips SET payment_status='paid' WHERE booking_reference='RA-CI-001';
