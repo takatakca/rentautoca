@@ -5,11 +5,11 @@ import {
 
 const items = [
   { icon: <IdCard className="h-5 w-5" />, title: "Verified identities", body: "Every guest provides a government ID and driver's licence verified before booking." },
-  { icon: <ShieldCheck className="h-5 w-5" />, title: "Protection on every trip", body: "Protection terms are shown before payment and are activated only when supported by the applicable production insurance arrangement." },
+  { icon: <ShieldCheck className="h-5 w-5" />, title: "Trip-specific protection", body: "Protection terms are shown before payment and are activated only when supported by the applicable production insurance arrangement." },
   { icon: <Camera className="h-5 w-5" />, title: "Pickup & return photos", body: "Time-stamped photos and odometer/fuel readings document the car's condition at both ends." },
   { icon: <MapPin className="h-5 w-5" />, title: "In-trip GPS (when enabled)", body: "If the host has installed a tracker, GPS is only active during the active rental window." },
   { icon: <AlertTriangle className="h-5 w-5" />, title: "Incident reporting", body: "Report damage, accidents, or late returns directly from the trip screen in seconds." },
-  { icon: <Phone className="h-5 w-5" />, title: "24/7 roadside (Silver/Gold)", body: "Assistance details, when included with a production protection option, are shown in the trip-specific terms before payment." },
+  { icon: <Phone className="h-5 w-5" />, title: "Trip-specific assistance", body: "Assistance details, when included with a production protection option, are shown in the trip-specific terms before payment." },
 ];
 
 const faqs = [

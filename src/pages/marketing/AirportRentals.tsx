@@ -4,15 +4,15 @@ import {
 } from "@/components/marketing/MarketingPage";
 
 const items = [
-  { icon: <Plane className="h-5 w-5" />, title: "YUL & YQB pickup", body: "Hosts meet you curb-side at Montréal–Trudeau (YUL) and Québec–Jean Lesage (YQB)." },
-  { icon: <Clock className="h-5 w-5" />, title: "Late flight friendly", body: "Filter for hosts who accept after-hours pickups, so a delayed arrival doesn't cost you your car." },
-  { icon: <Luggage className="h-5 w-5" />, title: "No counter lines", body: "Walk straight from baggage claim to your booked car — no paperwork, no upsells." },
-  { icon: <MapPin className="h-5 w-5" />, title: "Drop where you land", body: "Many hosts allow one-way returns to the same airport with no surprise fees." },
+  { icon: <Plane className="h-5 w-5" />, title: "YUL & YQB pickup", body: "Search for airport pickup at YUL or YQB. Confirm the host's permitted meeting location before booking." },
+  { icon: <Clock className="h-5 w-5" />, title: "Late flight friendly", body: "Confirm after-hours availability and any late-arrival arrangements with the host." },
+  { icon: <Luggage className="h-5 w-5" />, title: "No counter lines", body: "Follow the agreed pickup instructions and complete the required identity and vehicle checks." },
+  { icon: <MapPin className="h-5 w-5" />, title: "Drop where you land", body: "Confirm the agreed return location and any applicable fees before payment." },
 ];
 
 const faqs = [
   { q: "Is there an airport fee?", a: "Some hosts add a small airport delivery fee that's clearly displayed on the listing before you book." },
-  { q: "What if my flight is delayed?", a: "Contact your host through the app — most are flexible. Use Silver or Gold protection for added peace of mind." },
+  { q: "What if my flight is delayed?", a: "Contact your host through the app and confirm revised pickup arrangements; review the applicable trip terms." },
   { q: "Can I return after midnight?", a: "Yes, if the host has enabled late returns. Check the listing's pickup and return windows." },
 ];
 
