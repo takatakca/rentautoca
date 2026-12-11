@@ -1,3 +1,14 @@
+## 2026-12-11 — Continuation decisions
+
+1. **Keep production unchanged.** The current source main `e5ea0bc9fad46a3521d2616ff93eea99211be69a` has successful CI run [48330304525](https://github.com/takatakca/rentautoca/actions/runs/48330304525), but exact public apex/www release SHA and readiness evidence are unavailable from the current verifier. Do not claim deployed parity or trigger a deployment to paper over missing evidence.
+2. **Keep PR #48 draft.** It has passing exact-head PR/push CI (48012125017 and 48012115790; 5/5 each), but is 83 commits ahead / 7 behind current main and GitHub reports `mergeable=false`. Reconcile and review its code/SQL/Edge changes before merge; owner approval and production rollout approval remain separate gates.
+3. **No production migration or Edge deployment.** PR migrations are branch-only. The existing shared TAKATAK identity and direct trip projection remain the authority. Do not apply the historical shared outbox migration unchanged or create a duplicate synchronization path.
+4. **No synthetic acceptance.** A code/CI pass, UI screenshot, test database, empty inventory, or issue closure cannot substitute for real LC1 evidence. The issue #41 closure reason `not_planned` is not a launch sign-off.
+5. **Owner-only runtime actions stay gated.** Coolify/PostgreSQL identification, backup/restore, secrets, Stripe/SMTP/GPS provider verification, DNS and all real transactions require their existing authorized procedures. This continuation made none of those changes.
+6. **Drive is unavailable.** Google Drive is marked `DISABLED_BY_ADMIN` / `NOT_AVAILABLE`; keep the GitHub handoff as the available record, no bypass.
+
+---
+
 ## 2026-12-08 — latest consent follow-up
 
 Latest code SHA: `39cf10164658420f53cf2a608056f29540737e8d` (the later commits d3403e3 and d6c30b8 moved consent copy initialization before the handler and recorded prior grant → withdrawal distinctly; this SHA adds the same-visitor grant/withdraw regression assertion). PR #48 remains draft. Exact-head CI run #48011865580 (PR) and #48011855414 (push) are queued; earlier full green run #48009293295 predates the anonymous visitor consent chain. No production migration or Edge deployment, no secrets/config changes, no payment. LIVE aggregate remains empty. Actual privacy request fulfilment, mobile QA, SMTP, live release verification and LC1 remain open. Next: inspect all exact-head CI jobs; repair failures; do not merge/deploy without Matt.
