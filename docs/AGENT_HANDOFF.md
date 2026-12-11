@@ -1,3 +1,25 @@
+## 2026-12-11 — Handoff / next continuation
+
+- Repository: `takatakca/rentautoca`; current `main` verified at `e5ea0bc9fad46a3521d2616ff93eea99211be69a`. Main CI [48330304525](https://github.com/takatakca/rentautoca/actions/runs/48330304525) completed SUCCESS (3/3 jobs).
+- PR #47 is merged as `1e88be415c08a0952b1d6c15adc24a3c69c78c9e` (2026-12-09).
+- Privacy/GPS work remains in [PR #48](https://github.com/takatakca/rentautoca/pull/48), branch `codex/privacy-trilingual-20261207`, head `8f1c6445b747b35a41195c4c2f26a06ad44243fc`. Its exact PR and push CI both passed 5/5 jobs (48012125017 / 48012115790). It is draft, open, and dirty; compare to current main says 83 ahead / 7 behind. Do not reset or overwrite this branch. Reconcile by careful rebase/merge conflict review on a separate safety branch or equivalent; preserve all 34 changed paths and rerun exact-head CI before any owner review.
+- Do not merge PR #48 or deploy its migrations/Edge Function without Matt's explicit approval and a verified backend rollout order. No production DB write is authorized.
+- Current public verifier returned no accessible HTTP response for apex/www `/revision.txt` and `/healthz`; this is inconclusive, not proof of outage. Obtain an independent, authorized exact-SHA receipt before claiming release parity.
+- The only currently available production aggregate is dated 2026-12-08 and was empty for accounts/hosts/cars/trips/webhooks/Connect/tracking. Treat it as historical until refreshed read-only.
+- Google Drive is disabled by administrator, so keep the signed handoff here until an admin enables the Drive connector. No attempt to reconnect or bypass was made.
+- Owner gates still required: Coolify app + PostgreSQL service inventory and restore proof; TAKATAK Auth/tenant contract; current production SHA; provider/SMTP/GPS validation; privacy officer's actual rights-fulfilment procedure; mobile QA; and a real, consented host/guest LC1 sequence.
+- No email (including a TERMINÉ draft) was sent or created. No payment, booking/order, refund, purchase, migration, secret change, DNS change, deployment, reset or production mutation occurred.
+
+### Exact next sequence
+
+1. Verify this PR branch and current main one more time; create a non-destructive safety branch before reconciling the 7-commit base divergence.
+2. Review conflicts across app code, SQL migrations, Edge Functions, CI and six continuity files; do not auto-accept either side.
+3. Run complete CI on the reconciled code head and push head; review exact logs for privacy/RLS, GPS authorization, staged-outbox and direct projection SQL.
+4. Obtain Matt's approval plus authorized Coolify/PostgreSQL/backup evidence; verify runtime read-only, exact main/served SHA and rollback path.
+5. Only after those gates, request separate approval for each provider or real-world step and execute LC1 with genuine consenting participants. Until then retain all live transactional features OFF.
+
+---
+
 ## 2026-12-08 — latest consent follow-up
 
 Latest code SHA: `39cf10164658420f53cf2a608056f29540737e8d` (the later commits d3403e3 and d6c30b8 moved consent copy initialization before the handler and recorded prior grant → withdrawal distinctly; this SHA adds the same-visitor grant/withdraw regression assertion). PR #48 remains draft. Exact-head CI run #48011865580 (PR) and #48011855414 (push) are queued; earlier full green run #48009293295 predates the anonymous visitor consent chain. No production migration or Edge deployment, no secrets/config changes, no payment. LIVE aggregate remains empty. Actual privacy request fulfilment, mobile QA, SMTP, live release verification and LC1 remain open. Next: inspect all exact-head CI jobs; repair failures; do not merge/deploy without Matt.
