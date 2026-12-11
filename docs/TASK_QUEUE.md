@@ -1,3 +1,20 @@
+## 2026-12-11 — Reconciled priority queue (verified status)
+
+| Priority | Task | Current evidence / exit criteria |
+|---|---|---|
+| P0 | Verify served release on both domains | Current `main` = `e5ea0bc9fad46a3521d2616ff93eea99211be69a`; CI [48330304525](https://github.com/takatakca/rentautoca/actions/runs/48330304525) 3/3 SUCCESS. Current `/revision.txt` and `/healthz` probes did not return accessible HTTP evidence; do not infer outage or deployment. Obtain authorized independent runtime receipt for apex + www with exact SHA and rollback target. |
+| P0 | Reconcile PR #48 to current main | PR head `8f1c6445b747b35a41195c4c2f26a06ad44243fc`; PR/push runs [48012125017](https://github.com/takatakca/rentautoca/actions/runs/48012125017) and [48012115790](https://github.com/takatakca/rentautoca/actions/runs/48012115790) each 5/5 SUCCESS. GitHub compare: 83 ahead / 7 behind, mergeable=false/dirty. Review all 34 changed paths, reconcile with main without dropping concurrent changes, rerun exact-head CI; keep DRAFT and do not merge without Matt's approval. |
+| P0 | Confirm production data plane and recovery | Obtain authorized read-only inventory of existing Coolify app and intended PostgreSQL service; confirm topology, schema, migrations, backup retention and an actual restore receipt. Do not create a service, migrate, or substitute another project's database. |
+| P0 | Preserve identity and tenant boundary | Confirm existing TAKATAK Auth authority and explicit Rentauto entitlements/source projection; no global trigger or duplicate outbox. Existing direct trip projection remains canonical; historical outbox migration must not be applied unchanged. |
+| P0 | Complete real LC1 acceptance | Requires a real approved host/vehicle, a separate genuinely consenting guest, approved booking/payment/refund procedure, webhook reconciliation, pickup/check-in, GPS consent/tracking, return/check-out, review and settlement. No fake identities or synthetic transactions. This task forbids payments/orders; LC1 therefore remains blocked. |
+| P1 | Privacy rights and consent operations | PR #48 code is branch-only. Review JWT/API-key validation, manual privacy-officer access/correction/deletion/portability fulfilment, retention/deletion propagation and end-to-end consent enforcement after approved rollout. |
+| P1 | Mobile and provider readiness | Complete mobile QA and owner-authorized SMTP (non-send checks), Stripe/webhook and GPS provider verification. No external email or provider action without item-specific approval. |
+| P1 | Drive record | Google Drive plugin currently `DISABLED_BY_ADMIN` / `NOT_AVAILABLE`; owner/admin must make the connector available before a Drive update can be made. GitHub remains the active record. |
+
+Do not close or downgrade a gate based on source code or CI alone. Issue #41's `not_planned` closure is not launch acceptance.
+
+---
+
 ## 2026-12-08 — latest consent follow-up
 
 Latest code SHA: `39cf10164658420f53cf2a608056f29540737e8d` (the later commits d3403e3 and d6c30b8 moved consent copy initialization before the handler and recorded prior grant → withdrawal distinctly; this SHA adds the same-visitor grant/withdraw regression assertion). PR #48 remains draft. Exact-head CI run #48011865580 (PR) and #48011855414 (push) are queued; earlier full green run #48009293295 predates the anonymous visitor consent chain. No production migration or Edge deployment, no secrets/config changes, no payment. LIVE aggregate remains empty. Actual privacy request fulfilment, mobile QA, SMTP, live release verification and LC1 remain open. Next: inspect all exact-head CI jobs; repair failures; do not merge/deploy without Matt.
