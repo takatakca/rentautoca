@@ -1,3 +1,24 @@
+## 2026-12-11 — Independent continuation checkpoint — NOT 100% LIVE
+
+Repository: `takatakca/rentautoca`. Current `main`: `e5ea0bc9fad46a3521d2616ff93eea99211be69a` (directly fetched). Main CI [48330304525](https://github.com/takatakca/rentautoca/actions/runs/48330304525) = SUCCESS, all 3 jobs: Typecheck/changed-file lint/tests/build; staged Rentauto outbox SQL/RLS/lease smoke; existing TAKATAK direct trip projection SQL. PR #47 was merged 2026-12-09 at `1e88be415c08a0952b1d6c15adc24a3c69c78c9e`.
+
+### Privacy/GPS implementation remains branch-only
+
+PR [#48](https://github.com/takatakca/rentautoca/pull/48) is OPEN and DRAFT, current head `8f1c6445b747b35a41195c4c2f26a06ad44243fc`. Exact-head PR CI [48012125017](https://github.com/takatakca/rentautoca/actions/runs/48012125017) and push CI [48012115790](https://github.com/takatakca/rentautoca/actions/runs/48012115790) both completed SUCCESS, 5/5 jobs each, including privacy PostgreSQL/RLS and GPS PostgreSQL smoke. GitHub compare against current main reports 83 commits ahead and 7 behind; PR is dirty / `mergeable=false`. Its privacy rights centre, consent ledger, GPS authorization and projection-minimization migrations/Edge changes remain PR content only. No migration or Edge Function is deployed, and the PR must stay unmerged until its branch is reconciled and owner release approval is obtained.
+
+### Production evidence and current limits
+
+- Current probes for `https://rentauto.ca/revision.txt`, `https://www.rentauto.ca/revision.txt`, and the apex/www `/healthz` endpoints did not yield accessible HTTP responses from the available verifier. This does **not** prove a global outage. The presently served production SHA is therefore UNKNOWN / NOT CERTIFIED against current main.
+- The last production aggregate recorded in the PR notes is from 2026-12-08, not a fresh measurement today: 0 Rentauto accounts, host roles, cars, approved drivers/hosts, payout-ready Stripe Connect accounts, tracking devices, Stripe webhook events, paid/completed trips, reviews, incidents, disputes or projected orders.
+- Issue #41 is closed with reason `not_planned`; this is not LC1 acceptance and does not waive the actual launch gate.
+- Google Drive is unavailable: plugin discovery reports Google Drive `DISABLED_BY_ADMIN` and installation `NOT_AVAILABLE`. No Drive write or reauthorization was attempted.
+
+### Status
+
+Source/main CI: verified green. Privacy/GPS code: green exact-head CI on a draft PR, not merged. Production deployment/revision: not independently verified. Database/Auth/backup, privacy operations, provider configuration, mobile, and actual rental lifecycle: not certified. Overall: **NOT 100% LIVE**. No merge, deployment, migration, secret/config change, payment, booking/order, refund, DNS change or external email occurred in this continuation.
+
+---
+
 ## 2026-12-08 — latest consent follow-up
 
 Latest code SHA: `39cf10164658420f53cf2a608056f29540737e8d` (the later commits d3403e3 and d6c30b8 moved consent copy initialization before the handler and recorded prior grant → withdrawal distinctly; this SHA adds the same-visitor grant/withdraw regression assertion). PR #48 remains draft. Exact-head CI run #48011865580 (PR) and #48011855414 (push) are queued; earlier full green run #48009293295 predates the anonymous visitor consent chain. No production migration or Edge deployment, no secrets/config changes, no payment. LIVE aggregate remains empty. Actual privacy request fulfilment, mobile QA, SMTP, live release verification and LC1 remain open. Next: inspect all exact-head CI jobs; repair failures; do not merge/deploy without Matt.
