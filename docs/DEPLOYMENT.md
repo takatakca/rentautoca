@@ -1,3 +1,18 @@
+## 2026-12-11 — Release evidence checkpoint — NO-GO for production change
+
+- Verified source head: `main` = `e5ea0bc9fad46a3521d2616ff93eea99211be69a`.
+- Exact main Actions run [48330304525](https://github.com/takatakca/rentautoca/actions/runs/48330304525): SUCCESS, 3/3 jobs (typecheck/lint/tests/build; staged Rentauto outbox SQL/RLS/lease smoke; existing TAKATAK direct trip projection SQL).
+- PR #48 head `8f1c6445b747b35a41195c4c2f26a06ad44243fc`: exact PR run [48012125017](https://github.com/takatakca/rentautoca/actions/runs/48012125017) SUCCESS, 5/5; exact push run [48012115790](https://github.com/takatakca/rentautoca/actions/runs/48012115790) SUCCESS, 5/5. These runs validate the PR branch, not production.
+- Current apex/www `/revision.txt` and `/healthz` checks did not return accessible HTTP evidence via the available verifier. Do not assert an outage; do not claim that `e5ea0bc9fad46a3521d2616ff93eea99211be69a` is currently served.
+- Production hosting control plane, PostgreSQL topology and backup/restore receipt are not accessible/confirmed here. No manual deployment, migration, Edge publish, secret/config mutation, feature-flag change, DNS modification or rollback was performed.
+- The previous production aggregate is dated 2026-12-08 and recorded no live inventory/transactions; refresh through an authorized read-only production path before any operational assertion.
+- PR #48 remains draft and dirty against current main. It must be reconciled and retested before owner review; no production promotion is authorized by CI alone.
+- Google Drive remains inaccessible because the connector is disabled by administrator. GitHub is the only writable handoff surface available in this session.
+
+**Release decision: NO-GO.** A green test pipeline does not equal a live rental marketplace. No live booking/payment/refund test may be fabricated; the current task disallows payment/orders.
+
+---
+
 ## 2026-12-08 — latest consent follow-up
 
 Latest code SHA: `39cf10164658420f53cf2a608056f29540737e8d` (the later commits d3403e3 and d6c30b8 moved consent copy initialization before the handler and recorded prior grant → withdrawal distinctly; this SHA adds the same-visitor grant/withdraw regression assertion). PR #48 remains draft. Exact-head CI run #48011865580 (PR) and #48011855414 (push) are queued; earlier full green run #48009293295 predates the anonymous visitor consent chain. No production migration or Edge deployment, no secrets/config changes, no payment. LIVE aggregate remains empty. Actual privacy request fulfilment, mobile QA, SMTP, live release verification and LC1 remain open. Next: inspect all exact-head CI jobs; repair failures; do not merge/deploy without Matt.
