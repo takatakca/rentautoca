@@ -26,6 +26,7 @@ psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261208001500_rentauto_privac
 psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261208030000_rentauto_privacy_admin_workflow.sql
 psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261208032000_rentauto_visitor_consent_ledger.sql
 psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261208032500_rentauto_consent_denial_decision.sql
+psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261212090000_rentauto_consent_write_bounds.sql
 psql -X -v ON_ERROR_STOP=1 <<'SQL'
 SET ROLE service_role;
 INSERT INTO rentauto.privacy_requests(auth_user_id,request_type,message,receipt_code)
@@ -126,6 +127,75 @@ DO $$ BEGIN
  END IF;
  IF (SELECT count(*) FROM rentauto.privacy_consent_events WHERE decision='withdrawn' AND visitor_id='33333333-3333-4333-8333-333333333333') <> 3 THEN
   RAISE EXCEPTION 'subsequent withdrawal was not persisted for the same visitor';
+ END IF;
+END $$;
+-- New bounded ledger tests: disposable PostgreSQL only.
+DO $$
+BEGIN
+ IF has_function_privilege('anon','rentauto.record_optional_consent_bounded(uuid,uuid,text,text)','EXECUTE')
+ OR has_function_privilege('authenticated','rentauto.record_optional_consent_bounded(uuid,uuid,text,text)','EXECUTE') THEN
+  RAISE EXCEPTION 'bounded consent RPC exposed to public clients';
+ END IF;
+ IF NOT has_function_privilege('service_role','rentauto.record_optional_consent_bounded(uuid,uuid,text,text)','EXECUTE') THEN
+  RAISE EXCEPTION 'service role cannot record bounded consent';
+ END IF;
+END $$;
+SET ROLE service_role;
+DO $$
+DECLARE
+ visitor uuid := 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+BEGIN
+ FOR i IN 1..10 LOOP
+  IF NOT rentauto.record_optional_consent_bounded(visitor,NULL,'denied','global-preferences') THEN
+   RAISE EXCEPTION 'visitor quota prematurely exhausted';
+  END IF;
+ END LOOP;
+ IF rentauto.record_optional_consent_bounded(visitor,NULL,'granted','global-preferences') THEN
+  RAISE EXCEPTION 'visitor quota bypassed';
+ END IF;
+ IF (SELECT count(*) FROM rentauto.privacy_consent_events WHERE visitor_id=visitor) <> 30 THEN
+  RAISE EXCEPTION 'visitor limit not atomic';
+ END IF;
+ IF (SELECT count(DISTINCT purpose) FROM rentauto.privacy_consent_events WHERE visitor_id=visitor) <> 3 THEN
+  RAISE EXCEPTION 'consent batch missing purposes';
+ END IF;
+ IF NOT rentauto.record_optional_consent_bounded('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',NULL,'withdrawn','global-preferences') THEN
+  RAISE EXCEPTION 'independent visitor incorrectly limited';
+ END IF;
+END $$;
+DO $$
+DECLARE
+ account uuid := '00000000-0000-4000-8000-000000000002';
+ visitor uuid;
+BEGIN
+ FOR i IN 1..20 LOOP
+  visitor := gen_random_uuid();
+  IF NOT rentauto.record_optional_consent_bounded(visitor,account,'granted','global-preferences') THEN
+   RAISE EXCEPTION 'account quota prematurely exhausted';
+  END IF;
+ END LOOP;
+ visitor := gen_random_uuid();
+ IF rentauto.record_optional_consent_bounded(visitor,account,'withdrawn','privacy-center') THEN
+  RAISE EXCEPTION 'account quota bypassed using new visitor';
+ END IF;
+ IF (SELECT count(*) FROM rentauto.privacy_consent_events WHERE auth_user_id=account) <> 60 THEN
+  RAISE EXCEPTION 'account quota not atomic';
+ END IF;
+ IF EXISTS(SELECT 1 FROM rentauto.privacy_consent_events WHERE visitor_id=visitor) THEN
+  RAISE EXCEPTION 'rejected write persisted rows';
+ END IF;
+END $$;
+DO $$
+BEGIN
+ PERFORM rentauto.record_optional_consent_bounded('cccccccc-cccc-4ccc-8ccc-cccccccccccc',NULL,'invalid','global-preferences');
+ RAISE EXCEPTION 'invalid decision accepted';
+EXCEPTION WHEN SQLSTATE '22023' THEN NULL;
+END $$;
+RESET ROLE;
+DO $$
+BEGIN
+ IF EXISTS(SELECT 1 FROM rentauto.privacy_consent_events WHERE visitor_id='cccccccc-cccc-4ccc-8ccc-cccccccccccc') THEN
+  RAISE EXCEPTION 'invalid write persisted rows';
  END IF;
 END $$;
 SELECT 'PRIVACY SQL SMOKE PASSED';
