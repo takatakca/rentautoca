@@ -289,16 +289,86 @@ BEGIN
  IF rentauto.optional_consent_revision(visitor,account) <> after_revision THEN
   RAISE EXCEPTION 'rejected grant advanced ledger revision';
  END IF;
- FOR i IN 1..9 LOOP
+ FOR i IN 1..6 LOOP
   IF rentauto.record_optional_consent_ordered(visitor,account,'withdrawn','privacy-center',NULL) <> 'accepted' THEN
    RAISE EXCEPTION 'withdrawal quota prematurely exhausted';
   END IF;
  END LOOP;
  IF rentauto.record_optional_consent_ordered(visitor,account,'withdrawn','privacy-center',NULL) <> 'limited' THEN
-  RAISE EXCEPTION 'withdrawal quota not bounded';
+  RAISE EXCEPTION 'ordinary withdrawal quota not bounded';
+ END IF;
+ -- A new valid grant makes the reserved withdrawal capacity available.
+ -- Alternate real grants and withdrawals until the original hard cap.
+ FOR i IN 1..3 LOOP
+  prior_revision := rentauto.optional_consent_revision(visitor,account);
+  IF rentauto.record_optional_consent_ordered(visitor,account,'granted','global-preferences',prior_revision) <> 'accepted' THEN
+   RAISE EXCEPTION 'renewed grant failed';
+  END IF;
+  prior_revision := rentauto.optional_consent_revision(visitor,account);
+  IF rentauto.record_optional_consent_ordered(visitor,account,'withdrawn','privacy-center',NULL) <> 'accepted' THEN
+   RAISE EXCEPTION 'reserved withdrawal capacity unavailable';
+  END IF;
+  IF rentauto.record_optional_consent_ordered(visitor,account,'granted','global-preferences',prior_revision) <> 'stale' THEN
+   RAISE EXCEPTION 'reserved withdrawal did not invalidate stale grant';
+  END IF;
+ END LOOP;
+ IF (SELECT count(*) FROM rentauto.privacy_consent_events WHERE visitor_id=visitor AND decision='withdrawn') <> 30 THEN
+  RAISE EXCEPTION 'withdrawal hard cap row count incorrect';
+ END IF;
+ prior_revision := rentauto.optional_consent_revision(visitor,account);
+ IF rentauto.record_optional_consent_ordered(visitor,account,'granted','global-preferences',prior_revision) <> 'accepted' THEN
+  RAISE EXCEPTION 'grant before hard cap check failed';
+ END IF;
+ after_revision := rentauto.optional_consent_revision(visitor,account);
+ IF rentauto.record_optional_consent_ordered(visitor,account,'withdrawn','privacy-center',NULL) <> 'limited' THEN
+  RAISE EXCEPTION 'priority withdrawal bypassed hard cap';
+ END IF;
+ IF rentauto.optional_consent_revision(visitor,account) <> after_revision THEN
+  RAISE EXCEPTION 'limited withdrawal advanced revision';
  END IF;
 END $hardening$;
 SELECT 'LEGACY GRANT AND WITHDRAWAL QUOTA REGRESSION PASSED';
+RESET ROLE;
+-- Account and global reserves are tested separately using synthetic ledger fixtures.
+DO $reserve$
+DECLARE
+ account uuid := '00000000-0000-4000-8000-000000000006';
+ visitor uuid := '66666666-6666-4666-8666-666666666666';
+ other uuid := '55555555-5555-4555-8555-555555555555';
+ remaining integer;
+ revision text;
+BEGIN
+ INSERT INTO auth.users VALUES (account);
+ FOR i IN 1..15 LOOP
+  IF rentauto.record_optional_consent_ordered(gen_random_uuid(),account,'withdrawn','privacy-center',NULL) <> 'accepted' THEN
+   RAISE EXCEPTION 'ordinary account withdrawal quota exhausted early';
+  END IF;
+ END LOOP;
+ IF rentauto.record_optional_consent_ordered(visitor,account,'withdrawn','privacy-center',NULL) <> 'limited' THEN
+  RAISE EXCEPTION 'ordinary account quota bypassed';
+ END IF;
+ revision := rentauto.optional_consent_revision(visitor,account);
+ IF rentauto.record_optional_consent_ordered(visitor,account,'granted','global-preferences',revision) <> 'accepted'
+ OR rentauto.record_optional_consent_ordered(visitor,account,'withdrawn','privacy-center',NULL) <> 'accepted' THEN
+  RAISE EXCEPTION 'account reserve unavailable for active grant';
+ END IF;
+ -- Populate the ordinary global threshold using synthetic rows only.
+ SELECT greatest(0,720-count(*))::integer INTO remaining
+ FROM rentauto.privacy_consent_events WHERE decision='withdrawn' AND captured_at>=clock_timestamp()-interval '1 minute';
+ INSERT INTO rentauto.privacy_consent_events(visitor_id,purpose,decision,source,policy_version,captured_at)
+ SELECT gen_random_uuid(),'optional_analytics','withdrawn','privacy-center','2026-12-08',clock_timestamp()
+ FROM generate_series(1,remaining);
+ IF rentauto.record_optional_consent_ordered(other,NULL,'withdrawn','privacy-center',NULL) <> 'limited' THEN
+  RAISE EXCEPTION 'ordinary global withdrawal quota bypassed';
+ END IF;
+ revision := rentauto.optional_consent_revision(other,NULL);
+ IF rentauto.record_optional_consent_ordered(other,NULL,'granted','global-preferences',revision) <> 'accepted'
+ OR rentauto.record_optional_consent_ordered(other,NULL,'withdrawn','privacy-center',NULL) <> 'accepted' THEN
+  RAISE EXCEPTION 'global reserve unavailable for active grant';
+ END IF;
+END $reserve$;
+SELECT 'WITHDRAWAL RESERVE REGRESSION PASSED';
+SET ROLE service_role;
 DO $ordered$
 BEGIN
  PERFORM rentauto.record_optional_consent_bounded('cccccccc-cccc-4ccc-8ccc-cccccccccccc',NULL,'invalid','global-preferences');
