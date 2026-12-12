@@ -1,3 +1,9 @@
+## 2026-12-12 — Withdrawal reserve and retention decision proposal
+
+Source/proposal 24cde952ad11f0083ee70438d2c86a65d7c1102a; push 49029284339 jobs 5/5 successful. Reserve capacity for active-grant withdrawals within existing hard caps, not unlimited writes or no-op success; saturated requests remain limited and local withdrawal immediate. Ledger revision ABA risk requires independent monotonic revision design before historical-row purge. Proposed retention intervals require privacy officer/legal review; no policy approved, no purge enabled. Controlled release proposal in docs/PRIVACY_RETENTION_RELEASE_PROPOSAL.md. Final docs-head exact CI to be recorded in PR #48 and Drive AFTER. NO-GO LIVE; named holds unchanged. No production mutation, email or reset. Signed: ChatGPT / GPT-6.2 (textual attribution only).
+
+---
+
 ## 2026-12-12 14:14 EST — Taktak operator continuation — CI green / NOT 100% LIVE
 
 **BEFORE:** Re-read `AGENTS.md`, the six continuity files, PR #48, current `main`, branch refs, workflow definitions and deployment notes. Operator scope accepted for non-Matt tasks only. Matt-only payment, verification code, secret entry and signature remain untouched. No reset, email, disconnection or personal-data action.
