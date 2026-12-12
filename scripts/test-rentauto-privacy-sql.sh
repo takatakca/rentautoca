@@ -348,9 +348,27 @@ BEGIN
   RAISE EXCEPTION 'ordinary account quota bypassed';
  END IF;
  revision := rentauto.optional_consent_revision(visitor,account);
- IF rentauto.record_optional_consent_ordered(visitor,account,'granted','global-preferences',revision) <> 'accepted'
- OR rentauto.record_optional_consent_ordered(visitor,account,'withdrawn','privacy-center',NULL) <> 'accepted' THEN
+ IF rentauto.record_optional_consent_ordered(visitor,account,'granted','global-preferences',revision) <> 'accepted' THEN
+  RAISE EXCEPTION 'account reserve setup grant failed';
+ END IF;
+ IF rentauto.record_optional_consent_ordered(visitor,account,'withdrawn','privacy-center',NULL) <> 'accepted' THEN
   RAISE EXCEPTION 'account reserve unavailable for active grant';
+ END IF;
+ FOR i IN 1..4 LOOP
+  revision := rentauto.optional_consent_revision(visitor,account);
+  IF rentauto.record_optional_consent_ordered(visitor,account,'granted','global-preferences',revision) <> 'accepted' THEN
+   RAISE EXCEPTION 'account reserve renewed grant failed';
+  END IF;
+  IF rentauto.record_optional_consent_ordered(visitor,account,'withdrawn','privacy-center',NULL) <> 'accepted' THEN
+   RAISE EXCEPTION 'account reserve prematurely exhausted';
+  END IF;
+ END LOOP;
+ revision := rentauto.optional_consent_revision(visitor,account);
+ IF rentauto.record_optional_consent_ordered(visitor,account,'granted','global-preferences',revision) <> 'accepted' THEN
+  RAISE EXCEPTION 'account hard cap setup grant failed';
+ END IF;
+ IF rentauto.record_optional_consent_ordered(visitor,account,'withdrawn','privacy-center',NULL) <> 'limited' THEN
+  RAISE EXCEPTION 'account priority bypassed hard cap';
  END IF;
  -- Populate the ordinary global threshold using synthetic rows only.
  SELECT greatest(0,720-count(*))::integer INTO remaining
@@ -362,9 +380,23 @@ BEGIN
   RAISE EXCEPTION 'ordinary global withdrawal quota bypassed';
  END IF;
  revision := rentauto.optional_consent_revision(other,NULL);
- IF rentauto.record_optional_consent_ordered(other,NULL,'granted','global-preferences',revision) <> 'accepted'
- OR rentauto.record_optional_consent_ordered(other,NULL,'withdrawn','privacy-center',NULL) <> 'accepted' THEN
+ IF rentauto.record_optional_consent_ordered(other,NULL,'granted','global-preferences',revision) <> 'accepted' THEN
+  RAISE EXCEPTION 'global reserve setup grant failed';
+ END IF;
+ IF rentauto.record_optional_consent_ordered(other,NULL,'withdrawn','privacy-center',NULL) <> 'accepted' THEN
   RAISE EXCEPTION 'global reserve unavailable for active grant';
+ END IF;
+ SELECT greatest(0,900-count(*))::integer INTO remaining
+ FROM rentauto.privacy_consent_events WHERE decision='withdrawn' AND captured_at>=clock_timestamp()-interval '1 minute';
+ INSERT INTO rentauto.privacy_consent_events(visitor_id,purpose,decision,source,policy_version,captured_at)
+ SELECT gen_random_uuid(),'optional_analytics','withdrawn','privacy-center','2026-12-08',clock_timestamp()
+ FROM generate_series(1,remaining);
+ revision := rentauto.optional_consent_revision(other,NULL);
+ IF rentauto.record_optional_consent_ordered(other,NULL,'granted','global-preferences',revision) <> 'accepted' THEN
+  RAISE EXCEPTION 'global hard cap setup grant failed';
+ END IF;
+ IF rentauto.record_optional_consent_ordered(other,NULL,'withdrawn','privacy-center',NULL) <> 'limited' THEN
+  RAISE EXCEPTION 'global priority bypassed hard cap';
  END IF;
 END $reserve$;
 SELECT 'WITHDRAWAL RESERVE REGRESSION PASSED';
