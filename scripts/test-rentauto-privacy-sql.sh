@@ -200,3 +200,46 @@ BEGIN
 END $$;
 SELECT 'PRIVACY SQL SMOKE PASSED';
 SQL
+
+# Concurrent sessions, synthetic subjects only; never point at a live database.
+[[ "$PGDATABASE" == rentauto_privacy_ci ]] || exit 2
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+run_race() {
+  local mode="$1" n="$2" i visitor account
+  local -a pids=()
+  for ((i=1;i<=n;i++)); do
+    if [[ "$mode" == visitor ]]; then
+      visitor='dddddddd-dddd-4ddd-8ddd-dddddddddddd'
+      account='NULL'
+    else
+      printf -v visitor 'eeeeeeee-eeee-4eee-8eee-%012d' "$i"
+      account="'00000000-0000-4000-8000-000000000004'::uuid"
+    fi
+    psql -X -qAt -v ON_ERROR_STOP=1 -c "SET ROLE service_role; SELECT rentauto.record_optional_consent_bounded('$visitor',$account,'denied','global-preferences');" >"$tmp/$mode-$i" &
+    pids+=("$!")
+  done
+  for pid in "${pids[@]}"; do wait "$pid"; done
+}
+psql -X -v ON_ERROR_STOP=1 -c "INSERT INTO auth.users VALUES ('00000000-0000-4000-8000-000000000004');"
+run_race visitor 16
+run_race account 26
+[[ "$(grep -hcx t "$tmp"/visitor-* | awk '{s+=$1} END {print s}')" == 10 ]]
+[[ "$(grep -hcx f "$tmp"/visitor-* | awk '{s+=$1} END {print s}')" == 6 ]]
+[[ "$(grep -hcx t "$tmp"/account-* | awk '{s+=$1} END {print s}')" == 20 ]]
+[[ "$(grep -hcx f "$tmp"/account-* | awk '{s+=$1} END {print s}')" == 6 ]]
+psql -X -v ON_ERROR_STOP=1 <<'SQL'
+DO $$
+BEGIN
+ IF (SELECT count(*) FROM rentauto.privacy_consent_events WHERE visitor_id='dddddddd-dddd-4ddd-8ddd-dddddddddddd') <> 30 THEN
+  RAISE EXCEPTION 'concurrent visitor quota exceeded or lost rows';
+ END IF;
+ IF (SELECT count(*) FROM rentauto.privacy_consent_events WHERE auth_user_id='00000000-0000-4000-8000-000000000004') <> 60 THEN
+  RAISE EXCEPTION 'concurrent account quota exceeded or lost rows';
+ END IF;
+ IF EXISTS (SELECT 1 FROM rentauto.privacy_consent_events WHERE auth_user_id='00000000-0000-4000-8000-000000000004' GROUP BY visitor_id HAVING count(*)<>3 OR count(DISTINCT purpose)<>3) THEN
+  RAISE EXCEPTION 'partial concurrent consent batch';
+ END IF;
+END $$;
+SELECT 'CONCURRENT CONSENT QUOTAS PASSED';
+SQL
