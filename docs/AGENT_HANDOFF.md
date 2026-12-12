@@ -1,3 +1,11 @@
+## 2026-12-12 — Withdrawal reserve and controlled release proposal
+
+2026-12-12 — RentAuto withdrawal reserve / retention / release tranche. Candidate source and proposal SHA 24cde952ad11f0083ee70438d2c86a65d7c1102a. SQL job 150809171577 on push 49029284339 directly confirms LEGACY GRANT AND WITHDRAWAL QUOTA REGRESSION PASSED, WITHDRAWAL RESERVE REGRESSION PASSED, PRIVACY SQL SMOKE PASSED, CONCURRENT CONSENT QUOTAS PASSED. Final documentation-head CI must be certified separately in PR #48 and Drive AFTER. PR remains draft/unmerged; NO-GO LIVE. Current connector access to GitHub and Drive verified, earlier disabled notes historical. Production backup/restore, target topology, Coolify, exact public SHA and LC1 remain unverified; retention/fulfilment approval outstanding. No production mutation or email/reset/payment/secret/code/signature. Signed: ChatGPT / GPT-6.2 (textual attribution only).
+
+Next: recheck HEAD and final exact push/PR CI; consult docs/PRIVACY_RETENTION_RELEASE_PROPOSAL.md. Preserve hard caps and latest ledger revision; do not purge or publish before named gates clear.
+
+---
+
 ## 2026-12-12 14:14 EST — Taktak operator continuation — CI green / NOT 100% LIVE
 
 **BEFORE:** Re-read `AGENTS.md`, the six continuity files, PR #48, current `main`, branch refs, workflow definitions and deployment notes. Operator scope accepted for non-Matt tasks only. Matt-only payment, verification code, secret entry and signature remain untouched. No reset, email, disconnection or personal-data action.
