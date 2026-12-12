@@ -46,6 +46,26 @@ END;
 $$;
 REVOKE ALL ON FUNCTION rentauto.record_optional_consent_ordered(uuid,uuid,text,text,text) FROM PUBLIC,anon,authenticated;
 GRANT EXECUTE ON FUNCTION rentauto.record_optional_consent_ordered(uuid,uuid,text,text,text) TO service_role;
--- Keep the legacy service-role-only function executable during rolling deployment.
--- Older Edge instances may remain active until the replacement is deployed and verified.
--- Remove this compatibility path only in a later, separately validated migration.
+-- Compatibility shim for an already-running older Edge function.
+-- Both old and new entrypoints share the same transaction lock and ordered write path.
+-- The old Edge contract still receives a boolean; false is fail-closed.
+CREATE OR REPLACE FUNCTION rentauto.record_optional_consent_bounded(
+ p_visitor_id uuid,p_auth_user_id uuid,p_decision text,p_source text
+) RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = pg_catalog,rentauto AS $bounded$
+DECLARE
+ v_expected_revision text := NULL;
+ v_result text;
+BEGIN
+ PERFORM pg_advisory_xact_lock(72103,1);
+ IF p_decision='granted' THEN
+  v_expected_revision := rentauto.optional_consent_revision(p_visitor_id,p_auth_user_id);
+ END IF;
+ v_result := rentauto.record_optional_consent_ordered(
+  p_visitor_id,p_auth_user_id,p_decision,p_source,v_expected_revision
+ );
+ RETURN v_result='accepted';
+END;
+$bounded$;
+REVOKE ALL ON FUNCTION rentauto.record_optional_consent_bounded(uuid,uuid,text,text) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION rentauto.record_optional_consent_bounded(uuid,uuid,text,text) TO service_role;

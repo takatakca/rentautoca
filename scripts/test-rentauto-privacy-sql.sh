@@ -162,11 +162,14 @@ BEGIN
    RAISE EXCEPTION 'visitor quota prematurely exhausted';
   END IF;
  END LOOP;
- IF rentauto.record_optional_consent_bounded(visitor,NULL,'granted','global-preferences') THEN
-  RAISE EXCEPTION 'visitor quota bypassed';
+ IF rentauto.record_optional_consent_bounded(visitor,NULL,'denied','global-preferences') THEN
+  RAISE EXCEPTION 'visitor refusal quota bypassed';
  END IF;
- IF (SELECT count(*) FROM rentauto.privacy_consent_events WHERE visitor_id=visitor) <> 30 THEN
-  RAISE EXCEPTION 'visitor limit not atomic';
+ IF NOT rentauto.record_optional_consent_bounded(visitor,NULL,'granted','global-preferences') THEN
+  RAISE EXCEPTION 'separate grant budget was consumed by refusal events';
+ END IF;
+ IF (SELECT count(*) FROM rentauto.privacy_consent_events WHERE visitor_id=visitor) <> 33 THEN
+  RAISE EXCEPTION 'visitor refusal/grant quotas not atomic';
  END IF;
  IF (SELECT count(DISTINCT purpose) FROM rentauto.privacy_consent_events WHERE visitor_id=visitor) <> 3 THEN
   RAISE EXCEPTION 'consent batch missing purposes';
@@ -187,14 +190,17 @@ BEGIN
   END IF;
  END LOOP;
  visitor := gen_random_uuid();
- IF rentauto.record_optional_consent_bounded(visitor,account,'withdrawn','privacy-center') THEN
-  RAISE EXCEPTION 'account quota bypassed using new visitor';
+ IF rentauto.record_optional_consent_bounded(visitor,account,'granted','global-preferences') THEN
+  RAISE EXCEPTION 'account grant quota bypassed using a new visitor';
  END IF;
- IF (SELECT count(*) FROM rentauto.privacy_consent_events WHERE auth_user_id=account) <> 60 THEN
-  RAISE EXCEPTION 'account quota not atomic';
+ IF NOT rentauto.record_optional_consent_bounded(visitor,account,'withdrawn','privacy-center') THEN
+  RAISE EXCEPTION 'withdrawal budget was consumed by grant events';
  END IF;
- IF EXISTS(SELECT 1 FROM rentauto.privacy_consent_events WHERE visitor_id=visitor) THEN
-  RAISE EXCEPTION 'rejected write persisted rows';
+ IF (SELECT count(*) FROM rentauto.privacy_consent_events WHERE auth_user_id=account) <> 63 THEN
+  RAISE EXCEPTION 'account grant/refusal quotas not atomic';
+ END IF;
+ IF EXISTS(SELECT 1 FROM rentauto.privacy_consent_events WHERE visitor_id=visitor AND decision='granted') THEN
+  RAISE EXCEPTION 'rejected cross-visitor grant persisted rows';
  END IF;
 END $$;
 -- Ordered consent revision, stale-grant rejection and independent refusal budgets.
@@ -276,7 +282,11 @@ run_race() {
       printf -v visitor 'eeeeeeee-eeee-4eee-8eee-%012d' "$i"
       account="'00000000-0000-4000-8000-000000000004'::uuid"
     fi
-    psql -X -qAt -v ON_ERROR_STOP=1 -c "SET ROLE service_role; SELECT rentauto.record_optional_consent_ordered('$visitor',$account,'denied','global-preferences',NULL);" >"$tmp/$mode-$i" &
+    if (( i % 2 == 0 )); then
+      psql -X -qAt -v ON_ERROR_STOP=1 -c "SET ROLE service_role; SELECT CASE WHEN rentauto.record_optional_consent_bounded('$visitor',$account,'denied','global-preferences') THEN 'accepted' ELSE 'limited' END;" >"$tmp/$mode-$i" &
+    else
+      psql -X -qAt -v ON_ERROR_STOP=1 -c "SET ROLE service_role; SELECT CASE WHEN rentauto.record_optional_consent_ordered('$visitor',$account,'denied','global-preferences',NULL)='accepted' THEN 'accepted' ELSE 'limited' END;" >"$tmp/$mode-$i" &
+    fi
     pids+=("$!")
   done
   for pid in "${pids[@]}"; do wait "$pid"; done
