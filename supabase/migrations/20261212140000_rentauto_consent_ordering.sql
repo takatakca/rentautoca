@@ -1,5 +1,5 @@
 -- Staged only. Serialize consent decisions across Edge instances.
--- Separate grant and refusal budgets preserve withdrawal capacity under grant floods.
+-- Separate grant, denial and withdrawal budgets prevent denial floods consuming withdrawal capacity.
 CREATE INDEX IF NOT EXISTS privacy_consent_global_recent_idx ON rentauto.privacy_consent_events(captured_at DESC,decision);
 CREATE INDEX IF NOT EXISTS privacy_consent_visitor_revision_idx ON rentauto.privacy_consent_events(visitor_id,id DESC);
 CREATE INDEX IF NOT EXISTS privacy_consent_account_revision_idx ON rentauto.privacy_consent_events(auth_user_id,id DESC) WHERE auth_user_id IS NOT NULL;
@@ -33,9 +33,9 @@ BEGIN
   RETURN 'stale';
  END IF;
  v_since := clock_timestamp()-interval '1 minute';
- IF (SELECT count(*) FROM rentauto.privacy_consent_events WHERE captured_at>=v_since AND (decision='granted')=v_grant)>897
- OR (SELECT count(*) FROM rentauto.privacy_consent_events WHERE visitor_id=p_visitor_id AND captured_at>=v_since AND (decision='granted')=v_grant)>27
- OR (p_auth_user_id IS NOT NULL AND (SELECT count(*) FROM rentauto.privacy_consent_events WHERE auth_user_id=p_auth_user_id AND captured_at>=v_since AND (decision='granted')=v_grant)>57) THEN
+ IF (SELECT count(*) FROM rentauto.privacy_consent_events WHERE captured_at>=v_since AND decision=p_decision)>897
+ OR (SELECT count(*) FROM rentauto.privacy_consent_events WHERE visitor_id=p_visitor_id AND captured_at>=v_since AND decision=p_decision)>27
+ OR (p_auth_user_id IS NOT NULL AND (SELECT count(*) FROM rentauto.privacy_consent_events WHERE auth_user_id=p_auth_user_id AND captured_at>=v_since AND decision=p_decision)>57) THEN
   RETURN 'limited';
  END IF;
  INSERT INTO rentauto.privacy_consent_events(auth_user_id,visitor_id,purpose,decision,source,policy_version,captured_at)
@@ -48,21 +48,21 @@ REVOKE ALL ON FUNCTION rentauto.record_optional_consent_ordered(uuid,uuid,text,t
 GRANT EXECUTE ON FUNCTION rentauto.record_optional_consent_ordered(uuid,uuid,text,text,text) TO service_role;
 -- Compatibility shim for an already-running older Edge function.
 -- Both old and new entrypoints share the same transaction lock and ordered write path.
--- The old Edge contract still receives a boolean; false is fail-closed.
+-- The old Edge contract still receives a boolean; grants without a revision fail closed.
+-- Denials and withdrawals remain available through the legacy entrypoint.
 CREATE OR REPLACE FUNCTION rentauto.record_optional_consent_bounded(
  p_visitor_id uuid,p_auth_user_id uuid,p_decision text,p_source text
 ) RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER
 SET search_path = pg_catalog,rentauto AS $bounded$
 DECLARE
- v_expected_revision text := NULL;
  v_result text;
 BEGIN
  PERFORM pg_advisory_xact_lock(72103,1);
  IF p_decision='granted' THEN
-  v_expected_revision := rentauto.optional_consent_revision(p_visitor_id,p_auth_user_id);
+  RETURN false; -- A revisionless grant cannot establish the user's intent ordering.
  END IF;
  v_result := rentauto.record_optional_consent_ordered(
-  p_visitor_id,p_auth_user_id,p_decision,p_source,v_expected_revision
+  p_visitor_id,p_auth_user_id,p_decision,p_source,NULL
  );
  RETURN v_result='accepted';
 END;
