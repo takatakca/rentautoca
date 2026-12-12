@@ -20,6 +20,10 @@ CREATE OR REPLACE FUNCTION rentauto.record_optional_consent_ordered(
 DECLARE
  v_since timestamptz;
  v_grant boolean;
+ v_priority_withdrawal boolean := false;
+ v_global_limit integer := 900;
+ v_visitor_limit integer := 30;
+ v_account_limit integer := 60;
 BEGIN
  IF p_visitor_id IS NULL OR p_decision IS NULL OR p_decision NOT IN ('granted','denied','withdrawn')
  OR p_source IS NULL OR p_source NOT IN ('global-preferences','privacy-center')
@@ -32,10 +36,31 @@ BEGIN
  IF v_grant AND p_expected_revision <> rentauto.optional_consent_revision(p_visitor_id,p_auth_user_id) THEN
   RETURN 'stale';
  END IF;
+ -- Reserve part of the existing withdrawal budget for ending an active grant.
+ -- A redundant withdrawal still advances the revision when accepted; never
+ -- acknowledge a no-op as a recorded withdrawal (it could leave a stale grant valid).
+ IF p_decision='withdrawn' THEN
+  v_priority_withdrawal := EXISTS (
+   SELECT 1 FROM (
+    SELECT DISTINCT ON (purpose) decision FROM rentauto.privacy_consent_events
+    WHERE visitor_id=p_visitor_id ORDER BY purpose,id DESC
+   ) latest WHERE decision='granted'
+  ) OR (p_auth_user_id IS NOT NULL AND EXISTS (
+   SELECT 1 FROM (
+    SELECT DISTINCT ON (purpose) decision FROM rentauto.privacy_consent_events
+    WHERE auth_user_id=p_auth_user_id ORDER BY purpose,id DESC
+   ) latest WHERE decision='granted'
+  ));
+  IF NOT v_priority_withdrawal THEN
+   v_global_limit := 720;
+   v_visitor_limit := 21;
+   v_account_limit := 45;
+  END IF;
+ END IF;
  v_since := clock_timestamp()-interval '1 minute';
- IF (SELECT count(*) FROM rentauto.privacy_consent_events WHERE captured_at>=v_since AND decision=p_decision)>897
- OR (SELECT count(*) FROM rentauto.privacy_consent_events WHERE visitor_id=p_visitor_id AND captured_at>=v_since AND decision=p_decision)>27
- OR (p_auth_user_id IS NOT NULL AND (SELECT count(*) FROM rentauto.privacy_consent_events WHERE auth_user_id=p_auth_user_id AND captured_at>=v_since AND decision=p_decision)>57) THEN
+ IF (SELECT count(*) FROM rentauto.privacy_consent_events WHERE captured_at>=v_since AND decision=p_decision)>v_global_limit-3
+ OR (SELECT count(*) FROM rentauto.privacy_consent_events WHERE visitor_id=p_visitor_id AND captured_at>=v_since AND decision=p_decision)>v_visitor_limit-3
+ OR (p_auth_user_id IS NOT NULL AND (SELECT count(*) FROM rentauto.privacy_consent_events WHERE auth_user_id=p_auth_user_id AND captured_at>=v_since AND decision=p_decision)>v_account_limit-3) THEN
   RETURN 'limited';
  END IF;
  INSERT INTO rentauto.privacy_consent_events(auth_user_id,visitor_id,purpose,decision,source,policy_version,captured_at)
