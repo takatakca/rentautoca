@@ -3,6 +3,17 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 
 type RequestType = "access" | "rectification" | "deletion" | "portability";
+const VISITOR_KEY = "rentauto-privacy-visitor-v1";
+const VISITOR_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+function consentVisitorId(): string {
+ try {
+  const current = localStorage.getItem(VISITOR_KEY);
+  if (current && VISITOR_UUID.test(current)) return current;
+  const next = crypto.randomUUID();
+  localStorage.setItem(VISITOR_KEY, next);
+  return next;
+ } catch { return crypto.randomUUID(); }
+}
 const labels = {
  fr: { title:"Centre de confidentialité", intro:"Exercez vos droits sur vos renseignements personnels. Votre demande est transmise au responsable, Pierre Lévesque.", type:"Type de demande", access:"Accès", rectification:"Rectification", deletion:"Suppression", portability:"Portabilité", details:"Précisions (facultatif)", submit:"Envoyer la demande", withdraw:"Retirer le consentement aux outils facultatifs", success:"Demande reçue. Conservez votre numéro de reçu :", withdrawn:"Retrait enregistré par le serveur.", login:"Connectez-vous pour envoyer une demande.", error:"La demande n'a pas pu être enregistrée. Réessayez plus tard." },
  en: { title:"Privacy centre", intro:"Exercise your rights over your personal information. Your request is sent to privacy officer Pierre Lévesque.", type:"Request type", access:"Access", rectification:"Correction", deletion:"Deletion", portability:"Portability", details:"Details (optional)", submit:"Submit request", withdraw:"Withdraw optional tools consent", success:"Request received. Keep your receipt number:", withdrawn:"Withdrawal recorded by the server.", login:"Sign in to submit a request.", error:"The request could not be recorded. Please try again." },
@@ -38,7 +49,7 @@ export default function PrivacyCenter() {
   if(!user||busy)return;
   setBusy(true);setNotice("");
   try {
-   const {data,error}=await supabase.functions.invoke("rentauto-privacy-center",{body:{action:"withdraw_optional_consent"}});
+   const {data,error}=await supabase.functions.invoke("rentauto-privacy-center",{body:{action:"withdraw_optional_consent",visitor_id:consentVisitorId()}});
    if(error||!data?.ok){setNotice(t.error);}else{try{localStorage.setItem("rentauto-consent-v1","denied");}catch{/* session-only fallback */}window.dispatchEvent(new Event("rentauto-consent-change"));setNotice(t.withdrawn);}
   } catch { setNotice(t.error); }
   finally { setBusy(false); }

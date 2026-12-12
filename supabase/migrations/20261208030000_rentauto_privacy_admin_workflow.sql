@@ -19,6 +19,10 @@ BEGIN
   IF char_length(coalesce(p_handler_note,'')) > 4000 THEN
     RAISE EXCEPTION 'privacy_handler_note_too_long' USING ERRCODE = '22023';
   END IF;
+  IF p_status IN ('fulfilled','partially_fulfilled','declined')
+     AND nullif(btrim(coalesce(p_handler_note,'')), '') IS NULL THEN
+    RAISE EXCEPTION 'privacy_handler_note_required' USING ERRCODE = '22023';
+  END IF;
   IF NOT rentauto.has_role('admin'::rentauto.app_role, p_actor_user_id) THEN
     RAISE EXCEPTION 'privacy_admin_required' USING ERRCODE = '42501';
   END IF;

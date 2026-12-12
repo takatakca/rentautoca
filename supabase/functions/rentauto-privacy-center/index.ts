@@ -3,6 +3,7 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 const headers = { "Access-Control-Allow-Origin":"*", "Access-Control-Allow-Headers":"authorization, apikey, content-type, x-client-info", "Access-Control-Allow-Methods":"POST, OPTIONS" };
 const json = (body: unknown, status=200) => new Response(JSON.stringify(body), { status, headers:{...headers,"Content-Type":"application/json","Cache-Control":"no-store"} });
 const TYPES = new Set(["access","rectification","deletion","portability"]);
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 Deno.serve(async (req: Request) => {
  if(req.method==="OPTIONS") return new Response(null,{headers});
  if(req.method!=="POST") return json({error:"Method not allowed"},405);
@@ -21,12 +22,18 @@ Deno.serve(async (req: Request) => {
    user={id:authenticatedUser.id};
  }
  let body:Record<string,unknown>;
- try { body=await req.json(); } catch { return json({error:"Invalid JSON"},400); }
+ try {
+   const raw=await req.text();
+   if(new TextEncoder().encode(raw).byteLength>25_000) return json({error:"Request too large"},413);
+   const parsed:unknown=JSON.parse(raw);
+   if(!parsed||typeof parsed!=="object"||Array.isArray(parsed)) return json({error:"Invalid JSON"},400);
+   body=parsed as Record<string,unknown>;
+ } catch { return json({error:"Invalid JSON"},400); }
  const action=body.action;
  if(action==="record_optional_consent") {
    const visitorId=String(body.visitor_id??"");
    const decision=String(body.decision??"");
-   if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(visitorId)||!["granted","denied","withdrawn"].includes(decision)) return json({error:"Invalid consent record"},400);
+   if(!UUID.test(visitorId)||!["granted","denied","withdrawn"].includes(decision)) return json({error:"Invalid consent record"},400);
    const purposes=["optional_analytics","optional_marketing","optional_personalization"];
    const rows=purposes.map(purpose=>({auth_user_id:user?.id??null,visitor_id:visitorId,purpose,decision,source:"global-preferences",policy_version:"2026-12-08"}));
    const {error}=await admin.schema("rentauto").from("privacy_consent_events").insert(rows);
@@ -46,6 +53,7 @@ Deno.serve(async (req: Request) => {
    const status=String(body.status??"");
    const note=typeof body.handler_note==="string"?body.handler_note.trim():"";
    if(!/^[0-9a-f-]{36}$/i.test(requestId)||!["received","in_review","fulfilled","partially_fulfilled","declined"].includes(status)||note.length>4000) return json({error:"Invalid update"},400);
+   if(["fulfilled","partially_fulfilled","declined"].includes(status)&&!note) return json({error:"A handler note is required for a final status"},400);
    const {error}=await admin.schema("rentauto").rpc("admin_update_privacy_request",{p_request_id:requestId,p_status:status,p_handler_note:note,p_actor_user_id:user.id});
    if(error) { console.error("[rentauto-privacy-center] admin update failed",error.code); return json({error:"Could not update request"},503); }
    return json({ok:true});
@@ -56,11 +64,13 @@ Deno.serve(async (req: Request) => {
    return json({ok:true,requests:data??[]});
  }
  if(action==="withdraw_optional_consent") {
+   const visitorId=String(body.visitor_id??"");
+   if(!UUID.test(visitorId)) return json({error:"Invalid visitor identifier"},400);
    const purposes=["optional_analytics","optional_marketing","optional_personalization"];
-   const rows=purposes.map(purpose=>({auth_user_id:user.id,purpose,decision:"withdrawn",source:"privacy-center"}));
+   const rows=purposes.map(purpose=>({auth_user_id:user.id,visitor_id:visitorId,purpose,decision:"withdrawn",source:"privacy-center"}));
    const {error}=await admin.schema("rentauto").from("privacy_consent_events").insert(rows);
    if(error) { console.error("[rentauto-privacy-center] withdrawal write failed",error.code); return json({error:"Could not record withdrawal"},503); }
-   return json({ok:true,decision:"withdrawn",purposes,captured_at:new Date().toISOString()});
+   return json({ok:true,decision:"withdrawn",purposes,visitor_id:visitorId,captured_at:new Date().toISOString()});
  }
  if(action==="submit_request") {
    const requestType=String(body.request_type??"");
