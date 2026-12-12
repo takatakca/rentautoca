@@ -198,7 +198,7 @@ BEGIN
  END IF;
 END $$;
 -- Ordered consent revision, stale-grant rejection and independent refusal budgets.
-DO $
+DO $ordered$
 DECLARE
  visitor uuid := '99999999-9999-4999-8999-999999999999';
  revision text;
@@ -223,8 +223,8 @@ BEGIN
  IF rentauto.record_optional_consent_ordered(visitor,NULL,'granted','global-preferences',revision) <> 'accepted' THEN
   RAISE EXCEPTION 'grant with refreshed revision should succeed';
  END IF;
-END $;
-DO $
+END $ordered$;
+DO $ordered$
 DECLARE
  visitor uuid := '88888888-8888-4888-8888-888888888888';
  account uuid := '00000000-0000-4000-8000-000000000005';
@@ -244,13 +244,13 @@ BEGIN
  IF rentauto.record_optional_consent_ordered(gen_random_uuid(),account,'denied','global-preferences',NULL) <> 'limited' THEN
   RAISE EXCEPTION 'ordered account quota bypassed by rotating visitor identifiers';
  END IF;
-END $;
-DO $
+END $ordered$;
+DO $ordered$
 BEGIN
  PERFORM rentauto.record_optional_consent_bounded('cccccccc-cccc-4ccc-8ccc-cccccccccccc',NULL,'invalid','global-preferences');
  RAISE EXCEPTION 'invalid decision accepted';
 EXCEPTION WHEN SQLSTATE '22023' THEN NULL;
-END $;
+END $ordered$;
 RESET ROLE;
 DO $$
 BEGIN
