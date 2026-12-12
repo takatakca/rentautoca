@@ -165,7 +165,10 @@ BEGIN
  IF rentauto.record_optional_consent_bounded(visitor,NULL,'denied','global-preferences') THEN
   RAISE EXCEPTION 'visitor refusal quota bypassed';
  END IF;
- IF NOT rentauto.record_optional_consent_bounded(visitor,NULL,'granted','global-preferences') THEN
+ IF rentauto.record_optional_consent_bounded(visitor,NULL,'granted','global-preferences') THEN
+  RAISE EXCEPTION 'legacy revisionless grant accepted';
+ END IF;
+ IF rentauto.record_optional_consent_ordered(visitor,NULL,'granted','global-preferences',rentauto.optional_consent_revision(visitor,NULL)) <> 'accepted' THEN
   RAISE EXCEPTION 'separate grant budget was consumed by refusal events';
  END IF;
  IF (SELECT count(*) FROM rentauto.privacy_consent_events WHERE visitor_id=visitor) <> 33 THEN
@@ -185,12 +188,12 @@ DECLARE
 BEGIN
  FOR i IN 1..20 LOOP
   visitor := gen_random_uuid();
-  IF NOT rentauto.record_optional_consent_bounded(visitor,account,'granted','global-preferences') THEN
+  IF rentauto.record_optional_consent_ordered(visitor,account,'granted','global-preferences',rentauto.optional_consent_revision(visitor,account)) <> 'accepted' THEN
    RAISE EXCEPTION 'account quota prematurely exhausted';
   END IF;
  END LOOP;
  visitor := gen_random_uuid();
- IF rentauto.record_optional_consent_bounded(visitor,account,'granted','global-preferences') THEN
+ IF rentauto.record_optional_consent_ordered(visitor,account,'granted','global-preferences',rentauto.optional_consent_revision(visitor,account)) <> 'limited' THEN
   RAISE EXCEPTION 'account grant quota bypassed using a new visitor';
  END IF;
  IF NOT rentauto.record_optional_consent_bounded(visitor,account,'withdrawn','privacy-center') THEN
@@ -251,6 +254,51 @@ BEGIN
   RAISE EXCEPTION 'ordered account quota bypassed by rotating visitor identifiers';
  END IF;
 END $ordered$;
+-- Refusal floods must not consume the separate withdrawal quota, and
+-- legacy callers cannot manufacture a fresh revision after a withdrawal.
+DO $hardening$
+DECLARE
+ visitor uuid := '77777777-7777-4777-8777-777777777777';
+ account uuid := '00000000-0000-4000-8000-000000000005';
+ prior_revision text;
+ after_revision text;
+BEGIN
+ prior_revision := rentauto.optional_consent_revision(visitor,account);
+ IF rentauto.record_optional_consent_ordered(visitor,account,'granted','global-preferences',prior_revision) <> 'accepted' THEN
+  RAISE EXCEPTION 'initial grant failed';
+ END IF;
+ prior_revision := rentauto.optional_consent_revision(visitor,account);
+ FOR i IN 1..10 LOOP
+  IF rentauto.record_optional_consent_ordered(visitor,NULL,'denied','global-preferences',NULL) <> 'accepted' THEN
+   RAISE EXCEPTION 'denial quota unexpectedly exhausted';
+  END IF;
+ END LOOP;
+ IF rentauto.record_optional_consent_ordered(visitor,NULL,'denied','global-preferences',NULL) <> 'limited' THEN
+  RAISE EXCEPTION 'denial quota not enforced';
+ END IF;
+ IF NOT rentauto.record_optional_consent_bounded(visitor,account,'withdrawn','privacy-center') THEN
+  RAISE EXCEPTION 'withdrawal blocked by visitor/account denial quota';
+ END IF;
+ after_revision := rentauto.optional_consent_revision(visitor,account);
+ IF rentauto.record_optional_consent_bounded(visitor,account,'granted','global-preferences') THEN
+  RAISE EXCEPTION 'legacy grant accepted after withdrawal';
+ END IF;
+ IF rentauto.record_optional_consent_ordered(visitor,account,'granted','global-preferences',prior_revision) <> 'stale' THEN
+  RAISE EXCEPTION 'stale ordered grant accepted after withdrawal';
+ END IF;
+ IF rentauto.optional_consent_revision(visitor,account) <> after_revision THEN
+  RAISE EXCEPTION 'rejected grant advanced ledger revision';
+ END IF;
+ FOR i IN 1..9 LOOP
+  IF rentauto.record_optional_consent_ordered(visitor,account,'withdrawn','privacy-center',NULL) <> 'accepted' THEN
+   RAISE EXCEPTION 'withdrawal quota prematurely exhausted';
+  END IF;
+ END LOOP;
+ IF rentauto.record_optional_consent_ordered(visitor,account,'withdrawn','privacy-center',NULL) <> 'limited' THEN
+  RAISE EXCEPTION 'withdrawal quota not bounded';
+ END IF;
+END $hardening$;
+SELECT 'LEGACY GRANT AND WITHDRAWAL QUOTA REGRESSION PASSED';
 DO $ordered$
 BEGIN
  PERFORM rentauto.record_optional_consent_bounded('cccccccc-cccc-4ccc-8ccc-cccccccccccc',NULL,'invalid','global-preferences');
