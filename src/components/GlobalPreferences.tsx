@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { readConsent, denyOptionalConsent, beginConsentGrant, finishConsentGrant, abandonConsentGrant, subscribeConsent, consentVisitorId } from "@/lib/optional-consent";
@@ -13,6 +13,15 @@ function initialLanguage(): Lang {
   const value = read(languageKey) ?? navigator.language.slice(0, 2).toLowerCase();
   return value === "en" || value === "es" ? value : "fr";
 }
+async function readServerConsentRevision(visitorId: string): Promise<string | null> {
+  try {
+    const { data, error } = await supabase.functions.invoke("rentauto-privacy-center", {
+      body: { action: "optional_consent_revision", visitor_id: visitorId },
+    });
+    if (error || !data?.ok || typeof data.revision !== "string" || !/^\d{1,19}$/.test(data.revision)) return null;
+    return data.revision;
+  } catch { return null; }
+}
 const copy = {
   fr: { settings: "Confidentialité", prompt: "Autoriser les outils non essentiels ? Ils restent désactivés sans votre accord.", deny: "Refuser / retirer", allow: "Accepter", policy: "Politique de confidentialité", saveError: "Votre choix de confidentialité n’a pas pu être enregistré de façon sécurisée. Réessayez." },
   en: { settings: "Privacy settings", prompt: "Allow optional tools? They remain disabled without your agreement.", deny: "Reject / withdraw", allow: "Accept", policy: "Privacy policy", saveError: "Your privacy choice could not be saved securely. Please try again." },
@@ -20,34 +29,61 @@ const copy = {
 };
 export function GlobalPreferences() {
   const [lang, setLang] = useState<Lang>(initialLanguage);
+  const [visitorId] = useState(() => consentVisitorId());
+  const [consentRevision, setConsentRevision] = useState<string | null>(null);
   const [open, setOpen] = useState(() => !["denied", "granted"].includes(readConsent() ?? ""));
   const [busy, setBusy] = useState(false);
+  const inFlight = useRef(0);
   const [notice, setNotice] = useState("");
   useEffect(() => { document.documentElement.lang = lang; }, [lang]);
-  useEffect(() => subscribeConsent(() => setOpen(!["denied", "granted"].includes(readConsent() ?? ""))), []);
+  useEffect(() => {
+    let active = true;
+    const refresh = async () => {
+      const revision = await readServerConsentRevision(visitorId);
+      if (active) setConsentRevision(revision);
+    };
+    void refresh();
+    const unsubscribe = subscribeConsent(() => {
+      setOpen(!["denied", "granted"].includes(readConsent() ?? ""));
+      void refresh();
+    });
+    return () => { active = false; unsubscribe(); };
+  }, [visitorId]);
   const t = copy[lang];
   const choose = async (choice: Choice) => {
-    if (busy && choice === "granted") return;
+    if (choice === "granted" && busy) return;
     const previous = readConsent();
     const decision = choice === "granted" ? "granted" : previous === "granted" || previous?.startsWith("pending:") ? "withdrawn" : "denied";
     if (choice === "denied") denyOptionalConsent();
-    const ticket = choice === "granted" ? beginConsentGrant() : null;
-    if (choice === "granted" && !ticket) { setNotice(t.saveError); return; }
-    setBusy(true);
     setNotice("");
+    inFlight.current += 1;
+    setBusy(true);
+    let ticket: string | null = null;
     try {
+      // A grant is only attempted with a server revision read immediately before the write.
+      // A 409/stale response abandons the ticket; no grant is retried automatically.
+      const expectedRevision = choice === "granted" ? await readServerConsentRevision(visitorId) : null;
+      if (choice === "granted" && expectedRevision === null) throw new Error("consent-revision-unavailable");
+      setConsentRevision(expectedRevision);
+      ticket = choice === "granted" ? beginConsentGrant() : null;
+      if (choice === "granted" && !ticket) throw new Error("consent-storage-unavailable");
       const { data, error } = await supabase.functions.invoke("rentauto-privacy-center", {
-        body: { action: "record_optional_consent", visitor_id: consentVisitorId(), decision },
+        body: { action: "record_optional_consent", visitor_id: visitorId, decision, expected_revision: expectedRevision },
       });
       if (error || !data?.ok) throw new Error("consent-write-failed");
+      if (typeof data.revision === "string" && /^\d{1,19}$/.test(data.revision)) setConsentRevision(data.revision);
+      else setConsentRevision(await readServerConsentRevision(visitorId));
       if (ticket && !finishConsentGrant(ticket)) return;
       setOpen(false);
     } catch {
       if (ticket) abandonConsentGrant(ticket);
+      // Keep the local denial in force after any stale response or network failure.
       setOpen(true);
       setNotice(t.saveError);
+      setConsentRevision(await readServerConsentRevision(visitorId));
     } finally {
-      setBusy(false);
+      inFlight.current = Math.max(0, inFlight.current - 1);
+      setBusy(inFlight.current > 0);
     }
   };
   return <aside className="border-b bg-background px-3 py-2 text-sm" aria-label={t.settings}>
@@ -59,7 +95,7 @@ export function GlobalPreferences() {
     </div>
     {open && <div className="flex flex-wrap items-center gap-3 py-2">
       <p>{t.prompt}</p><button type="button" className="rounded border px-3 py-2" onClick={() => void choose("denied")}>{t.deny}</button>
-      <button type="button" disabled={busy} className="rounded border px-3 py-2 disabled:opacity-50" onClick={() => void choose("granted")}>{t.allow}</button>
+      <button type="button" disabled={busy || consentRevision === null} className="rounded border px-3 py-2 disabled:opacity-50" onClick={() => void choose("granted")}>{t.allow}</button>
       <Link to="/privacy" className="underline">{t.policy}</Link>
       {busy && <span aria-live="polite">…</span>}
       {notice && <p role="alert" className="w-full text-destructive">{notice}</p>}

@@ -65,7 +65,8 @@ Deno.serve(async (req: Request) => {
    if(accepted==="limited") return json({error:"Consent write limit reached; retry later"},429);
    if(accepted==="stale") return json({error:"Consent changed; review and try again"},409);
    if(accepted!=="accepted") return json({error:"Unexpected consent result"},503);
-   return json({ok:true,decision,purposes,visitor_id:visitorId,captured_at:new Date().toISOString()},201);
+   const {data:revision} = await admin.schema("rentauto").rpc("optional_consent_revision",{p_visitor_id:visitorId,p_auth_user_id:user?.id??null});
+   return json({ok:true,decision,purposes,visitor_id:visitorId,captured_at:new Date().toISOString(),revision:typeof revision==="string"?revision:null},201);
  }
  if(!user) return json({error:"Authentication required"},401);
  if(action==="admin_list_requests" || action==="admin_update_request") {
@@ -99,7 +100,8 @@ Deno.serve(async (req: Request) => {
    if(accepted==="limited") return json({error:"Consent write limit reached; retry later"},429);
    if(accepted==="stale") return json({error:"Consent changed; review and try again"},409);
    if(accepted!=="accepted") return json({error:"Unexpected consent result"},503);
-   return json({ok:true,decision:"withdrawn",purposes,visitor_id:visitorId,captured_at:new Date().toISOString()});
+   const {data:revision} = await admin.schema("rentauto").rpc("optional_consent_revision",{p_visitor_id:visitorId,p_auth_user_id:user.id});
+   return json({ok:true,decision:"withdrawn",purposes,visitor_id:visitorId,captured_at:new Date().toISOString(),revision:typeof revision==="string"?revision:null});
  }
  if(action==="submit_request") {
    const requestType=String(body.request_type??"");

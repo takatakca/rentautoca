@@ -19,7 +19,8 @@ $$;
 INSERT INTO auth.users VALUES
  ('00000000-0000-4000-8000-000000000001'),
  ('00000000-0000-4000-8000-000000000002'),
- ('00000000-0000-4000-8000-000000000003');
+ ('00000000-0000-4000-8000-000000000003'),
+ ('00000000-0000-4000-8000-000000000005');
 INSERT INTO rentauto.account_roles VALUES ('00000000-0000-4000-8000-000000000002','admin');
 SQL
 psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261208001500_rentauto_privacy_rights_intake.sql
@@ -27,6 +28,7 @@ psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261208030000_rentauto_privac
 psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261208032000_rentauto_visitor_consent_ledger.sql
 psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261208032500_rentauto_consent_denial_decision.sql
 psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261212090000_rentauto_consent_write_bounds.sql
+psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261212140000_rentauto_consent_ordering.sql
 psql -X -v ON_ERROR_STOP=1 <<'SQL'
 SET ROLE service_role;
 INSERT INTO rentauto.privacy_requests(auth_user_id,request_type,message,receipt_code)
@@ -139,6 +141,16 @@ BEGIN
  IF NOT has_function_privilege('service_role','rentauto.record_optional_consent_bounded(uuid,uuid,text,text)','EXECUTE') THEN
   RAISE EXCEPTION 'service role cannot record bounded consent';
  END IF;
+ IF has_function_privilege('anon','rentauto.record_optional_consent_ordered(uuid,uuid,text,text,text)','EXECUTE')
+ OR has_function_privilege('authenticated','rentauto.record_optional_consent_ordered(uuid,uuid,text,text,text)','EXECUTE')
+ OR has_function_privilege('anon','rentauto.optional_consent_revision(uuid,uuid)','EXECUTE')
+ OR has_function_privilege('authenticated','rentauto.optional_consent_revision(uuid,uuid)','EXECUTE') THEN
+  RAISE EXCEPTION 'ordered consent RPC exposed to public clients';
+ END IF;
+ IF NOT has_function_privilege('service_role','rentauto.record_optional_consent_ordered(uuid,uuid,text,text,text)','EXECUTE')
+ OR NOT has_function_privilege('service_role','rentauto.optional_consent_revision(uuid,uuid)','EXECUTE') THEN
+  RAISE EXCEPTION 'service role cannot access ordered consent RPCs';
+ END IF;
 END $$;
 SET ROLE service_role;
 DO $$
@@ -185,12 +197,60 @@ BEGIN
   RAISE EXCEPTION 'rejected write persisted rows';
  END IF;
 END $$;
-DO $$
+-- Ordered consent revision, stale-grant rejection and independent refusal budgets.
+DO $
+DECLARE
+ visitor uuid := '99999999-9999-4999-8999-999999999999';
+ revision text;
+ result text;
+BEGIN
+ revision := rentauto.optional_consent_revision(visitor,NULL);
+ IF revision <> '0' THEN RAISE EXCEPTION 'new visitor revision must be zero'; END IF;
+ result := rentauto.record_optional_consent_ordered(visitor,NULL,'granted','global-preferences',revision);
+ IF result <> 'accepted' THEN RAISE EXCEPTION 'fresh consent grant was not accepted: %',result; END IF;
+ IF rentauto.record_optional_consent_ordered(visitor,NULL,'granted','global-preferences',revision) <> 'stale' THEN
+  RAISE EXCEPTION 'stale grant was not rejected';
+ END IF;
+ IF (SELECT count(*) FROM rentauto.privacy_consent_events WHERE visitor_id=visitor) <> 3 THEN
+  RAISE EXCEPTION 'stale grant wrote extra events';
+ END IF;
+ revision := rentauto.optional_consent_revision(visitor,NULL);
+ IF revision = '0' THEN RAISE EXCEPTION 'revision did not advance after grant'; END IF;
+ IF rentauto.record_optional_consent_ordered(visitor,NULL,'withdrawn','global-preferences',NULL) <> 'accepted' THEN
+  RAISE EXCEPTION 'withdrawal should not require a grant revision';
+ END IF;
+ revision := rentauto.optional_consent_revision(visitor,NULL);
+ IF rentauto.record_optional_consent_ordered(visitor,NULL,'granted','global-preferences',revision) <> 'accepted' THEN
+  RAISE EXCEPTION 'grant with refreshed revision should succeed';
+ END IF;
+END $;
+DO $
+DECLARE
+ visitor uuid := '88888888-8888-4888-8888-888888888888';
+ account uuid := '00000000-0000-4000-8000-000000000005';
+ result text;
+BEGIN
+ FOR i IN 1..10 LOOP
+  result := rentauto.record_optional_consent_ordered(visitor,NULL,'denied','global-preferences',NULL);
+  IF result <> 'accepted' THEN RAISE EXCEPTION 'visitor denial quota prematurely exhausted: %',result; END IF;
+ END LOOP;
+ IF rentauto.record_optional_consent_ordered(visitor,NULL,'denied','global-preferences',NULL) <> 'limited' THEN
+  RAISE EXCEPTION 'ordered visitor quota not enforced';
+ END IF;
+ FOR i IN 1..20 LOOP
+  result := rentauto.record_optional_consent_ordered(gen_random_uuid(),account,'denied','global-preferences',NULL);
+  IF result <> 'accepted' THEN RAISE EXCEPTION 'ordered account quota prematurely exhausted: %',result; END IF;
+ END LOOP;
+ IF rentauto.record_optional_consent_ordered(gen_random_uuid(),account,'denied','global-preferences',NULL) <> 'limited' THEN
+  RAISE EXCEPTION 'ordered account quota bypassed by rotating visitor identifiers';
+ END IF;
+END $;
+DO $
 BEGIN
  PERFORM rentauto.record_optional_consent_bounded('cccccccc-cccc-4ccc-8ccc-cccccccccccc',NULL,'invalid','global-preferences');
  RAISE EXCEPTION 'invalid decision accepted';
 EXCEPTION WHEN SQLSTATE '22023' THEN NULL;
-END $$;
+END $;
 RESET ROLE;
 DO $$
 BEGIN
@@ -216,7 +276,7 @@ run_race() {
       printf -v visitor 'eeeeeeee-eeee-4eee-8eee-%012d' "$i"
       account="'00000000-0000-4000-8000-000000000004'::uuid"
     fi
-    psql -X -qAt -v ON_ERROR_STOP=1 -c "SET ROLE service_role; SELECT rentauto.record_optional_consent_bounded('$visitor',$account,'denied','global-preferences');" >"$tmp/$mode-$i" &
+    psql -X -qAt -v ON_ERROR_STOP=1 -c "SET ROLE service_role; SELECT rentauto.record_optional_consent_ordered('$visitor',$account,'denied','global-preferences',NULL);" >"$tmp/$mode-$i" &
     pids+=("$!")
   done
   for pid in "${pids[@]}"; do wait "$pid"; done
@@ -224,10 +284,10 @@ run_race() {
 psql -X -v ON_ERROR_STOP=1 -c "INSERT INTO auth.users VALUES ('00000000-0000-4000-8000-000000000004');"
 run_race visitor 16
 run_race account 26
-[[ "$(grep -hcx t "$tmp"/visitor-* | awk '{s+=$1} END {print s}')" == 10 ]]
-[[ "$(grep -hcx f "$tmp"/visitor-* | awk '{s+=$1} END {print s}')" == 6 ]]
-[[ "$(grep -hcx t "$tmp"/account-* | awk '{s+=$1} END {print s}')" == 20 ]]
-[[ "$(grep -hcx f "$tmp"/account-* | awk '{s+=$1} END {print s}')" == 6 ]]
+[[ "$(grep -hcx accepted "$tmp"/visitor-* | awk '{s+=$1} END {print s}')" == 10 ]]
+[[ "$(grep -hcx limited "$tmp"/visitor-* | awk '{s+=$1} END {print s}')" == 6 ]]
+[[ "$(grep -hcx accepted "$tmp"/account-* | awk '{s+=$1} END {print s}')" == 20 ]]
+[[ "$(grep -hcx limited "$tmp"/account-* | awk '{s+=$1} END {print s}')" == 6 ]]
 psql -X -v ON_ERROR_STOP=1 <<'SQL'
 DO $$
 BEGIN

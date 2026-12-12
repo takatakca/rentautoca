@@ -5,7 +5,7 @@ CREATE INDEX IF NOT EXISTS privacy_consent_visitor_revision_idx ON rentauto.priv
 CREATE INDEX IF NOT EXISTS privacy_consent_account_revision_idx ON rentauto.privacy_consent_events(auth_user_id,id DESC) WHERE auth_user_id IS NOT NULL;
 
 CREATE OR REPLACE FUNCTION rentauto.optional_consent_revision(p_visitor_id uuid,p_auth_user_id uuid)
-RETURNS text LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog,rentauto AS $$
+RETURNS text LANGUAGE sql VOLATILE SECURITY DEFINER SET search_path = pg_catalog,rentauto AS $
  SELECT greatest(
   coalesce((SELECT max(id) FROM rentauto.privacy_consent_events WHERE visitor_id=p_visitor_id),0),
   coalesce((SELECT max(id) FROM rentauto.privacy_consent_events WHERE auth_user_id=p_auth_user_id),0)
@@ -46,5 +46,6 @@ END;
 $$;
 REVOKE ALL ON FUNCTION rentauto.record_optional_consent_ordered(uuid,uuid,text,text,text) FROM PUBLIC,anon,authenticated;
 GRANT EXECUTE ON FUNCTION rentauto.record_optional_consent_ordered(uuid,uuid,text,text,text) TO service_role;
--- Disable legacy write entrypoint after the new Edge handler is ready.
-REVOKE EXECUTE ON FUNCTION rentauto.record_optional_consent_bounded(uuid,uuid,text,text) FROM service_role;
+-- Keep the legacy service-role-only function executable during rolling deployment.
+-- Older Edge instances may remain active until the replacement is deployed and verified.
+-- Remove this compatibility path only in a later, separately validated migration.
