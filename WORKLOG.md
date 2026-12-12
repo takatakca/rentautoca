@@ -1,3 +1,5 @@
+2026-12-12 — Continuity reconciliation (ChatGPT / GPT-6.2; textual attribution only). NO-GO LIVE. Source baseline fcc0c30c84e8c6eeb60a6f10c443c7083c08f52c, CI 48951704578 SUCCESS 5/5. Preserve all original branch history and archive main-only historical additions; no historical instruction authorizes email, reset, merge, deployment or production changes. Next: readback, exact-head CI, consent abuse/withdrawal/retention audit. Owner authorization not implied.
+
 2026-12-11 | GPT-6 (Chat) | codex/privacy-trilingual-20261207 → PR #48 | active; source/document reconciliation and production re-verification in progress; NO-GO LIVE | Rechecked main/head, exact push CI, PR review state and public endpoint probes; no operator or production mutation | Next: preserve all six main-only source changes and six document histories on this PR branch, run exact-head CI, verify readback, then record final blockers and next step
 - 2026-12-11 | GPT-6 (Chat) | codex/privacy-trilingual-20261207 → PR #48 | blocked: production DNS/runtime not certifiable; Drive disabled by admin | Rechecked exact PR HEAD a673b2c, push CI 48859138157 passed 5/5, no PR-event run; four public HTTPS probes failed before HTTP at local DNS. Recorded final probe in signed PR comment 7640346472. Signed: GPT-6 (ChatGPT assistant; status attribution only — not Matt's approval and not a cryptographic GitHub signature). | Next: authorized runtime DNS/health + Coolify proof, then safe PR reconciliation and exact PR-event CI; Drive after admin enablement
 - 2026-12-11 | GPT-6 (Chat) | codex/privacy-trilingual-20261207 → PR #48 | blocked: NOT 100% LIVE | Before: read AGENTS/worklog/continuity and verify repository/PR/Drive status. During: main e5ea0bc9 CI 48330304525 passed 3/3; PR head fccb346e CI push 48848840172 passed 5/5; PR remains 90 ahead/7 behind and draft; production probes inaccessible. After: six GitHub continuity notes refreshed; Drive unavailable by admin; no production mutation. Signed: GPT-6 (ChatGPT assistant; status attribution only — not Matt's approval and not a cryptographic GitHub signature). | Next: authorized runtime/DB/backup evidence, conflict review and exact PR-event CI, operational privacy/mobile/provider checks, then genuine LC1 approval and evidence
@@ -77,3 +79,35 @@ Format: `YYYY-MM-DD | agent | branch → PR | status | what | next step`
 
 - 2026-10-14 | ChatGPT | main → direct commit | done (CI passed; release pipeline triggered) | Added SEO noindex for private, saved-concierge, and unknown routes; corrected MochaHost release-pointer and TAKATAK architecture docs | Review GitHub CI/deploy statuses; validate complete LC1 rental journey separately
 - 2026-10-08 | claude (owner setup) | default branch | done | Added the work log rule, this log and the stop reminder | every agent follows AGENTS.md › Work log rule
+
+
+---
+
+## Historical main-only additions — archive, superseded by current restrictions
+
+Source main e5ea0bc9fad46a3521d2616ff93eea99211be69a; common base 209827b8157bf146476f1a188e7464f6df03fb40. Original prefix and suffix preserved verbatim below. Historical instructions are not active authorizations.
+
+### Main-only prefix
+
+- 2026-12-06 | Taktak | taktak/finalisation-live-20261206 | code pushed; CI/live pending | Turo benchmark, truthful protection/pickup copy and host CTA | Verify CI, exact deployed SHA and owner gates LC1
+
+
+
+### Main-only suffix
+
+
+
+## 2026-12-09 — Rentauto finalisation continuation (ChatGPT)
+
+- Re-read AGENTS.md, WORKLOG.md, all five continuity documents, docs/LC1_RUNBOOK.md, open PRs and current issues before acting. Repository: takatakca/rentautoca; production branch main.
+- PR #47 merged by squash after its exact head `b2eeb0ff5035289d737c47c89382cd3358662f25` passed all three CI jobs (typecheck/changed-file lint/tests/build; staged outbox SQL/RLS/lease smoke; existing TAKATAK direct trip projection SQL). Merge commit: `1e88be415c08a0952b1d6c15adc24a3c69c78c9e`. Changes are truthful public protection/assistance wording, rental expectations, and a host-onboarding CTA for empty search; no fabricated inventory or customer communication.
+- Main push CI for merge commit is running: 48330009125. Must verify its conclusion before considering release readiness.
+- PR #48 remains draft/open. Exact latest head `8f1c6445b747b35a41195c4c2f26a06ad44243fc`; both exact-head PR CI 48012125017 and push CI 48012115790 passed all five jobs, including privacy rights PostgreSQL/RLS, GPS authorization PostgreSQL, staged outbox SQL/RLS/lease smoke, existing TAKATAK direct projection SQL, and typecheck/lint/tests/build.
+- PR #48 adds privacy-rights intake/admin queue, consent grant/deny/withdraw ledger, GPS authorization work, projection minimization and additive migrations/Edge source. Do NOT deploy the frontend alone: migration and Edge Function deployment order and production DB target must be verified first. Existing PR note says no migrations/functions were applied. The current app README still names shared TAKATAK Supabase; owner-wide architecture requires PostgreSQL self-hosted on Coolify and SMTP-only, with Supabase retired only after safe replacement. Reconcile this architecture before production rollout. Never apply the obsolete global-auth/outbox migration from issue #39.
+- Production release proof could not be obtained in this session: web probes to /revision.txt and /healthz on apex and www were inaccessible. Prior recorded production receipt was SHA 86aa49f on both domains; this is historical, not proof of the newly merged 1e88be4. No deployment is claimed.
+- LC1 remains NOT PASSED. Existing runbook requires real consenting host and guest, an approved/equipped vehicle, identity/OTP, approved Stripe procedure, check-in, consented GPS pings, checkout, review, refunds/incident handling and host settlement. No real customer data or payment was created/read. Previously recorded live aggregate was empty (0 accounts, vehicles, trips and active trackers; PR #48 audit also reports zero host/guest, payout-ready accounts, events, reviews and projected orders).
+- Competitor: Turo Canada benchmark in docs/COMPETITOR_TURO_CANADA.md. Current public pages show selectable guest protection tiers, host earnings/protection plans, $2M third-party liability, 24/7 roadside assistance, damage-photo evidence and cancellation rules. Rentauto should not claim parity without its own insurer/legal/roadside contracts. Proposed next improvements: structured evidence capture at pickup/return, transparent province-specific coverage/deductibles/exclusions, serviceable roadside process, policy-reviewed cancellation/no-show rules, delivery-zone pricing (if supported by operations), and explicit GPS consent/withdrawal.
+- Next: verify main CI 48330009125; confirm exact live release SHA and health for both domains through Coolify/operator access; resolve self-hosted PostgreSQL + SMTP architecture and production migration/Edge sequencing; keep PR #48 isolated until backend is ready; then execute LC1 only with consented participants and operator-approved payment/refund process. No claim of 100% until all live evidence and owner/ops sign-off exist.
+- External completion email not sent in this checkpoint; send only once mission can accurately be marked complete. No purchase, external customer send, payment, production DB write, secret/config change, or deployment occurred here.
+
+Signed: ChatGPT — 2026-12-09.
