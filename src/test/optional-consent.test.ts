@@ -58,3 +58,35 @@ describe("optional consent fail-closed state", () => {
     expect(listener).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("consent interleavings across simulated tabs", () => {
+  it("rejects delayed successful grants after a remote withdrawal", async () => {
+    const ticket = beginConsentGrant()!;
+    let resolve!: () => void;
+    const response = new Promise<void>(r => { resolve = r; }).then(() => finishConsentGrant(ticket));
+    localStorage.setItem(CONSENT_KEY, "denied");
+    window.dispatchEvent(new StorageEvent("storage", { key: CONSENT_KEY, newValue: "denied" }));
+    resolve();
+    expect(await response).toBe(false);
+    expect(optionalConsentAllowed()).toBe(false);
+  });
+  it("ignores an earlier successful response when two tabs grant in reverse order", async () => {
+    const first = beginConsentGrant()!;
+    const second = beginConsentGrant()!;
+    expect(finishConsentGrant(second)).toBe(true);
+    expect(finishConsentGrant(first)).toBe(false);
+    expect(optionalConsentAllowed()).toBe(true);
+  });
+  it("does not restore a grant after remote storage clear", () => {
+    const ticket = beginConsentGrant()!;
+    const listener = vi.fn();
+    const unsubscribe = subscribeConsent(listener);
+    try {
+      localStorage.clear();
+      window.dispatchEvent(new StorageEvent("storage", { key: null }));
+      expect(listener).toHaveBeenCalledTimes(1);
+      expect(finishConsentGrant(ticket)).toBe(false);
+      expect(optionalConsentAllowed()).toBe(false);
+    } finally { unsubscribe(); }
+  });
+});
