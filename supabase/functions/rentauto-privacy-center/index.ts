@@ -2,6 +2,24 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 const headers = { "Access-Control-Allow-Origin":"*", "Access-Control-Allow-Headers":"authorization, apikey, content-type, x-client-info", "Access-Control-Allow-Methods":"POST, OPTIONS" };
 const json = (body: unknown, status=200) => new Response(JSON.stringify(body), { status, headers:{...headers,"Content-Type":"application/json","Cache-Control":"no-store"} });
+const MAX_BODY = 25_000;
+async function boundedBody(req: Request): Promise<string | null> {
+ const declared = req.headers.get("content-length");
+ if (declared !== null && Number(declared) > MAX_BODY) return null;
+ if (!req.body) return "";
+ const reader = req.body.getReader();
+ const decoder = new TextDecoder("utf-8", { fatal: true });
+ let total = 0, text = "";
+ try {
+   while (true) {
+     const { done, value } = await reader.read();
+     if (done) return text + decoder.decode();
+     total += value.byteLength;
+     if (total > MAX_BODY) { void reader.cancel().catch(() => undefined); return null; }
+     text += decoder.decode(value, { stream: true });
+   }
+ } finally { reader.releaseLock(); }
+}
 const TYPES = new Set(["access","rectification","deletion","portability"]);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 Deno.serve(async (req: Request) => {
@@ -23,8 +41,8 @@ Deno.serve(async (req: Request) => {
  }
  let body:Record<string,unknown>;
  try {
-   const raw=await req.text();
-   if(new TextEncoder().encode(raw).byteLength>25_000) return json({error:"Request too large"},413);
+   const raw=await boundedBody(req);
+   if(raw===null) return json({error:"Request too large"},413);
    const parsed:unknown=JSON.parse(raw);
    if(!parsed||typeof parsed!=="object"||Array.isArray(parsed)) return json({error:"Invalid JSON"},400);
    body=parsed as Record<string,unknown>;
@@ -35,9 +53,9 @@ Deno.serve(async (req: Request) => {
    const decision=String(body.decision??"");
    if(!UUID.test(visitorId)||!["granted","denied","withdrawn"].includes(decision)) return json({error:"Invalid consent record"},400);
    const purposes=["optional_analytics","optional_marketing","optional_personalization"];
-   const rows=purposes.map(purpose=>({auth_user_id:user?.id??null,visitor_id:visitorId,purpose,decision,source:"global-preferences",policy_version:"2026-12-08"}));
-   const {error}=await admin.schema("rentauto").from("privacy_consent_events").insert(rows);
+   const {data:accepted,error}=await admin.schema("rentauto").rpc("record_optional_consent_bounded",{p_visitor_id:visitorId,p_auth_user_id:user?.id??null,p_decision:decision,p_source:"global-preferences"});
    if(error) { console.error("[rentauto-privacy-center] consent write failed",error.code); return json({error:"Could not record consent"},503); }
+   if(accepted!==true) return json({error:"Consent write limit reached; retry later"},429);
    return json({ok:true,decision,purposes,visitor_id:visitorId,captured_at:new Date().toISOString()},201);
  }
  if(!user) return json({error:"Authentication required"},401);
@@ -67,9 +85,9 @@ Deno.serve(async (req: Request) => {
    const visitorId=String(body.visitor_id??"");
    if(!UUID.test(visitorId)) return json({error:"Invalid visitor identifier"},400);
    const purposes=["optional_analytics","optional_marketing","optional_personalization"];
-   const rows=purposes.map(purpose=>({auth_user_id:user.id,visitor_id:visitorId,purpose,decision:"withdrawn",source:"privacy-center"}));
-   const {error}=await admin.schema("rentauto").from("privacy_consent_events").insert(rows);
+   const {data:accepted,error}=await admin.schema("rentauto").rpc("record_optional_consent_bounded",{p_visitor_id:visitorId,p_auth_user_id:user.id,p_decision:"withdrawn",p_source:"privacy-center"});
    if(error) { console.error("[rentauto-privacy-center] withdrawal write failed",error.code); return json({error:"Could not record withdrawal"},503); }
+   if(accepted!==true) return json({error:"Consent write limit reached; retry later"},429);
    return json({ok:true,decision:"withdrawn",purposes,visitor_id:visitorId,captured_at:new Date().toISOString()});
  }
  if(action==="submit_request") {
