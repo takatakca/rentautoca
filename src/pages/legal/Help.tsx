@@ -12,9 +12,9 @@ export default function Help() {
       <h2>Tolls and tickets</h2>
       <p>Guests are responsible for tolls (407 ETR, A-25, A-30), parking tickets, and traffic infractions during the rental window. Hosts may charge processing fees for resolved tickets.</p>
       <h2>Roadside assistance</h2>
-      <p>Silver and Gold plans include 24/7 roadside. Call 1-833-RENTAUTO and have your trip ID ready.</p>
+      <p>If you have an active trip, follow the assistance instructions in your booking and report the incident from the trip screen. Roadside coverage and contact details depend on the applicable trip terms. In an emergency, contact emergency services first.</p>
       <h2>Contact</h2>
-      <p>support@rentauto.ca · Mon–Fri 8am–8pm ET</p>
+      <p>support@rentauto.ca</p>
     </LegalLayout>
   );
 }
