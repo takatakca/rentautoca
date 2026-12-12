@@ -48,14 +48,23 @@ Deno.serve(async (req: Request) => {
    body=parsed as Record<string,unknown>;
  } catch { return json({error:"Invalid JSON"},400); }
  const action=body.action;
+ if(action==="optional_consent_revision") {
+   const visitorId=String(body.visitor_id??"");
+   if(!UUID.test(visitorId)) return json({error:"Invalid visitor identifier"},400);
+   const {data:revision,error}=await admin.schema("rentauto").rpc("optional_consent_revision",{p_visitor_id:visitorId,p_auth_user_id:user?.id??null});
+   if(error||typeof revision!=="string"||!/^\d{1,19}$/.test(revision)) return json({error:"Revision unavailable"},503);
+   return json({ok:true,revision});
+ }
  if(action==="record_optional_consent") {
    const visitorId=String(body.visitor_id??"");
    const decision=String(body.decision??"");
-   if(!UUID.test(visitorId)||!["granted","denied","withdrawn"].includes(decision)) return json({error:"Invalid consent record"},400);
+   if(!UUID.test(visitorId)||!["granted","denied","withdrawn"].includes(decision)||(decision==="granted"&&(typeof body.expected_revision!=="string"||!/^\d{1,19}$/.test(body.expected_revision)))) return json({error:"Invalid consent record"},400);
    const purposes=["optional_analytics","optional_marketing","optional_personalization"];
-   const {data:accepted,error}=await admin.schema("rentauto").rpc("record_optional_consent_bounded",{p_visitor_id:visitorId,p_auth_user_id:user?.id??null,p_decision:decision,p_source:"global-preferences"});
+   const {data:accepted,error}=await admin.schema("rentauto").rpc("record_optional_consent_ordered",{p_visitor_id:visitorId,p_auth_user_id:user?.id??null,p_decision:decision,p_source:"global-preferences",p_expected_revision:decision==="granted"?body.expected_revision:null});
    if(error) { console.error("[rentauto-privacy-center] consent write failed",error.code); return json({error:"Could not record consent"},503); }
-   if(accepted!==true) return json({error:"Consent write limit reached; retry later"},429);
+   if(accepted==="limited") return json({error:"Consent write limit reached; retry later"},429);
+   if(accepted==="stale") return json({error:"Consent changed; review and try again"},409);
+   if(accepted!=="accepted") return json({error:"Unexpected consent result"},503);
    return json({ok:true,decision,purposes,visitor_id:visitorId,captured_at:new Date().toISOString()},201);
  }
  if(!user) return json({error:"Authentication required"},401);
@@ -85,9 +94,11 @@ Deno.serve(async (req: Request) => {
    const visitorId=String(body.visitor_id??"");
    if(!UUID.test(visitorId)) return json({error:"Invalid visitor identifier"},400);
    const purposes=["optional_analytics","optional_marketing","optional_personalization"];
-   const {data:accepted,error}=await admin.schema("rentauto").rpc("record_optional_consent_bounded",{p_visitor_id:visitorId,p_auth_user_id:user.id,p_decision:"withdrawn",p_source:"privacy-center"});
+   const {data:accepted,error}=await admin.schema("rentauto").rpc("record_optional_consent_ordered",{p_visitor_id:visitorId,p_auth_user_id:user.id,p_decision:"withdrawn",p_source:"privacy-center",p_expected_revision:null});
    if(error) { console.error("[rentauto-privacy-center] withdrawal write failed",error.code); return json({error:"Could not record withdrawal"},503); }
-   if(accepted!==true) return json({error:"Consent write limit reached; retry later"},429);
+   if(accepted==="limited") return json({error:"Consent write limit reached; retry later"},429);
+   if(accepted==="stale") return json({error:"Consent changed; review and try again"},409);
+   if(accepted!=="accepted") return json({error:"Unexpected consent result"},503);
    return json({ok:true,decision:"withdrawn",purposes,visitor_id:visitorId,captured_at:new Date().toISOString()});
  }
  if(action==="submit_request") {
