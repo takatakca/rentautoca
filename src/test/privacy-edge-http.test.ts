@@ -4,7 +4,7 @@ import { transpile } from "typescript";
 import { describe, expect, it, vi } from "vitest";
 
 const source = readFileSync("supabase/functions/rentauto-privacy-center/index.ts", "utf8");
-const executable = transpile(source.replace(/^import .*;\\r?$/gm, ""), { target: 7 });
+const executable = transpile(source.replace(/^import .*;\r?$/gm, ""), { target: 7 });
 function harness(orderedResult: string | null, error: object | null = null, revision = "0", revisionError: object | null = null) {
   const rpc = vi.fn(async (name: string) => name === "optional_consent_revision"
     ? ({ data: revision, error: revisionError })
