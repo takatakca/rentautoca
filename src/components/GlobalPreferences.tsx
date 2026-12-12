@@ -51,7 +51,7 @@ export function GlobalPreferences() {
   }, [visitorId]);
   const t = copy[lang];
   const choose = async (choice: Choice) => {
-    if (choice === "granted" && busy) return;
+    if (choice === "granted" && (busy || consentRevision === null)) return;
     const previous = readConsent();
     const decision = choice === "granted" ? "granted" : previous === "granted" || previous?.startsWith("pending:") ? "withdrawn" : "denied";
     if (choice === "denied") denyOptionalConsent();
@@ -60,11 +60,8 @@ export function GlobalPreferences() {
     setBusy(true);
     let ticket: string | null = null;
     try {
-      // A grant is only attempted with a server revision read immediately before the write.
-      // A 409/stale response abandons the ticket; no grant is retried automatically.
-      const expectedRevision = choice === "granted" ? await readServerConsentRevision(visitorId) : null;
-      if (choice === "granted" && expectedRevision === null) throw new Error("consent-revision-unavailable");
-      setConsentRevision(expectedRevision);
+      // Use the revision observed before the click, never refresh an old intent.
+      const expectedRevision = choice === "granted" ? consentRevision : null;
       ticket = choice === "granted" ? beginConsentGrant() : null;
       if (choice === "granted" && !ticket) throw new Error("consent-storage-unavailable");
       const { data, error } = await supabase.functions.invoke("rentauto-privacy-center", {
