@@ -1,3 +1,9 @@
+## 2026-12-12 — Withdrawal reserve and controlled release proposal
+
+Source/proposal 24cde952ad11f0083ee70438d2c86a65d7c1102a: SQL and all five push jobs 49029284339 passed. Final docs-head CI to be certified in PR #48 and Drive AFTER. Next: verify actual runtime and DB topology, backup/checksum/isolated restore and Coolify target; privacy officer review of retention/fulfilment proposal; design monotonic consent revisions before any purge; backend-first rollout only after named holds clear; certify exact main/live SHA and genuine LC1. Exclude obsolete issue #39 outbox migration. No email/reset/payment/secret/code/signature or production mutation. NO-GO LIVE. Signed: ChatGPT / GPT-6.2 (textual attribution only).
+
+---
+
 ## 2026-12-12 14:14 EST — Taktak operator continuation — CI green / NOT 100% LIVE
 
 **BEFORE:** Re-read `AGENTS.md`, the six continuity files, PR #48, current `main`, branch refs, workflow definitions and deployment notes. Operator scope accepted for non-Matt tasks only. Matt-only payment, verification code, secret entry and signature remain untouched. No reset, email, disconnection or personal-data action.
