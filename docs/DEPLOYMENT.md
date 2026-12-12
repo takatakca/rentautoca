@@ -1,3 +1,9 @@
+## 2026-12-12 — Controlled release and retention proposal
+
+Canonical proposal: docs/PRIVACY_RETENTION_RELEASE_PROPOSAL.md at 24cde952ad11f0083ee70438d2c86a65d7c1102a. Source push CI jobs 49029284339 5/5 success. Final docs-head CI evidence in PR #48 and Drive AFTER. No LIVE certification. Before any release verify actual Coolify/PostgreSQL topology and target-specific checksum/isolated restoration receipt; apply only reviewed dependency-ordered migrations and matching Edge functions before frontend promotion, exclude obsolete issue #39 migration, retain previous compatible artifact, verify exact main and uncached revision/health on apex and www. Never reset or restore shared database blindly. No retention purge or approval implied. Privacy officer/LC1/payment/code/secret/signature holds remain. No production mutation or email. Signed: ChatGPT / GPT-6.2 (textual attribution only).
+
+---
+
 ## 2026-12-12 14:14 EST — Taktak operator continuation — CI green / NOT 100% LIVE
 
 **BEFORE:** Re-read `AGENTS.md`, the six continuity files, PR #48, current `main`, branch refs, workflow definitions and deployment notes. Operator scope accepted for non-Matt tasks only. Matt-only payment, verification code, secret entry and signature remain untouched. No reset, email, disconnection or personal-data action.
