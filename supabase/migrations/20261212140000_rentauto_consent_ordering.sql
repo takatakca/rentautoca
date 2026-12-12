@@ -1,0 +1,50 @@
+-- Staged only. Serialize consent decisions across Edge instances.
+-- Separate grant and refusal budgets preserve withdrawal capacity under grant floods.
+CREATE INDEX IF NOT EXISTS privacy_consent_global_recent_idx ON rentauto.privacy_consent_events(captured_at DESC,decision);
+CREATE INDEX IF NOT EXISTS privacy_consent_visitor_revision_idx ON rentauto.privacy_consent_events(visitor_id,id DESC);
+CREATE INDEX IF NOT EXISTS privacy_consent_account_revision_idx ON rentauto.privacy_consent_events(auth_user_id,id DESC) WHERE auth_user_id IS NOT NULL;
+
+CREATE OR REPLACE FUNCTION rentauto.optional_consent_revision(p_visitor_id uuid,p_auth_user_id uuid)
+RETURNS text LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog,rentauto AS $$
+ SELECT greatest(
+  coalesce((SELECT max(id) FROM rentauto.privacy_consent_events WHERE visitor_id=p_visitor_id),0),
+  coalesce((SELECT max(id) FROM rentauto.privacy_consent_events WHERE auth_user_id=p_auth_user_id),0)
+ )::text
+$$;
+REVOKE ALL ON FUNCTION rentauto.optional_consent_revision(uuid,uuid) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION rentauto.optional_consent_revision(uuid,uuid) TO service_role;
+
+CREATE OR REPLACE FUNCTION rentauto.record_optional_consent_ordered(
+ p_visitor_id uuid,p_auth_user_id uuid,p_decision text,p_source text,p_expected_revision text
+) RETURNS text LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog,rentauto AS $$
+DECLARE
+ v_since timestamptz;
+ v_grant boolean;
+BEGIN
+ IF p_visitor_id IS NULL OR p_decision IS NULL OR p_decision NOT IN ('granted','denied','withdrawn')
+ OR p_source IS NULL OR p_source NOT IN ('global-preferences','privacy-center')
+ OR (p_decision='granted' AND (p_expected_revision IS NULL OR p_expected_revision !~ '^[0-9]{1,19}$')) THEN
+  RAISE EXCEPTION 'invalid consent event' USING ERRCODE='22023';
+ END IF;
+ -- All instances share this lock. Compare revision and write in one transaction.
+ PERFORM pg_advisory_xact_lock(72103,1);
+ v_grant := p_decision='granted';
+ IF v_grant AND p_expected_revision <> rentauto.optional_consent_revision(p_visitor_id,p_auth_user_id) THEN
+  RETURN 'stale';
+ END IF;
+ v_since := clock_timestamp()-interval '1 minute';
+ IF (SELECT count(*) FROM rentauto.privacy_consent_events WHERE captured_at>=v_since AND (decision='granted')=v_grant)>897
+ OR (SELECT count(*) FROM rentauto.privacy_consent_events WHERE visitor_id=p_visitor_id AND captured_at>=v_since AND (decision='granted')=v_grant)>27
+ OR (p_auth_user_id IS NOT NULL AND (SELECT count(*) FROM rentauto.privacy_consent_events WHERE auth_user_id=p_auth_user_id AND captured_at>=v_since AND (decision='granted')=v_grant)>57) THEN
+  RETURN 'limited';
+ END IF;
+ INSERT INTO rentauto.privacy_consent_events(auth_user_id,visitor_id,purpose,decision,source,policy_version,captured_at)
+ SELECT p_auth_user_id,p_visitor_id,purpose,p_decision,p_source,'2026-12-08',clock_timestamp()
+ FROM unnest(ARRAY['optional_analytics','optional_marketing','optional_personalization']) AS t(purpose);
+ RETURN 'accepted';
+END;
+$$;
+REVOKE ALL ON FUNCTION rentauto.record_optional_consent_ordered(uuid,uuid,text,text,text) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION rentauto.record_optional_consent_ordered(uuid,uuid,text,text,text) TO service_role;
+-- Disable legacy write entrypoint after the new Edge handler is ready.
+REVOKE EXECUTE ON FUNCTION rentauto.record_optional_consent_bounded(uuid,uuid,text,text) FROM service_role;
