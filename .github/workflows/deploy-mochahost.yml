@@ -1,0 +1,606 @@
+name: Deploy rentauto.ca to MochaHost
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_mochahost:
+        description: "Legacy only: confirm DNS and the active deployment target have been moved back to MochaHost"
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rentauto-production
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    name: Build artifact and deploy rentauto.ca
+    # Production moved to Coolify. Retain this rollback runbook without
+    # automatically writing to the retired Passenger installation after CI.
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      inputs.confirm_mochahost == true &&
+      vars.RENTAUTO_DEPLOY_TARGET == 'mochahost'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    env:
+      DEPLOY_SHA: ${{ github.sha }}
+
+      # Browser-safe shared TAKATAK Supabase project. Server secrets remain in Supabase.
+      VITE_TAKATAK_SUPABASE_URL: https://pcjfahhlozsseqqevimi.supabase.co
+      VITE_TAKATAK_SUPABASE_PUBLISHABLE_KEY: sb_publishable_DKcKo_UMmp1cix9vVTr0fA_TFW4ryk0
+      VITE_TAKATAK_SUPABASE_PROJECT_ID: pcjfahhlozsseqqevimi
+      VITE_APP_URL: https://rentauto.ca
+
+      MOCHAHOST_HOST: ${{ secrets.MOCHAHOST_HOST }}
+      MOCHAHOST_USER: ${{ secrets.MOCHAHOST_USER }}
+      MOCHAHOST_PORT: ${{ secrets.MOCHAHOST_PORT || '22' }}
+      MOCHAHOST_APP_PATH: ${{ vars.MOCHAHOST_APP_PATH || '/home/bolonca/rentauto_node' }}
+
+      PRODUCTION_URL: https://rentauto.ca
+
+    steps:
+      - name: Checkout validated revision
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.DEPLOY_SHA }}
+
+      - name: Use Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Validate frontend configuration
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          for name in             VITE_TAKATAK_SUPABASE_URL             VITE_TAKATAK_SUPABASE_PUBLISHABLE_KEY             VITE_TAKATAK_SUPABASE_PROJECT_ID             VITE_APP_URL             DEPLOY_SHA
+          do
+            if [ -z "${!name:-}" ]; then
+              echo "::error::Missing required frontend value: $name"
+              exit 1
+            fi
+          done
+
+          echo "Validated revision: $DEPLOY_SHA"
+
+      - name: Install dependencies
+        run: npm ci --legacy-peer-deps --no-audit --no-fund
+
+      - name: Build production frontend
+        run: npm run build
+
+      - name: Verify and stamp production build
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          test -f dist/index.html
+
+          printf '%s\n' "$DEPLOY_SHA" > dist/revision.txt
+          printf '%s\n' "$DEPLOY_SHA" > REVISION
+
+          test "$(tr -d '\r\n' < dist/revision.txt)" = "$DEPLOY_SHA"
+
+          echo "Production frontend stamped with $DEPLOY_SHA"
+
+      - name: Create immutable production artifact
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          rm -rf .deploy
+          mkdir -p .deploy/release
+
+          cp -a dist .deploy/release/dist
+          cp REVISION .deploy/release/REVISION
+
+          tar             -C .deploy/release             -czf ".deploy/rentauto-${DEPLOY_SHA}.tar.gz"             .
+
+          test -s ".deploy/rentauto-${DEPLOY_SHA}.tar.gz"
+
+          sha256sum ".deploy/rentauto-${DEPLOY_SHA}.tar.gz"             | tee ".deploy/rentauto-${DEPLOY_SHA}.sha256"
+
+      - name: Preserve production artifact in GitHub
+        uses: actions/upload-artifact@v4
+        with:
+          name: rentauto-production-${{ env.DEPLOY_SHA }}
+          path: |
+            .deploy/rentauto-${{ env.DEPLOY_SHA }}.tar.gz
+            .deploy/rentauto-${{ env.DEPLOY_SHA }}.sha256
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Validate MochaHost deployment configuration
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          for name in MOCHAHOST_HOST MOCHAHOST_USER MOCHAHOST_PORT MOCHAHOST_APP_PATH
+          do
+            if [ -z "${!name:-}" ]; then
+              echo "::error::Missing MochaHost deployment value: $name"
+              exit 1
+            fi
+          done
+
+          echo "Deployment path: $MOCHAHOST_APP_PATH"
+          echo "SSH port: $MOCHAHOST_PORT"
+
+      - name: Configure SSH
+        shell: bash
+        env:
+          MOCHAHOST_SSH_KEY: ${{ secrets.MOCHAHOST_SSH_KEY }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "${MOCHAHOST_SSH_KEY:-}" ]; then
+            echo "::error::Missing GitHub secret MOCHAHOST_SSH_KEY"
+            exit 1
+          fi
+
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+
+          printf '%s\n' "$MOCHAHOST_SSH_KEY"             | tr -d '\r'             > ~/.ssh/rentauto_deploy_key
+
+          chmod 600 ~/.ssh/rentauto_deploy_key
+
+          if ! ssh-keygen -y             -f ~/.ssh/rentauto_deploy_key             >/dev/null 2>&1; then
+            echo "::error::MOCHAHOST_SSH_KEY is not a valid private SSH key."
+            exit 1
+          fi
+
+          touch ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+
+          ssh-keyscan             -p "$MOCHAHOST_PORT"             -H "$MOCHAHOST_HOST"             >> ~/.ssh/known_hosts
+
+      - name: Verify MochaHost remote command access
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          ok=0
+          for attempt in $(seq 1 5); do
+            echo "SSH exec attempt $attempt/5..."
+
+            if ssh -T                 -i ~/.ssh/rentauto_deploy_key                 -p "$MOCHAHOST_PORT"                 -o BatchMode=yes                 -o ConnectTimeout=15                 -o ServerAliveInterval=15                 -o ServerAliveCountMax=3                 "$MOCHAHOST_USER@$MOCHAHOST_HOST"                 "printf '%s\\n' 'RENTAUTO_REMOTE_EXEC_OK'"; then
+              ok=1
+              break
+            fi
+
+            sleep 5
+          done
+
+          if [ "$ok" -ne 1 ]; then
+            echo "::error::MochaHost authenticated the SSH key but rejected remote command execution. The production artifact was preserved in GitHub; hosting access must allow SSH exec before activation can continue."
+            exit 1
+          fi
+
+      - name: Repair Rentauto Passenger domain binding
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          {
+            printf 'set -euo pipefail\n'
+            printf 'APP_PATH=%q\n' "$MOCHAHOST_APP_PATH"
+
+            cat <<'REMOTE'
+          DOCROOT="$HOME/rentauto.ca"
+          HTACCESS="$DOCROOT/.htaccess"
+
+          test -d "$DOCROOT"
+          test -f "$APP_PATH/app.js"
+
+          mkdir -p "$APP_PATH/tmp"
+
+          # Prefer the currently configured Node interpreter when it still
+          # exists. Otherwise discover the newest valid Rentauto nodeenv binary.
+          NODE_BIN=""
+          if [ -f "$HTACCESS" ]; then
+            NODE_BIN="$(
+              sed -n 's/^[[:space:]]*PassengerNodejs[[:space:]]*["'"'"']\([^"'"'"']*\)["'"'"'].*/\1/p' "$HTACCESS"                 | head -n 1
+            )"
+          fi
+
+          if [ -z "$NODE_BIN" ] || [ ! -x "$NODE_BIN" ]; then
+            NODE_BIN="$(
+              find "$HOME/nodevenv/rentauto_node"                 -type f                 -path '*/bin/node'                 -perm -u+x                 2>/dev/null                 | sort -V                 | tail -n 1
+            )"
+          fi
+
+          if [ -z "$NODE_BIN" ] || [ ! -x "$NODE_BIN" ]; then
+            for candidate in               /opt/alt/alt-nodejs22/root/usr/bin/node               /opt/alt/alt-nodejs20/root/usr/bin/node               /usr/bin/node
+            do
+              if [ -x "$candidate" ]; then
+                NODE_BIN="$candidate"
+                break
+              fi
+            done
+          fi
+
+          if [ -z "$NODE_BIN" ] || [ ! -x "$NODE_BIN" ]; then
+            echo "ERROR: Could not find a working Node.js interpreter for Passenger."
+            exit 1
+          fi
+
+          stamp="$(date +%Y%m%d%H%M%S)"
+          if [ -f "$HTACCESS" ]; then
+            cp -a "$HTACCESS" "$HTACCESS.rentauto-backup-$stamp"
+          fi
+
+          TMP_HTACCESS="$HTACCESS.rentauto-new"
+
+          if [ -f "$HTACCESS" ]; then
+            awk '
+              !/^[[:space:]]*PassengerEnabled[[:space:]]/ &&
+              !/^[[:space:]]*PassengerAppRoot[[:space:]]/ &&
+              !/^[[:space:]]*PassengerBaseURI[[:space:]]/ &&
+              !/^[[:space:]]*PassengerNodejs[[:space:]]/ &&
+              !/^[[:space:]]*PassengerAppType[[:space:]]/ &&
+              !/^[[:space:]]*PassengerStartupFile[[:space:]]/
+            ' "$HTACCESS" > "$TMP_HTACCESS"
+          else
+            : > "$TMP_HTACCESS"
+          fi
+
+          {
+            printf '\n# BEGIN RENTAUTO PASSENGER MANAGED BLOCK\n'
+            printf 'PassengerEnabled on\n'
+            printf 'PassengerAppRoot "%s"\n' "$APP_PATH"
+            printf 'PassengerBaseURI "/"\n'
+            printf 'PassengerNodejs "%s"\n' "$NODE_BIN"
+            printf 'PassengerAppType node\n'
+            printf 'PassengerStartupFile app.js\n'
+            printf '# END RENTAUTO PASSENGER MANAGED BLOCK\n'
+          } >> "$TMP_HTACCESS"
+
+          mv "$TMP_HTACCESS" "$HTACCESS"
+          chmod 0644 "$HTACCESS"
+
+          echo "Passenger binding repaired:"
+          sed -n '/BEGIN RENTAUTO PASSENGER/,/END RENTAUTO PASSENGER/p' "$HTACCESS"
+          echo "node=$NODE_BIN"
+
+          touch "$APP_PATH/tmp/restart.txt"
+          sleep 3
+
+          echo "Initial health after binding repair:"
+          curl --silent --show-error --max-time 20 https://rentauto.ca/healthz || true
+          echo
+          REMOTE
+          } | ssh -T                 -i ~/.ssh/rentauto_deploy_key                 -p "$MOCHAHOST_PORT"                 -o BatchMode=yes                 -o ConnectTimeout=15                 -o ServerAliveInterval=15                 -o ServerAliveCountMax=3                 "$MOCHAHOST_USER@$MOCHAHOST_HOST"                 "bash -se"
+
+      - name: Diagnose installed release-pointer runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          {
+            printf 'set +e\n'
+            printf 'APP_PATH=%q\n' "$MOCHAHOST_APP_PATH"
+            printf 'DOMAIN=%q\n' "rentauto.ca"
+
+            cat <<'REMOTE'
+          cd "$APP_PATH" || exit 0
+
+          echo "=== RENTAUTO RELEASE RUNTIME DIAGNOSTIC ==="
+          echo "app_path=$APP_PATH"
+
+          printf 'current='
+          test -f CURRENT && tr -d '\r\n' < CURRENT || true
+          echo
+
+          printf 'previous='
+          test -f PREVIOUS && tr -d '\r\n' < PREVIOUS || true
+          echo
+
+          echo "--- release directories ---"
+          ls -1dt releases/* 2>/dev/null | sed -n '1,12p' || true
+
+          echo "--- runtime files ---"
+          ls -la app.js CURRENT PREVIOUS public tmp 2>/dev/null || true
+
+          echo "--- Passenger / Node processes ---"
+          ps -u "$(id -u)" -f 2>&1 | grep -E 'Passenger NodeApp|rentauto|node' || true
+
+          echo "--- live health before activation ---"
+          curl --silent --show-error --max-time 20 "https://$DOMAIN/healthz" || true
+          echo
+          echo "=== END RELEASE RUNTIME DIAGNOSTIC ==="
+          REMOTE
+          } | ssh -T \
+                -i ~/.ssh/rentauto_deploy_key \
+                -p "$MOCHAHOST_PORT" \
+                -o BatchMode=yes \
+                -o ConnectTimeout=15 \
+                -o ServerAliveInterval=15 \
+                -o ServerAliveCountMax=3 \
+                "$MOCHAHOST_USER@$MOCHAHOST_HOST" \
+                "bash -se"
+
+      - name: Upload artifact without SFTP dependency
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          archive=".deploy/rentauto-${DEPLOY_SHA}.tar.gz"
+          remote_dir="$MOCHAHOST_APP_PATH/incoming"
+          remote_archive="$remote_dir/rentauto-${DEPLOY_SHA}.tar.gz"
+
+          printf -v remote_dir_q '%q' "$remote_dir"
+          printf -v remote_archive_q '%q' "$remote_archive"
+
+          # The shared MochaHost SSH service sometimes refuses exec channels
+          # or closes a connection during upload. Never activate a partial archive.
+          # Each retry overwrites the same SHA-named temporary incoming artifact.
+          local_size="$(wc -c < "$archive" | tr -d '[:space:]')"
+          local_sha="$(sha256sum "$archive" | cut -d ' ' -f1)"
+          uploaded=0
+
+          for upload_attempt in $(seq 1 5); do
+            echo "Artifact upload attempt $upload_attempt/5"
+
+            if ssh -T \
+                 -i ~/.ssh/rentauto_deploy_key \
+                 -p "$MOCHAHOST_PORT" \
+                 -o BatchMode=yes \
+                 -o ConnectTimeout=15 \
+                 -o ServerAliveInterval=15 \
+                 -o ServerAliveCountMax=3 \
+                 "$MOCHAHOST_USER@$MOCHAHOST_HOST" \
+                 "mkdir -p -- $remote_dir_q && cat > $remote_archive_q" \
+                 < "$archive"; then
+
+              remote_info="$(ssh -T \
+                -i ~/.ssh/rentauto_deploy_key \
+                -p "$MOCHAHOST_PORT" \
+                -o BatchMode=yes \
+                -o ConnectTimeout=15 \
+                -o ServerAliveInterval=15 \
+                -o ServerAliveCountMax=3 \
+                "$MOCHAHOST_USER@$MOCHAHOST_HOST" \
+                "wc -c < $remote_archive_q && sha256sum -- $remote_archive_q" 2>/dev/null || true)"
+
+              remote_size="$(printf '%s\n' "$remote_info" | sed -n '1p' | tr -d '[:space:]')"
+              remote_sha="$(printf '%s\n' "$remote_info" | sed -n '2s/[[:space:]].*$//p')"
+
+              if [ "$remote_size" = "$local_size" ] && [ "$remote_sha" = "$local_sha" ]; then
+                uploaded=1
+                echo "Remote artifact size and SHA-256 verified."
+                break
+              fi
+
+              echo "::warning::Remote upload evidence missing or mismatched. Retrying from byte zero."
+            else
+              echo "::warning::SSH artifact upload failed; no release pointer has been changed."
+            fi
+
+            if [ "$upload_attempt" -lt 5 ]; then
+              sleep $((upload_attempt * 5))
+            fi
+          done
+
+          if [ "$uploaded" -ne 1 ]; then
+            echo "::error::Unable to upload and verify the immutable artifact after 5 tries."
+            exit 1
+          fi
+
+      - name: Activate immutable release pointer
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          {
+            printf 'set -euo pipefail\n'
+            printf 'APP_PATH=%q\n' "$MOCHAHOST_APP_PATH"
+            printf 'SHA=%q\n' "$DEPLOY_SHA"
+            printf 'PRODUCTION_URL=%q\n' "$PRODUCTION_URL"
+
+            cat <<'REMOTE'
+          cd "$APP_PATH"
+
+          ARCHIVE="incoming/rentauto-${SHA}.tar.gz"
+          RELEASE_DIR="releases/${SHA}"
+
+          test -f "$ARCHIVE"
+
+          rm -rf "$RELEASE_DIR"
+          mkdir -p "$RELEASE_DIR" tmp releases
+          tar -xzf "$ARCHIVE" -C "$RELEASE_DIR"
+
+          test -f "$RELEASE_DIR/dist/index.html"
+          test -f "$RELEASE_DIR/dist/revision.txt"
+          test -f "$RELEASE_DIR/REVISION"
+          test "$(tr -d '\r\n' < "$RELEASE_DIR/dist/revision.txt")" = "$SHA"
+          test "$(tr -d '\r\n' < "$RELEASE_DIR/REVISION")" = "$SHA"
+
+          OLD=""
+          if [ -f CURRENT ]; then
+            OLD="$(tr -cd '0-9a-fA-F' < CURRENT | head -c 40)"
+          fi
+
+          if [ -n "$OLD" ]; then
+            printf '%s\n' "$OLD" > PREVIOUS.new
+            mv PREVIOUS.new PREVIOUS
+          fi
+
+          printf '%s\n' "$SHA" > CURRENT.new
+          mv CURRENT.new CURRENT
+
+          # The installed app.js resolves CURRENT to releases/<sha>/dist.
+          # Passenger reloads that pointer after the restart touch file changes.
+          touch tmp/restart.txt
+
+          deployment_ok=0
+
+          for attempt in $(seq 1 24); do
+            echo "Release verification attempt $attempt/24..."
+
+            health_code="$(curl \
+              --silent \
+              --show-error \
+              --output /tmp/rentauto-health-body \
+              --write-out '%{http_code}' \
+              --max-time 15 \
+              "$PRODUCTION_URL/healthz" || true)"
+
+            health_body="$(tr -d '\r\n' < /tmp/rentauto-health-body 2>/dev/null || true)"
+
+            root_code="$(curl \
+              --silent \
+              --show-error \
+              --output /tmp/rentauto-root-body \
+              --write-out '%{http_code}' \
+              --max-time 15 \
+              "$PRODUCTION_URL/" || true)"
+
+            ok_flag=0
+            revision_flag=0
+
+            if printf '%s' "$health_body" | grep -Eq '"ok"[[:space:]]*:[[:space:]]*true'; then
+              ok_flag=1
+            fi
+
+            if printf '%s' "$health_body" | grep -Fq "\"revision\":\"$SHA\""; then
+              revision_flag=1
+            fi
+
+            if [ "$health_code" = "200" ] \
+               && [ "$root_code" = "200" ] \
+               && [ "$ok_flag" = "1" ] \
+               && [ "$revision_flag" = "1" ]; then
+              deployment_ok=1
+              break
+            fi
+
+            echo "health=${health_code:-000} root=${root_code:-000} body=${health_body:0:180}"
+            sleep 5
+          done
+
+          if [ "$deployment_ok" -ne 1 ]; then
+            echo "ERROR: Release pointer $SHA did not become live."
+
+            if [ -n "$OLD" ] && [ -d "releases/$OLD" ]; then
+              printf '%s\n' "$OLD" > CURRENT.new
+              mv CURRENT.new CURRENT
+              touch tmp/restart.txt
+
+              echo "Rolled CURRENT back to $OLD."
+
+              rollback_ok=0
+              for rollback_attempt in $(seq 1 18); do
+                rollback_code="$(curl \
+                  --silent \
+                  --show-error \
+                  --output /tmp/rentauto-rollback-body \
+                  --write-out '%{http_code}' \
+                  --max-time 15 \
+                  "$PRODUCTION_URL/healthz" || true)"
+                rollback_body="$(tr -d '\r\n' < /tmp/rentauto-rollback-body 2>/dev/null || true)"
+
+                if [ "$rollback_code" = "200" ] \
+                   && printf '%s' "$rollback_body" | grep -Fq "\"revision\":\"$OLD\""; then
+                  rollback_ok=1
+                  break
+                fi
+
+                echo "Rollback verification attempt $rollback_attempt/18..."
+                sleep 5
+              done
+
+              if [ "$rollback_ok" -ne 1 ]; then
+                echo "ERROR: Previous release $OLD did not verify after rollback."
+              fi
+            else
+              echo "ERROR: No previous release was available for rollback."
+            fi
+
+            exit 1
+          fi
+
+          rm -f "$ARCHIVE"
+
+          # Keep the active release and the rollback target regardless of age.
+          # Only prune well-formed, SHA-named release directories.
+          current_sha="$(tr -d '\r\n' < CURRENT)"
+          previous_sha="$(tr -d '\r\n' < PREVIOUS 2>/dev/null || true)"
+          non_pinned_kept=0
+          while IFS= read -r release_dir; do
+            [ -d "$release_dir" ] || continue
+            release_sha="${release_dir##*/}"
+
+            if ! [[ "$release_sha" =~ ^[[:xdigit:]]{40}$ ]]; then
+              echo "Skipping unexpected release directory: $release_dir"
+              continue
+            fi
+
+            if [ "$release_sha" = "$current_sha" ] || [ "$release_sha" = "$previous_sha" ]; then
+              echo "Preserving pinned release: $release_sha"
+              continue
+            fi
+
+            if [ "$non_pinned_kept" -lt 4 ]; then
+              non_pinned_kept=$((non_pinned_kept + 1))
+              continue
+            fi
+
+            rm -rf -- "$release_dir"
+          done < <(
+            find releases -mindepth 1 -maxdepth 1 -type d -printf '%T@ %p\n' \
+              | sort -nr \
+              | cut -d' ' -f2-
+          )
+
+          echo "RENTAUTO revision $SHA is live through CURRENT."
+          REMOTE
+          } | ssh -T \
+                -i ~/.ssh/rentauto_deploy_key \
+                -p "$MOCHAHOST_PORT" \
+                -o BatchMode=yes \
+                -o ConnectTimeout=15 \
+                -o ServerAliveInterval=15 \
+                -o ServerAliveCountMax=3 \
+                "$MOCHAHOST_USER@$MOCHAHOST_HOST" \
+                "bash -se"
+
+      - name: Verify live revision from runner
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          health_body="$(curl \
+            --fail \
+            --silent \
+            --show-error \
+            --max-time 20 \
+            "$PRODUCTION_URL/healthz" | tr -d '\r\n')"
+
+          if ! printf '%s' "$health_body" | grep -Eq '"ok"[[:space:]]*:[[:space:]]*true'; then
+            echo "::error::Health endpoint does not report ok=true: ${health_body:0:180}"
+            exit 1
+          fi
+
+          if ! printf '%s' "$health_body" | grep -Fq "\"revision\":\"$DEPLOY_SHA\""; then
+            echo "::error::Live health revision mismatch: expected $DEPLOY_SHA, got ${health_body:0:180}"
+            exit 1
+          fi
+
+          curl \
+            --fail \
+            --silent \
+            --show-error \
+            --max-time 20 \
+            "$PRODUCTION_URL/" \
+            >/dev/null
+
+          echo "rentauto.ca is live at revision $DEPLOY_SHA"

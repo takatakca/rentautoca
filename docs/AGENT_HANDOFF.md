@@ -1,0 +1,294 @@
+## 2026-12-11 19:42 EST — Direct PR/CI/public-probe recheck — NOT 100% LIVE
+
+**Before:** Re-read the current branch and all continuity files. PR #48 remains OPEN/DRAFT and unmerged. No owner authorization was assumed.
+
+**During — source and CI:** Current `main` is `e5ea0bc9fad46a3521d2616ff93eea99211be69a`. PR [#48](https://github.com/takatakca/rentautoca/pull/48) and branch `codex/privacy-trilingual-20261207` both report exact HEAD `a673b2cdcc7198b73f04786897157141b1b95c68`. Compare: 91 commits ahead / 7 behind, diverged. PR is OPEN, DRAFT, `merged=false`, `mergeable=false`. Exact-head push run [48859138157](https://github.com/takatakca/rentautoca/actions/runs/48859138157) = SUCCESS, 5/5. Individually inspected: typecheck/changed-file lint/tests/build/full lint; privacy PostgreSQL/RLS; GPS PostgreSQL; staged outbox SQL/RLS/lease; existing TAKATAK direct projection SQL — all SUCCESS. Search for exact-head `pull_request` event returned no run; do not conflate push CI with PR-event CI. No failed job or autonomous code fix was needed. No code files changed. No reset, rebase, merge, deployment or branch-protection change.
+
+**During — public proof:** Four direct HTTPS GET attempts to apex/www `/revision.txt` and `/healthz` failed before HTTP with curl error 6, `Could not resolve host`; the four browser probes are inaccessible as well. No status code, response body, served SHA or health evidence was obtained. This is a local DNS/verifier resolution failure and is not proof of a production outage. Runtime SHA/health remain UNKNOWN / NOT CERTIFIED.
+
+**Drive:** Fresh Google Drive and Google Docs connector search returned Google Drive `DISABLED_BY_ADMIN` / `NOT_AVAILABLE`. No Drive write path is currently authorized; no bypass or reauthorization was attempted. The final recheck is recorded in GitHub PR comment [7640346472](https://github.com/takatakca/rentautoca/pull/48#issuecomment-7640346472). Drive notes remain blocked until an administrator enables the connector.
+
+**After:** All 5/5 current push checks passed; PR still diverged and draft. Production not certified. No database write/migration, Edge or app deployment, secret/config/DNS mutation, payment, booking/order, refund, external email, personal-data access, reset or disconnection occurred.
+
+**Next exact step:** Obtain read-only authorized production DNS/HTTPS and Coolify evidence for current deployed SHA and health. Then reconcile PR #48 carefully and run exact PR-event CI. Keep it unmerged/undeployed until separately authorized. For Drive, await administrative enablement.
+
+Signed: GPT-6 (ChatGPT assistant; status attribution only — not Matt's approval and not a cryptographic GitHub signature).
+
+---
+
+## 2026-12-11 14:28 EST — Independent continuation verification — NOT 100% LIVE
+
+**Before / scope:** Read `AGENTS.md` work-log rules and the six continuity files; verified repository, `main`, PR #48, current branch ref, exact-head Actions, and Drive connector status. No owner approval was assumed.
+
+**During / source and CI:** Repository `takatakca/rentautoca`; default branch `main` is `e5ea0bc9fad46a3521d2616ff93eea99211be69a`. Main run [48330304525](https://github.com/takatakca/rentautoca/actions/runs/48330304525) completed SUCCESS (3/3 jobs). Existing PR [#48](https://github.com/takatakca/rentautoca/pull/48) remains OPEN and DRAFT; current branch head is `fccb346e313c1207a2e07b527d37b5d430784d99`. Exact-head push run [48848840172](https://github.com/takatakca/rentautoca/actions/runs/48848840172) completed SUCCESS (5/5: typecheck/lint/tests/build; privacy PostgreSQL/RLS; GPS PostgreSQL; staged outbox/RLS/lease; TAKATAK direct-projection SQL). No `pull_request`-event run was returned for this exact head, so do not call that PR-event CI. GitHub compare says **90 commits ahead / 7 behind**, diverged; PR `mergeable=false`. GitHub also reports the default branch is not protected and has no required status checks. Do not rebase, reset, merge, or change branch protection in this continuation.
+
+**During / production evidence:** Anonymous web probes for apex and www `/revision.txt` and `/healthz` were inaccessible; independent curl GETs failed local DNS resolution for both hostnames. This is a verifier/DNS limitation and is **not proof of a production outage**. The served SHA and current health are UNKNOWN / NOT CERTIFIED. The last production aggregate recorded in the project notes is dated 2026-12-08 and is historical, not a fresh measurement.
+
+**During / Drive:** Plugin registry reports Google Drive `DISABLED_BY_ADMIN` / `NOT_AVAILABLE`; no Drive write was possible, and no bypass or reauthorization was attempted. Keep the GitHub handoff as the available record until the administrator enables the connector.
+
+**After / safety:** No application code, SQL migration, Edge Function, production deployment, DB write, secret/configuration, DNS, payment, booking/order, refund, reset, merge, external email, or disconnection was performed. PR migrations and Edge Function remain branch-only. Overall status: **NOT 100% LIVE**.
+
+**Remaining gates:** (1) authorized production/runtime evidence for apex + www exact served SHA and health; (2) owner-authorized Coolify + PostgreSQL topology and verified backup/restore; (3) careful review/reconciliation of the 90-ahead/7-behind PR before any merge, followed by exact PR-event CI; (4) separate approval and staged order for DB migrations and Edge Function; (5) privacy-officer fulfilment/retention and mobile QA; (6) SMTP, Stripe/webhook, GPS and provider verification; (7) LC1 with genuine consenting host/guest, approved vehicle and authorized booking/payment/refund process, pickup/return, GPS, review and settlement. A real transaction is prohibited in this continuation, so LC1 remains open. Drive notes must be synced after administrator-enabled access.
+
+Signed: GPT-6 (ChatGPT assistant; status attribution only — not Matt's approval and not a cryptographic GitHub signature).
+
+---
+
+## 2026-12-11 — Handoff / next continuation
+
+- Repository: `takatakca/rentautoca`; current `main` verified at `e5ea0bc9fad46a3521d2616ff93eea99211be69a`. Main CI [48330304525](https://github.com/takatakca/rentautoca/actions/runs/48330304525) completed SUCCESS (3/3 jobs).
+- PR #47 is merged as `1e88be415c08a0952b1d6c15adc24a3c69c78c9e` (2026-12-09).
+- Privacy/GPS work remains in [PR #48](https://github.com/takatakca/rentautoca/pull/48), branch `codex/privacy-trilingual-20261207`, head `8f1c6445b747b35a41195c4c2f26a06ad44243fc`. Its exact PR and push CI both passed 5/5 jobs (48012125017 / 48012115790). It is draft, open, and dirty; compare to current main says 83 ahead / 7 behind. Do not reset or overwrite this branch. Reconcile by careful rebase/merge conflict review on a separate safety branch or equivalent; preserve all 34 changed paths and rerun exact-head CI before any owner review.
+- Do not merge PR #48 or deploy its migrations/Edge Function without Matt's explicit approval and a verified backend rollout order. No production DB write is authorized.
+- Current public verifier returned no accessible HTTP response for apex/www `/revision.txt` and `/healthz`; this is inconclusive, not proof of outage. Obtain an independent, authorized exact-SHA receipt before claiming release parity.
+- The only currently available production aggregate is dated 2026-12-08 and was empty for accounts/hosts/cars/trips/webhooks/Connect/tracking. Treat it as historical until refreshed read-only.
+- Google Drive is disabled by administrator, so keep the signed handoff here until an admin enables the Drive connector. No attempt to reconnect or bypass was made.
+- Owner gates still required: Coolify app + PostgreSQL service inventory and restore proof; TAKATAK Auth/tenant contract; current production SHA; provider/SMTP/GPS validation; privacy officer's actual rights-fulfilment procedure; mobile QA; and a real, consented host/guest LC1 sequence.
+- No email (including a TERMINÉ draft) was sent or created. No payment, booking/order, refund, purchase, migration, secret change, DNS change, deployment, reset or production mutation occurred.
+
+### Exact next sequence
+
+1. Verify this PR branch and current main one more time; create a non-destructive safety branch before reconciling the 7-commit base divergence.
+2. Review conflicts across app code, SQL migrations, Edge Functions, CI and six continuity files; do not auto-accept either side.
+3. Run complete CI on the reconciled code head and push head; review exact logs for privacy/RLS, GPS authorization, staged-outbox and direct projection SQL.
+4. Obtain Matt's approval plus authorized Coolify/PostgreSQL/backup evidence; verify runtime read-only, exact main/served SHA and rollback path.
+5. Only after those gates, request separate approval for each provider or real-world step and execute LC1 with genuine consenting participants. Until then retain all live transactional features OFF.
+
+---
+
+## 2026-12-08 — latest consent follow-up
+
+Latest code SHA: `39cf10164658420f53cf2a608056f29540737e8d` (the later commits d3403e3 and d6c30b8 moved consent copy initialization before the handler and recorded prior grant → withdrawal distinctly; this SHA adds the same-visitor grant/withdraw regression assertion). PR #48 remains draft. Exact-head CI run #48011865580 (PR) and #48011855414 (push) are queued; earlier full green run #48009293295 predates the anonymous visitor consent chain. No production migration or Edge deployment, no secrets/config changes, no payment. LIVE aggregate remains empty. Actual privacy request fulfilment, mobile QA, SMTP, live release verification and LC1 remain open. Next: inspect all exact-head CI jobs; repair failures; do not merge/deploy without Matt.
+
+## 2026-12-08 — Exact continuation point
+
+Resume from branch `codex/privacy-trilingual-20261207`, code checkpoint `6333e9495aa5419ce4554ca54f81302ceba2b569`, PR #48 (draft). Main is `209827b8157bf146476f1a188e7464f6df03fb40`. Current CI run #48010659794 is the run to inspect; earlier 48009293295 passed 5/5 only on prior merge candidate 26ccaf8 and does not cover visitor consent changes.
+
+Code checkpoint before documentation commits: `6333e9495aa5419ce4554ca54f81302ceba2b569`; main: `209827b8157bf146476f1a188e7464f6df03fb40`; PR #48 remains draft. Current exact-head CI run #48010659794 was queued at last check. Earlier run #48009293295 passed 5/5 on merge candidate 26ccaf8, but it predates anonymous visitor-consent migrations and the latest trilingual consent UI; do not count it as certification of 6333e9495aa5419ce4554ca54f81302ceba2b569.
+
+Implemented on branch only: privacy-rights intake (access/rectification/deletion/portability), receipt/history, admin-only audited status workflow, FR/EN/ES privacy centre and admin queue, consent ledger for anonymous and authenticated visitors (grant/deny/withdraw distinct), fail-closed optional tools until consent write succeeds, and trilingual disclosure of the pseudonymous visitor identifier. Direct Rentauto→TAKATAK order projection minimization removes guest UUID, car ID, trip dates, pickup/return location and full pricing breakdown from shared collectedFields; customerReference is null. Disposable PostgreSQL tests cover these boundaries.
+
+Read-only LIVE aggregate on 2026-12-08: 0 Rentauto accounts, master-linked accounts, host roles, cars/active cars, approved drivers/hosts, payout-ready Connect accounts, active tracking devices, Stripe webhook events (processed or failed), paid/completed trips, reviews, incidents, disputes and projected orders. The live privacy tables and Edge Function are not deployed. No production migration, secret/config change, payment or deployment occurred.
+
+Remaining: exact-head CI; manual privacy-officer fulfilment of actual access/correction/deletion/portability (admin queue records disposition but does not autonomously export/delete); mobile QA; SMTP certification; staged owner-approved migration → Edge Function → frontend rollout and exact live SHA verification; LC1 with two genuinely consenting identities, real host/vehicle, SMS/identity, Stripe test/failure/replay/refund, approved live payment/refund procedure, GPS and completed return/review/settlement. Issue #41 is closed as not planned, but LC1 remains a release gate, not passed. The old HTTP outbox remains intentionally undeployed; direct projection is canonical. See `docs/COMPETITOR_TURO_CANADA.md` for the official competitor snapshot. No merge or deployment without Matt.
+
+
+First action: inspect run #48010659794, especially privacy SQL migration chain and changed-file/full lint. If green, read the exact-head PR review state, then update notes and Drive. Do not merge, deploy, apply production migrations, change secrets, or initiate real payment without Matt's approval. LC1 cannot be fabricated; current live aggregate is empty.
+
+# RENTAUTO.CA — AGENT HANDOFF
+
+## 2026-12-05 — Public rental verification
+
+Checked `e7e24b9d4454d086b049228c55d16d83e6189768`, [its CI](https://github.com/takatakca/rentautoca/actions/runs/42365789399), the signed release receipt, Drive cutover notes and the unfiltered public search. The dated search and discovery queries ignored calendar read errors. This change propagates those errors and offers a retry. Verify the exact candidate in CI and both public revision endpoints after deployment. An operator must coordinate the first real rental.
+
+Signed by Codex.
+
+## 2026-11-07 — Sequential release checkpoint (current)
+
+Signature: Codex — ChatGPT Work.
+
+- BEFORE: claimed `codex/sequential-release-20261107` from main `0f451af2743c0bad5b2798c75a7694a1b8d90b1a`; read AGENTS, continuity, issues #39/#40/#41 and PR #42. Historical KLEAN note merged by ancestry, not treated as current hosting proof.
+- Verified production: DNS apex/www is `209.145.49.63`; existing Coolify application `rcsnisdtwllynxnoce6cehll` (id 24, controller on VPS2, actual destination VPS1), Nixpacks, `node server.cjs`, port 3000. Running image is the baseline main SHA; public HTML SHA-256 `d84c6ef912dc843ca42d0c13276ce060e6855b69047d60ad9493e6a97aa011ec` matches `/app/dist/index.html`. `/healthz` returns plain `ok`; `/revision.txt` is missing. No persistent container mounts. Configured shared Supabase hostname matches `pcjfahhlozsseqqevimi.supabase.co`.
+- DURING: production build now stamps `dist/revision.txt` from SOURCE_COMMIT, then GITHUB_SHA, then git HEAD; malformed supplied revisions fail. Explicit revision route precedes long-lived static caching and returns no-store even when missing. Actual HTTP test covers success, missing revision and unchanged health response. Enable Coolify Include Source Commit in Build before deployment.
+- Retire automatic MochaHost writes: legacy workflow retained for an explicitly selected manual rollback (`confirm_mochahost=true` and repository variable `RENTAUTO_DEPLOY_TARGET=mochahost`); no CI-completion trigger. This does not migrate DNS or alter the old host. Production remains the existing Coolify target.
+- Lockfile reconciliation: existing package.json declared AI SDK/react-markdown packages absent from the lock. npm install filled 94 missing transitive entries and resolved use-sync-external-store 1.5.0 to 1.7.0; no package.json version changes. CI and deployment use npm ci with the committed lock and existing legacy-peer-deps setting. Exact candidate tests/build and both isolated PostgreSQL CI jobs must pass before merge/deploy.
+- Branch reconciliation: historical host/guest/driver, booking, cancellation, reviews, payouts, support, tracking and identity branches have their feature files or equivalent consolidated commits in newer main. Do not merge old copies of App/types/Stripe handlers back over current source. Four fully patch-equivalent branches require no write. The fifth previously grouped reference, fix/mochahost-passenger-healthcheck, is obsolete rather than equivalent: it would restore push-triggered Passenger deployment and remove later guards. Old hosting diagnostic branches are not enabled; seo-legal-kit remains a separate unreviewed integration. Preserve all refs.
+- Files changed: package.json/package-lock.json, server.cjs, scripts/write-release.mjs, release provenance tests, both workflow install commands, legacy workflow trigger, WORKLOG, historical note preface, and all five continuity files.
+- Local verification completed: Node 22 frozen npm ci, typecheck, edge-source parity (24 canonical functions), migration guard, 102 tests / 15 files, production build, full lint (0 errors, 11 existing warnings). GitHub exact-candidate PostgreSQL jobs and main deployment receipt still pending.
+- AFTER source integration: PR #43 merged as 3c7217a34c04c674261a448ddb610088e826d6da; candidate CI 42364852016/42364849109 and main CI 42364965047 succeeded including 102 tests and both PostgreSQL jobs. The exact production result is tracked in the signed PR receipt, not inferred from the merge. Exact SHA/run/container/public revision receipt will be posted on the release PR and #40 after checks. Rollback image must be retained first. No DB migration, Edge Function, secret, Stripe/SMS/GPS or real customer operation is included.
+- Blockers retained: #39 second HTTP writer is disabled; shared direct projections remain canonical. Do not apply the obsolete global-auth/outbox migration. #41 LC1 real host/guest/payment/refund/return/GPS sign-off remains incomplete. Old MochaHost #40 errors are historical and not the active hosting diagnosis.
+- Exact next action: run frozen dependency install, typecheck, edge parity, migration safety, tests/lint/build, then green candidate and main CI; deploy the exact main through the existing Coolify target and verify uncached public revision, runtime hashes and UI. Publish signed AFTER receipt and proceed to the next repository.
+
+Earlier entries below are historical; this checkpoint supersedes their hosting assumptions.
+
+Updated: 2026-10-14 UTC. **Read this before coding, then refresh from GitHub and production.**
+
+## Latest completed action
+- Audited `main`, AGENTS/WORKLOG, issue #39 and the live Supabase schema. Added these five canonical continuity files and an AGENTS rule for next agents.
+- Previous runtime commits `ced1976f8b1edf4ff0b20215e6e745ba7a934d91`, `f6de28881a6db8134ff1adbfa3c15c8261877b47` and `98969f648124fac7eb4dc54e14158451246bf72a` had green CI and successful MochaHost deploy runs.
+
+## Current task
+- Issue https://github.com/takatakca/rentautoca/issues/39 — safely reconcile Rentauto → TAKATAK outbox and verify it without breaking the shared project.
+
+## Files changed by this task
+- `AGENTS.md`, `WORKLOG.md`
+- `docs/PROJECT_STATUS.md`, `docs/TASK_QUEUE.md`, `docs/AGENT_HANDOFF.md`, `docs/DEPLOYMENT.md`, `docs/DECISIONS.md`
+- Any later work must append actual changed files and results here.
+
+## Last verified pushed and deployed commit
+- Baseline `98969f648124fac7eb4dc54e14158451246bf72a`, CI 38608642413 success, deploy 38608765943 success. **This handoff commit was not yet built when the file was authored**; verify its SHA and runs before marking it deployed.
+
+## Executed verification
+- GitHub metadata: `main` writable, no open PRs, open issue #39.
+- GitHub Actions: the baseline SHA CI and deploy both succeeded.
+- Supabase read-only `information_schema`/`pg_proc`/`pg_trigger` checks, project `pcjfahhlozsseqqevimi`: `rentauto.accounts` and `rentauto.trips` exist; `public.trips` / `public.user_roles` do not; old outbox objects and Edge Function absent; production Rentauto account and trip counts both zero.
+- No production SQL modifications or test payments performed as part of the schema audit.
+
+## Known problems / access
+- DO NOT run historical outbox migration `supabase/migrations/20260930161000_takatak_integration_outbox.sql` on current shared Supabase: incompatible and could replace shared auth trigger.
+- Need verified Rentauto-specific event/receiver contract and staged migration. Confirm server-only `TAKATAK_RENTAUTO_SYNC_URL`, `TAKATAK_RENTAUTO_SYNC_CLIENT_ID`, `TAKATAK_RENTAUTO_SYNC_WEBHOOK_SECRET`, `TAKATAK_SYNC_RUNNER_SECRET` without reading or exposing secret values.
+- Real SMS, Stripe, GPS operator accounts/settings and test participants are required for LC1 completion.
+- Browser-side web fetch of `https://rentauto.ca` was unavailable from one inspection path; use GitHub deploy run SHA check and an independent network probe. Do not overclaim.
+
+## Exact next action
+1. Re-read the current `main` SHA and this handoff, then inspect issue #39. Read the live `rentauto.sync_takatak_marketplace_order_trigger` and `public.bootstrap_rentauto_account_authorized_impl` contracts before writing a replacement outbox.
+2. Implement a restricted Rentauto-scoped migration and sender, **without touching shared `public.handle_new_user`**. Test schema/permission/idempotency/receiver contract in staging; deploy backend only when verified.
+3. Push to `main` through non-force GitHub CAS writes; inspect CI and exact-SHA live deploy, and record final SHA/results in this file.
+
+## Session follow-up: authentication gate repair
+- Located a functional mismatch: React `AuthContext` and `ensureProfile` read obsolete `user_roles.user_id`; production uses `rentauto.account_roles.auth_user_id`, with authenticated SELECT restricted by RLS.
+- Fixed both lookups, updated typed schema, normalized roles, gated all private routes on Rentauto membership, and refreshed roles after explicit consent. Added `src/lib/rentauto-membership.test.ts`.
+- This commit must pass typecheck/test/build and publish to MochaHost. Re-check the exact new commit SHA and update deployment evidence; no live guest/host login was performed.
+
+## Security follow-up: safe OAuth redirect parsing
+- Replaced prefix-only redirect checks with WHATWG URL origin validation and explicit backslash/control-character rejection. Added `src/lib/auth-helpers.test.ts` for both safe and malicious return destinations.
+- New commit built on `754c7578bb6143fb00a2b965ebaf61605a2ce6dc`; check its new SHA, CI and deployment independently. No credentials or user login were used.
+
+## Privacy disclosure correction (2026-10-14)
+- Shared TAKATAK Supabase project metadata confirms `eu-west-1`. Corrected the old inaccurate Canada/US-only infrastructure statement in `src/pages/legal/Privacy.tsx`; updated retention to reflect applicable record-specific rules without a blanket unsupported period. Added `src/test/privacy-disclosure.test.ts`.
+- Base commit before this change: `67c7301e6e0b70b43e3343d1812ed470b75448d7`; confirm the new SHA and exact GitHub deploy run independently.
+
+## Direct TAKATAK integration correction
+- Verified installed `rentauto.project_trip_to_takatak_marketplace_order` procedure and trigger project non-draft trips into `public.source_marketplace_orders`; account bootstrap already creates explicit source profiles. Updated `docs/TAKATAK_INTEGRATION.md` and `docs/API_REFERENCE.md` to distinguish these live direct projections from the uninstalled outbox. Do not deploy the historical global-trigger migration. Base before this update: `0291737f123bb754dd70c7d381d44db7cd47e961`.
+
+## MochaHost upload-retry recovery
+- CI for `67c7301e6e0b70b43e3343d1812ed470b75448d7` succeeded (run 38614477840). Previous `df6aed6362` deployment failed while MochaHost refused SSH exec commands; latest `67c7301e` deployment reached upload but remote transport again failed intermittently.
+- Updated `.github/workflows/deploy-mochahost.yml` to retry uploads with bounded backoff, SHA-256 and size readback before activating `CURRENT`. Updated contract test. Check exact new SHA's CI and MochaHost Deploy result, and ensure old artifact wasn't marked live on failure.
+- SHA before this fix: `e108e25bf14b33b6fc65292cb956bfa70fc0c1b1`.
+
+## 2026-10-14 FINAL CURRENT-SESSION READBACK
+
+- **Last pushed feature/deployment fix SHA:** `32d615164bf09f0c6778bccb7b6c340fd0f2972b` (`fix(deploy): retry MochaHost transfers with SHA-256 verification`). This handoff update is committed immediately after it; read `git rev-parse HEAD` to identify the self-containing documentation commit without creating an endless self-referential SHA change.
+- **CI:** latest feature/fix run **38615508682 succeeded** (Typecheck, parity, changed-file lint, tests, build).
+- **Production deploy for the same SHA:** run **38615701658 failed** at "Verify MochaHost remote command access", before upload/activation.
+- **Last confirmed deployed production SHA:** `98969f648124fac7eb4dc54e14158451246bf72a`, successful deploy **38608765943**. Do not claim the newer commits are live.
+- **Blocker:** GitHub issue [#40](https://github.com/takatakca/rentautoca/issues/40) — MochaHost SSH authenticates the deployment key but rejects execution channels intermittently. New bounded archive-upload retry helps only after SSH exec works. MochaHost operator must restore reliable non-interactive shell access before another deployment attempt.
+- **Backend blocker:** issue [#39](https://github.com/takatakca/rentautoca/issues/39). Existing TAKATAK direct account/order projections are installed; un-deployed outbox is incompatible with the live shared schema. No unsafe migration was applied.
+- **Files changed in newest code release:** `.github/workflows/deploy-mochahost.yml`, `src/test/mochahost-passenger-deployment.test.ts`, `docs/AGENT_HANDOFF.md`, `docs/TASK_QUEUE.md`, `WORKLOG.md`.
+- **Other completed source changes this session:** `src/contexts/AuthContext.tsx`, `src/lib/auth-helpers.ts`, `src/integrations/supabase/types.ts`, `src/components/auth/ProtectedRoute.tsx`, `src/pages/Signup.tsx`, `src/lib/rentauto-membership.ts`, their tests, `src/pages/legal/Privacy.tsx`, new documentation and tests.
+- **Verification commands:** GitHub Actions `npm run typecheck`, `npm run qa:edge-sources`, `npx eslint`, `npm run test`, `npm run build` passed for latest fix SHA; read-only Supabase schema/function/RLS introspection passed. Production `/healthz` exact-SHA verification did **not** pass for recent commits.
+- **Precise next action:** check issue #40 and restore MochaHost SSH exec permission, then dispatch the *newest* `main` deploy and check `/healthz` revision. While awaiting hosting, address issue #39 only via an additive isolated design verified against existing direct projections; do not run historical `20260930161000_takatak_integration_outbox.sql`. Then conduct LC1 real account/host/trip/Stripe/GPS acceptance.
+
+## 2026-10-15 — Continuation: enforce migration-safety gate
+- **Last task completed:** reviewed issue #39/#40 and introduced CI static safety guard against automatic execution of the obsolete shared-auth/outbox migration.
+- **Current task:** #39, design additive Rentauto-only event delivery only after current direct TAKATAK projections and receiver are independently verified; #40 deployment SSH remains blocked.
+- **Files changed:** `scripts/check-migration-safety.mjs`, `.github/workflows/ci.yml`, five continuity documents, `WORKLOG.md`.
+- **Starting SHA:** `c1028a551b06e907cb81e00785d63f63f003dc44`. Resulting commit: consult `git rev-parse HEAD` (self-reference intentionally avoided).
+- **Checks:** remote GitHub `main`, open PR/issues, CI and deployment history inspected. New check will run as a dedicated CI step. No production schema changes or function deployments made.
+- **Known blockers:** issue #40 SSH remote exec rejects commands despite authentication; issue #39 historical migration touches nonexistent schema and shared identity trigger. TAKATAK direct account/order projections already exist.
+- **Deployment status:** newest inspected `c1028a551b06e907cb81e00785d63f63f003dc44` passed CI run 38616084653 but failed MochaHost deploy run 38616259955; last confirmed deployed SHA `98969f648124fac7eb4dc54e14158451246bf72a`.
+- **Access required:** MochaHost operator to restore non-interactive SSH exec; real host/guest, Stripe, SMS and GPS acceptance credentials/configuration for LC1 (never include secrets in repository).
+- **Exact next action:** verify this commit's CI guard; after host SSH repair, deploy the newest validated main SHA and compare /healthz revision. Reconcile direct TAKATAK projection versus network outbox before any new migration; perform staged permission/idempotency checks.
+
+## 2026-10-15 — TAKATAK transport security implementation
+- **Last completed task:** Compared the Rentauto sender with the actual TAKATAK receiver in `takatakca/takatak-v1`: `src/app/api/integrations/rentauto/events/route.ts`, `src/lib/integrations/rentauto/signature.ts`, and parser/apply-event. Implemented HTTPS + exact route + TAKATAK-origin validation (optional explicit staging origin), fail-closed redirects, and explicit `accepted:true` acknowledgement checking; added unit tests.
+- **Current task:** #39 remains: receiver is in master source but shared Supabase outbox table/RPC are missing, production function not deployed, credentials/scheduler unverified. Keep direct TAKATAK projections intact and prevent duplicate writes.
+- **Files changed:** `supabase/functions/_shared/takatak-sync-transport.ts`, `supabase/functions/takatak-sync-outbox/index.ts`, `src/test/takatak-sync-transport.test.ts`, `docs/TAKATAK_INTEGRATION.md`, all five continuity docs, `WORKLOG.md`.
+- **Previous verified deployed SHA:** `a0e2d5f2f5634d6f967f08d489e603b1934c1c7d` (CI [38841266269](https://github.com/takatakca/rentautoca/actions/runs/38841266269), MochaHost [38841341501](https://github.com/takatakca/rentautoca/actions/runs/38841341501) SUCCESS with exact SHA). This task's new SHA is the current `main` head after commit; do not write a self-referential SHA.
+- **Verification:** read-only Supabase function/schema query for current direct projections; reviewed TAKATAK Next.js HMAC receiver; Vitest unit cases added; verify CI results after push.
+- **Known blockers:** #39 outbox transport not live, database migrations incompatible, unknown server-side secrets and separate target runtime; #40 SSH intermittent but most recent deployment succeeded; LC1 account/host/booking/Stripe/GPS acceptance incomplete.
+- **Access needed:** staging database/approved endpoint and server-only HMAC secrets for a controlled roll-out; no secrets are written to repository. No production SQL performed here.
+- **Deployment status:** backend sender changes **source only**, never assume deployed to shared Supabase. Frontend MochaHost may deploy the commit automatically after CI; verify run success and live revision independently.
+- **Exact next action:** check this commit CI and MochaHost SHA; create a separate Rentauto-scoped outbox migration without global public auth trigger changes and verify staging RLS/idempotency. Do not enable any second sync until the TAKATAK receiver's data store is confirmed distinct from already-synced direct projections.
+
+## 2026-10-15 — Staged Rentauto outbox; backend activation deliberately withheld
+- **Last completed:** drafted Rentauto-only SQL at `supabase/staged/rentauto-takatak-outbox-v1.sql`, with a default-off gate, no global auth triggers, RLS, service-role RPCs, retriable outbox and lease-token fencing; updated sender and added contract tests.
+- **Current:** #39 backend outbox rollout remains blocked by incompatible historical migrations, lack of isolated schema/permissions/replay tests, unknown production receiver settings and potential master projection duplication. LC1 real account/host/checkout/GPS signoff incomplete.
+- **Changed files:** staged SQL, `supabase/functions/takatak-sync-outbox/index.ts`, `src/test/takatak-outbox-staging.test.ts`, five continuity docs and `WORKLOG.md`.
+- **Last confirmed pushed and deployed prior to these edits:** `548df074d96ade2b5756c431fa597a69d533db56`, CI 38843662002 SUCCESS, MochaHost 38843721183 SUCCESS with exact live SHA. New commit SHA is current main HEAD; don't create a self-referential SHA.
+- **Verification:** GitHub latest branch and run readback, Supabase live schema / master function read-only inspection, source comparison against TAKATAK HMAC receiver. New contract checks to be run by CI; no PostgreSQL execution of staged DDL yet.
+- **Known blockers:** issue #39, intermittent SSH #40 (last two runs passed), Stripe/SMS/GPS production acceptance; server secrets not inspected, staged SQL not applied and Edge sender not deployed.
+- **Environment and access:** MochaHost cPanel Passenger frontend; separate shared Supabase TAKATAK backend. Isolated staging/approved sender secrets needed to execute and verify migrations and integration.
+- **Exact next action:** verify CI and exact SHA deployment; run staged SQL in disposable PostgreSQL, test service-only grants/lease fencing/event order, verify TAKATAK Prisma datastore separation from shared Supabase direct projections, then create reviewed CLI-generated migration and deploy sender with secrets and explicit approval. Do not enable sync default flag prematurely.
+
+## 2026-10-15 — Disposable PostgreSQL test job
+- **Last task completed:** added a real isolated PostgreSQL 16 smoke-test job to GitHub CI for staged Rentauto outbox SQL.
+- **Current task:** verify job results, then reconcile #39 migration history/master datastore before any shared Supabase backend activation. LC1 real host/guest/Stripe/GPS still pending.
+- **Files changed:** `.github/workflows/ci.yml`, `scripts/test-takatak-outbox-sql.sh`, `docs/AGENT_HANDOFF.md`, `docs/PROJECT_STATUS.md`, `docs/TASK_QUEUE.md`, `docs/DEPLOYMENT.md`, `docs/DECISIONS.md`, `WORKLOG.md`.
+- **Last verified deployed SHA prior to this commit:** `b297e6aebc6f50109d5ff9f8d8e12d621c068c3f`; CI 38844219795 success and MochaHost Deploy 38844285977 success with exact SHA. New SHA is current GitHub main HEAD.
+- **Verification:** new SQL smoke job tests default-off, no anon/authenticated rights, RLS, actual account/payment triggers, lease fencing and retries against disposable `rentauto_outbox_ci`. Review latest CI results; no production SQL executed.
+- **Blockers:** old migration incompatible and cannot auto-apply; receiver runtime/master data separation and server secrets unknown; real LC1 pending; issue #40 SSH intermittently failed before but recent deploys succeeded.
+- **Deployment:** SQL outside auto migrations and Edge Function not deployed; GitHub frontend release must be checked independently after CI.
+- **Next exact action:** inspect isolated Postgres job outcome, correct any SQL errors, confirm latest frontend SHA via MochaHost; then stage-test in a schema-matched isolated Supabase environment before proposing production backend deployment.
+
+## 2026-10-15 — Outbox kill-switch and legacy-identity regression
+- **Completed:** patched scoped claim RPC to check `enabled=true` before claiming queued/retry events; account event trigger now resolves Rentauto source profiles by TAKATAK master identity when external user ID is historical. Extended disposable PostgreSQL smoke coverage and static tests.
+- **Current:** #39 staged backend still not promoted; verify latest CI/SQL smoke and MochaHost exact SHA, then reconcile master receiver datastore, run schema-matched staging and finish LC1 real flows.
+- **Files:** `supabase/staged/rentauto-takatak-outbox-v1.sql`, `scripts/test-takatak-outbox-sql.sh`, `src/test/takatak-outbox-staging.test.ts`, five continuity files, `docs/TAKATAK_INTEGRATION.md`, `WORKLOG.md`.
+- **Last confirmed deployed prior to this commit:** `17612acb30f8a77608baebf165cf65cb713607f5` (CI 38844556167 SUCCESS with PostgreSQL job, deploy 38844631301 SUCCESS exact-SHA). Current commit SHA is HEAD; check new runs.
+- **Verification:** previous disposable PG smoke truly passed. New smoke tests zero claims while disabled, event preservation, reenable/ack, and legacy identity lookup. No live SQL, secrets or Edge deploy.
+- **Problems:** prior incompatible migration, possible duplicated master state, live runner/receiver configuration, LC1 real users/payments/GPS remain unresolved.
+- **Access:** isolated Supabase-equivalent staging, approved TAKATAK receiver settings, server-only credentials and real operator acceptance participants.
+- **Next exact action:** confirm updated PostgreSQL CI passes and frontend deploy is SHA-matched; only then stage-promote after identity and migration history reconciliation; do not auto-apply old migrations or enable network sync.
+
+## 2026-10-15 — Real PostgreSQL CI regression repaired
+- **Last completed:** SQL smoke run [38844815420](https://github.com/takatakca/rentautoca/actions/runs/38844815420) identified a malformed PL/pgSQL `AS $` delimiter in newly staged claim RPC. Corrected to `AS $$` and added a static test requiring exactly five correctly delimited functions.
+- **Current task:** confirm corrected disposable Postgres job succeeds, then CI/controlled MochaHost exact-SHA deployment; #39 still staged and disabled until shared Supabase receiver/dedup and staging review.
+- **Files:** `supabase/staged/rentauto-takatak-outbox-v1.sql`, `src/test/takatak-outbox-staging.test.ts`, five continuity docs and `WORKLOG.md`.
+- **Latest pushed base before correction:** `6adee37c540433b3edb6f0a0693c78cef1145029` — CI 38844815420 failure in isolated SQL smoke before deploy. **Last verified live production** `17612acb30f8a77608baebf165cf65cb713607f5`, successful deploy 38844631301.
+- **Verification:** inspected failed GitHub job 116792821489 log at staged SQL line 52, no SQL production changes. Corrected source, pending new CI checks.
+- **Known blockers:** #39 staging and real runner secrets/receiver, LC1 real trips and Stripe/GPS; transient SSH #40 historical.
+- **Next exact action:** read latest CI SQL job, fix any additional errors, verify MochaHost exact SHA only after successful complete CI; do NOT apply outbox staging SQL to live TAKATAK DB.
+
+## 2026-10-16 — Verified shared TAKATAK database authority
+- Read-only live Supabase `pcjfahhlozsseqqevimi` inspection found TAKATAK V1 Prisma migration entries `20261003152000_ahmv_product_catalog` and `20261004190000_community_content_moderation`, both present in `takatakca/takatak-v1/prisma/migrations`. Rentauto tables and master `public.source_profiles`/`public.source_marketplace_orders` are in the same database.
+- Live `rentauto.trips` has `trg_sync_takatak_marketplace_order` on INSERT/UPDATE; account bootstrap and trip projection functions have server-restricted execution. Live RENTAUTO accounts/trips/orders count 0; no real LC1 flow can yet be certified.
+- **Completed code:** added a CI job using isolated PostgreSQL 16 that executes the ACTUAL SQL defining `rentauto.project_trip_to_takatak_marketplace_order` and its trigger. It checks draft isolation, master identity, status/refund upsert/idempotency and separate guest identities.
+- New code remains independent of live production data. **Issue #39:** second HTTP sender/outbox stays uninstalled and disabled because it risks replaying data already projected in the shared database.
+- Last verified live web SHA at session start: `fc668ee922d808bc5aec047c3b1f4776c97252ac`, CI 38844933792 and MochaHost run 38845009659 success. New commit SHA is current `main` HEAD; read new CI/deploy separately.
+- **Files modified:** `scripts/test-takatak-direct-projection-sql.sh`, `.github/workflows/ci.yml`, all five continuity docs, `docs/TAKATAK_INTEGRATION.md`, and `WORKLOG.md`.
+- **Verification executed:** GitHub branch/PR/issues/workflows; Supabase live read-only function privileges and installed triggers, matching Prisma migration names; new CI verification pending after commit. No production SQL updates.
+- **Current task:** inspect the new SQL job, repair if needed, verify latest MochaHost SHA; then reconcile issue #39 and audit direct account/payment projections.
+- **Blockers:** transport and outbox may duplicate shared TAKATAK DB projections, live end-to-end booking/Stripe/GPS unverified, #40 historical intermittent SSH failure.
+- **Access required:** real guest/host and provider test configuration for LC1; no new billable Supabase instance.
+- **Exact next action:** check new direct-projection SQL CI job and correct failures, then verify live release SHA; do not enable unused HTTP outbox.
+
+## 2026-10-16 — External sync fail-closed architecture gate
+- **Completed task:** added server-side exact opt-in `TAKATAK_RENTAUTO_SYNC_INDEPENDENT_STORE_CONFIRMED=true` to the *undeployed* HTTP outbox sender. A URL or webhook key alone can no longer activate a duplicate-writer path. Helper test rejects malformed/false approvals.
+- **Current task:** verify new CI and exact SHA MochaHost release; issue #39 should retain the direct shared-database projection as canonical, and any new HTTP sender remains disabled without independently verified destination datastore and idempotency/consent tests.
+- **Files modified:** `supabase/functions/_shared/takatak-sync-transport.ts`, `supabase/functions/takatak-sync-outbox/index.ts`, `src/test/takatak-sync-transport.test.ts`, all five continuity files, `docs/TAKATAK_INTEGRATION.md`, `WORKLOG.md`.
+- **Starting SHA and last verified deployed:** `3a39c9b873ff0e6bf731439293bf4e4acc6e5d99` (CI 38943044443 SUCCESS, MochaHost deploy 38943130066 SUCCESS with exact live SHA); new self-containing commit SHA is current `main` head, check fresh runs after push.
+- **Executed checks:** GitHub run readback, read-only live Supabase migration/trigger/privilege/schema reconciliation, disposable direct-projection SQL job and staged-outbox SQL job green before this change. This commit's Vitest/CI results must be read separately.
+- **Blockers:** #39 additional external receiver not justified in same-DB deployment; real end-to-end host/guest/Stripe/SMS/GPS and refunds/return verification pending. Old SSH #40 intermittent, latest run good.
+- **Deployment:** web automatically via existing workflow after green CI, Supabase sender NOT deployed or enabled; no production SQL or secret modification.
+- **Access needed:** real acceptance participants and provider credentials; no additional database account or billable Supabase project authorized.
+- **Exact next action:** inspect GitHub CI and live deployment for this SHA, update issue #39 and retire duplicate transport for shared DB, then continue LC1 operational acceptance and targeted security verification.
+
+
+## 2026-10-16 CI lint correctness
+Last completed task: fix CI changed TypeScript lint diff; main push now compares github.event.before to HEAD (PR base for PR) with safe fallback. Files changed: CI workflow, new Vitest contract, all five handoff docs, WORKLOG. Starting and last deployed SHA: 48bea913cabfac42bcfb2d04bdb80aed41e60933; CI 38943414132 and MochaHost 38943517693 successful. New SHA equals main head. Checks: GitHub runs and source inspection; new CI pending. Blockers: LC1 real bookings/payments/SMS/GPS; #39 direct master sync canonical; #40 historical SSH. No production Supabase changes. Next exact action: confirm fresh CI ESLint runs changed test, confirm exact web SHA, continue LC1.
+
+## 2026-10-16 — Existing ESLint error remediation (part 1)
+- **Latest completed:** replaced unsafe `any` types in host forms, comparison rows, favourite error handler and Web Speech hook; used type aliases for empty UI interfaces, removed the Tailwind CommonJS require, and replaced unsafe OAuth control-regex lint construct with a code-point check. Clarified that browser speech recognition might involve browser-managed remote processing.
+- **Current task:** confirm changed-file ESLint, TypeScript, Vitest and PostgreSQL tests, then exact MochaHost SHA. Continue remaining preexisting lint debt and LC1 operational verification.
+- **Files changed:** `src/components/concierge/results/CompareBar.tsx`, `src/components/host/BasicInfoForm.tsx`, `src/components/host/LocationForm.tsx`, `src/components/host/PreferencesForm.tsx`, `src/components/ui/command.tsx`, `src/components/ui/textarea.tsx`, `src/hooks/use-favorite.ts`, `src/hooks/use-voice-search.ts`, `src/lib/auth-helpers.ts`, `tailwind.config.ts`, five handoff docs and `WORKLOG.md`.
+- **Previous pushed and exact-deployed SHA:** `fd0dbd061aa09ded90d6764f985f7f42eb5af9e9`, GitHub CI 38943896774 success and MochaHost 38943989916 success. New commit SHA is this `main` HEAD after the write.
+- **Verifications:** inspected full-repository lint job log revealing 20 errors and 11 warnings; corrected a first independent subset. New CI verification pending; no production Supabase writes or Edge deployments.
+- **Known blockers:** remaining preexisting lint errors and warnings; #39 dormant outbox, direct shared TAKATAK projection tested; real LC1 host/guest/Stripe/SMS/GPS acceptance not completed.
+- **Access required:** real acceptance participants and provider settings; no secrets exposed.
+- **Next exact action:** read new CI logs (especially actual changed-file ESLint), fix any typed-prop regressions; verify MochaHost revision; then address remaining lint errors and LC1.
+
+## 2026-10-16 — Full ESLint error remediation follow-up
+- **Completed task:** after first batch reduced global lint from 20 to 6 errors (11 non-blocking React Fast Refresh warnings), typed the concierge tool result and guarded `carId` input, replaced the gateway's `any` fetch signature with standard web request types, and fixed the preview auth broker timer `const` diagnostic.
+- **Current:** check CI's changed-file ESLint, typecheck and full `npm run lint` report, then verify immutable SHA web deployment. If global lint reaches zero errors, promote it from advisory to blocking in next independent commit.
+- **Files changed:** `src/components/concierge/results/ConciergeToolResult.tsx`, `src/integrations/supabase/previewAuthStorage.ts`, `supabase/functions/_shared/ai-gateway.ts`, all five continuity docs and `WORKLOG.md`.
+- **Starting/last deployed SHA:** `5d172495fecffcd68a06b2e6641f447fecfebadf`, CI 38944420410 and MochaHost 38944537116 succeeded with exact live revision. New HEAD is current commit SHA; check its run independently.
+- **Verification:** reviewed GitHub complete lint logs, source typed props and build; new CI pending. No migrations, private data or Edge functions changed in production.
+- **Known blockers:** LC1 real host/guest, Stripe/SMS/GPS and settlement acceptance still missing; #39 external sender remains guarded/inactive due to co-resident master PostgreSQL; historical #40 SSH intermittent.
+- **Access needed:** consented test participants, provider settings, no additional paid Supabase project.
+- **Exact next action:** inspect new lint/build run, fix type errors if any; check full lint report and make it a release gate only when genuinely clean, then validate SHA live.
+
+## 2026-10-16 — Full-repository ESLint is now release-blocking
+- **Completed:** GitHub lint log for `1a7b5098adbcab875bd41bc68d07ccf5f92ea71f` shows `0 errors, 11 Fast Refresh warnings`; CI 38944750757 passed, exact MochaHost Deploy 38944889082 passed. Removed `continue-on-error: true` from `npm run lint` and added a Vitest regression that ensures full lint is a blocking job step.
+- **Current task:** verify the new CI including full ESLint gate, all other checks, and exact SHA deployment; then continue LC1 host/guest/Stripe/SMS/GPS and master projection real-data acceptance.
+- **Files modified:** `.github/workflows/ci.yml`, `src/test/ci-changed-file-lint.test.ts`, `docs/PROJECT_STATUS.md`, `docs/TASK_QUEUE.md`, `docs/AGENT_HANDOFF.md`, `docs/DEPLOYMENT.md`, `docs/DECISIONS.md`, `WORKLOG.md`.
+- **Starting/last verified deployed SHA:** `1a7b5098adbcab875bd41bc68d07ccf5f92ea71f` (GitHub CI [38944750757](https://github.com/takatakca/rentautoca/actions/runs/38944750757), MochaHost [38944889082](https://github.com/takatakca/rentautoca/actions/runs/38944889082) success with exact SHA). Current commit is the current main HEAD after push.
+- **Checks executed:** read GitHub full lint report (0 errors), read commit CI and deploy, confirmed no production DB writes. Next run will enforce lint without exception.
+- **Blockers:** LC1 operational validation absent (current production Rentauto data was empty at recent read-only check), legacy issue #39 HTTP outbox intentionally uninstalled to prevent duplicate TAKATAK shared-DB writes; #40 former SSH intermittency.
+- **Access needed:** consented guest/host test accounts, operational Stripe/SMS/GPS environment; no secrets recorded.
+- **Exact next action:** inspect new CI full lint step and exact SHA web deploy; then resume work on LC1 production read-only readiness, booking/checkout validations, and backend authorization diagnostics.
+
+## 2026-12-05 — Reprise Taktak
+
+Repartir du HEAD `86aa49f80557c43317437ad39336ca90ee5ad43c`, run CI 47590285308 SUCCESS, reçu Coolify PR #45 commentaire 7448800539. Aucune PR ni issue ouverte au moment de l'audit. 0 compte/voiture/trajet/traceur selon agrégats read-only; catalogue public vide. La prochaine étape est l'acceptation LC1 avec un hôte, un véhicule et un invité réels consentants; pas de faux comptes ni véhicule fictif. Les paiements LIVE exigent une autorisation explicite de la procédure de paiement/remboursement. Les URLs n'ont pas pu être sondées depuis l'outil Web de cette session; le reçu GitHub post-déploiement est la preuve utilisée. Ne pas appliquer l'ancienne migration outbox ni activer une seconde voie de synchronisation. Détails : `docs/RESUME_AUDIT_2026-12-05.md`. Signé Taktak.
+

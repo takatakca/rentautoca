@@ -1,0 +1,189 @@
+## 2026-12-11 19:42 EST — Direct PR/CI/public-probe recheck — NOT 100% LIVE
+
+**Before:** Re-read the current branch and all continuity files. PR #48 remains OPEN/DRAFT and unmerged. No owner authorization was assumed.
+
+**During — source and CI:** Current `main` is `e5ea0bc9fad46a3521d2616ff93eea99211be69a`. PR [#48](https://github.com/takatakca/rentautoca/pull/48) and branch `codex/privacy-trilingual-20261207` both report exact HEAD `a673b2cdcc7198b73f04786897157141b1b95c68`. Compare: 91 commits ahead / 7 behind, diverged. PR is OPEN, DRAFT, `merged=false`, `mergeable=false`. Exact-head push run [48859138157](https://github.com/takatakca/rentautoca/actions/runs/48859138157) = SUCCESS, 5/5. Individually inspected: typecheck/changed-file lint/tests/build/full lint; privacy PostgreSQL/RLS; GPS PostgreSQL; staged outbox SQL/RLS/lease; existing TAKATAK direct projection SQL — all SUCCESS. Search for exact-head `pull_request` event returned no run; do not conflate push CI with PR-event CI. No failed job or autonomous code fix was needed. No code files changed. No reset, rebase, merge, deployment or branch-protection change.
+
+**During — public proof:** Four direct HTTPS GET attempts to apex/www `/revision.txt` and `/healthz` failed before HTTP with curl error 6, `Could not resolve host`; the four browser probes are inaccessible as well. No status code, response body, served SHA or health evidence was obtained. This is a local DNS/verifier resolution failure and is not proof of a production outage. Runtime SHA/health remain UNKNOWN / NOT CERTIFIED.
+
+**Drive:** Fresh Google Drive and Google Docs connector search returned Google Drive `DISABLED_BY_ADMIN` / `NOT_AVAILABLE`. No Drive write path is currently authorized; no bypass or reauthorization was attempted. The final recheck is recorded in GitHub PR comment [7640346472](https://github.com/takatakca/rentautoca/pull/48#issuecomment-7640346472). Drive notes remain blocked until an administrator enables the connector.
+
+**After:** All 5/5 current push checks passed; PR still diverged and draft. Production not certified. No database write/migration, Edge or app deployment, secret/config/DNS mutation, payment, booking/order, refund, external email, personal-data access, reset or disconnection occurred.
+
+**Next exact step:** Obtain read-only authorized production DNS/HTTPS and Coolify evidence for current deployed SHA and health. Then reconcile PR #48 carefully and run exact PR-event CI. Keep it unmerged/undeployed until separately authorized. For Drive, await administrative enablement.
+
+Signed: GPT-6 (ChatGPT assistant; status attribution only — not Matt's approval and not a cryptographic GitHub signature).
+
+---
+
+## 2026-12-11 14:28 EST — Independent continuation verification — NOT 100% LIVE
+
+**Before / scope:** Read `AGENTS.md` work-log rules and the six continuity files; verified repository, `main`, PR #48, current branch ref, exact-head Actions, and Drive connector status. No owner approval was assumed.
+
+**During / source and CI:** Repository `takatakca/rentautoca`; default branch `main` is `e5ea0bc9fad46a3521d2616ff93eea99211be69a`. Main run [48330304525](https://github.com/takatakca/rentautoca/actions/runs/48330304525) completed SUCCESS (3/3 jobs). Existing PR [#48](https://github.com/takatakca/rentautoca/pull/48) remains OPEN and DRAFT; current branch head is `fccb346e313c1207a2e07b527d37b5d430784d99`. Exact-head push run [48848840172](https://github.com/takatakca/rentautoca/actions/runs/48848840172) completed SUCCESS (5/5: typecheck/lint/tests/build; privacy PostgreSQL/RLS; GPS PostgreSQL; staged outbox/RLS/lease; TAKATAK direct-projection SQL). No `pull_request`-event run was returned for this exact head, so do not call that PR-event CI. GitHub compare says **90 commits ahead / 7 behind**, diverged; PR `mergeable=false`. GitHub also reports the default branch is not protected and has no required status checks. Do not rebase, reset, merge, or change branch protection in this continuation.
+
+**During / production evidence:** Anonymous web probes for apex and www `/revision.txt` and `/healthz` were inaccessible; independent curl GETs failed local DNS resolution for both hostnames. This is a verifier/DNS limitation and is **not proof of a production outage**. The served SHA and current health are UNKNOWN / NOT CERTIFIED. The last production aggregate recorded in the project notes is dated 2026-12-08 and is historical, not a fresh measurement.
+
+**During / Drive:** Plugin registry reports Google Drive `DISABLED_BY_ADMIN` / `NOT_AVAILABLE`; no Drive write was possible, and no bypass or reauthorization was attempted. Keep the GitHub handoff as the available record until the administrator enables the connector.
+
+**After / safety:** No application code, SQL migration, Edge Function, production deployment, DB write, secret/configuration, DNS, payment, booking/order, refund, reset, merge, external email, or disconnection was performed. PR migrations and Edge Function remain branch-only. Overall status: **NOT 100% LIVE**.
+
+**Remaining gates:** (1) authorized production/runtime evidence for apex + www exact served SHA and health; (2) owner-authorized Coolify + PostgreSQL topology and verified backup/restore; (3) careful review/reconciliation of the 90-ahead/7-behind PR before any merge, followed by exact PR-event CI; (4) separate approval and staged order for DB migrations and Edge Function; (5) privacy-officer fulfilment/retention and mobile QA; (6) SMTP, Stripe/webhook, GPS and provider verification; (7) LC1 with genuine consenting host/guest, approved vehicle and authorized booking/payment/refund process, pickup/return, GPS, review and settlement. A real transaction is prohibited in this continuation, so LC1 remains open. Drive notes must be synced after administrator-enabled access.
+
+Signed: GPT-6 (ChatGPT assistant; status attribution only — not Matt's approval and not a cryptographic GitHub signature).
+
+---
+
+## 2026-12-11 — Reconciled priority queue (verified status)
+
+| Priority | Task | Current evidence / exit criteria |
+|---|---|---|
+| P0 | Verify served release on both domains | Current `main` = `e5ea0bc9fad46a3521d2616ff93eea99211be69a`; CI [48330304525](https://github.com/takatakca/rentautoca/actions/runs/48330304525) 3/3 SUCCESS. Current `/revision.txt` and `/healthz` probes did not return accessible HTTP evidence; do not infer outage or deployment. Obtain authorized independent runtime receipt for apex + www with exact SHA and rollback target. |
+| P0 | Reconcile PR #48 to current main | PR head `8f1c6445b747b35a41195c4c2f26a06ad44243fc`; PR/push runs [48012125017](https://github.com/takatakca/rentautoca/actions/runs/48012125017) and [48012115790](https://github.com/takatakca/rentautoca/actions/runs/48012115790) each 5/5 SUCCESS. GitHub compare: 83 ahead / 7 behind, mergeable=false/dirty. Review all 34 changed paths, reconcile with main without dropping concurrent changes, rerun exact-head CI; keep DRAFT and do not merge without Matt's approval. |
+| P0 | Confirm production data plane and recovery | Obtain authorized read-only inventory of existing Coolify app and intended PostgreSQL service; confirm topology, schema, migrations, backup retention and an actual restore receipt. Do not create a service, migrate, or substitute another project's database. |
+| P0 | Preserve identity and tenant boundary | Confirm existing TAKATAK Auth authority and explicit Rentauto entitlements/source projection; no global trigger or duplicate outbox. Existing direct trip projection remains canonical; historical outbox migration must not be applied unchanged. |
+| P0 | Complete real LC1 acceptance | Requires a real approved host/vehicle, a separate genuinely consenting guest, approved booking/payment/refund procedure, webhook reconciliation, pickup/check-in, GPS consent/tracking, return/check-out, review and settlement. No fake identities or synthetic transactions. This task forbids payments/orders; LC1 therefore remains blocked. |
+| P1 | Privacy rights and consent operations | PR #48 code is branch-only. Review JWT/API-key validation, manual privacy-officer access/correction/deletion/portability fulfilment, retention/deletion propagation and end-to-end consent enforcement after approved rollout. |
+| P1 | Mobile and provider readiness | Complete mobile QA and owner-authorized SMTP (non-send checks), Stripe/webhook and GPS provider verification. No external email or provider action without item-specific approval. |
+| P1 | Drive record | Google Drive plugin currently `DISABLED_BY_ADMIN` / `NOT_AVAILABLE`; owner/admin must make the connector available before a Drive update can be made. GitHub remains the active record. |
+
+Do not close or downgrade a gate based on source code or CI alone. Issue #41's `not_planned` closure is not launch acceptance.
+
+---
+
+## 2026-12-08 — latest consent follow-up
+
+Latest code SHA: `39cf10164658420f53cf2a608056f29540737e8d` (the later commits d3403e3 and d6c30b8 moved consent copy initialization before the handler and recorded prior grant → withdrawal distinctly; this SHA adds the same-visitor grant/withdraw regression assertion). PR #48 remains draft. Exact-head CI run #48011865580 (PR) and #48011855414 (push) are queued; earlier full green run #48009293295 predates the anonymous visitor consent chain. No production migration or Edge deployment, no secrets/config changes, no payment. LIVE aggregate remains empty. Actual privacy request fulfilment, mobile QA, SMTP, live release verification and LC1 remain open. Next: inspect all exact-head CI jobs; repair failures; do not merge/deploy without Matt.
+
+## 2026-12-08 — Finalization checkpoint
+
+1. [ ] Verify every job in exact-head CI run #48010659794 for branch code checkpoint `6333e9495aa5419ce4554ca54f81302ceba2b569`; repair failures and rerun exact SHA.
+2. [ ] Review anonymous consent API manual authentication (public API key check plus JWT validation for account/admin actions); verify fail-closed UI and server-side ledger after staged deployment.
+3. [ ] Complete privacy-officer operational workflow: secure identity verification, export, correction, deletion/retention decision and auditable closure. Do not automate destructive deletion without an approved retention map.
+4. [ ] Complete mobile FR/EN/ES and accessibility QA; test visitor consent across refresh, tabs, sign-in/out and storage-disabled browsers.
+5. [ ] Certify SMTP from owner-approved relay settings and recipient test; secrets remain server-only.
+6. [ ] Owner-approved rollout in order: migrations, Edge Function, frontend; then exact-SHA /healthz + revision and real consent flow. No deployment before approval.
+7. [ ] LC1 real acceptance with consenting host + guest, real vehicle, verified SMS/identity, Stripe test failure/replay/refund, approved live $1 procedure/refund, GPS, check-in/out, review, settlement and reconciliation.
+8. [ ] Review Turo benchmark in `docs/COMPETITOR_TURO_CANADA.md`; decide photo-evidence depth and obtain insurer/legal approval for protection/roadside/cancellation terms.
+
+Code checkpoint before documentation commits: `6333e9495aa5419ce4554ca54f81302ceba2b569`; main: `209827b8157bf146476f1a188e7464f6df03fb40`; PR #48 remains draft. Current exact-head CI run #48010659794 was queued at last check. Earlier run #48009293295 passed 5/5 on merge candidate 26ccaf8, but it predates anonymous visitor-consent migrations and the latest trilingual consent UI; do not count it as certification of 6333e9495aa5419ce4554ca54f81302ceba2b569.
+
+Implemented on branch only: privacy-rights intake (access/rectification/deletion/portability), receipt/history, admin-only audited status workflow, FR/EN/ES privacy centre and admin queue, consent ledger for anonymous and authenticated visitors (grant/deny/withdraw distinct), fail-closed optional tools until consent write succeeds, and trilingual disclosure of the pseudonymous visitor identifier. Direct Rentauto→TAKATAK order projection minimization removes guest UUID, car ID, trip dates, pickup/return location and full pricing breakdown from shared collectedFields; customerReference is null. Disposable PostgreSQL tests cover these boundaries.
+
+Read-only LIVE aggregate on 2026-12-08: 0 Rentauto accounts, master-linked accounts, host roles, cars/active cars, approved drivers/hosts, payout-ready Connect accounts, active tracking devices, Stripe webhook events (processed or failed), paid/completed trips, reviews, incidents, disputes and projected orders. The live privacy tables and Edge Function are not deployed. No production migration, secret/config change, payment or deployment occurred.
+
+Remaining: exact-head CI; manual privacy-officer fulfilment of actual access/correction/deletion/portability (admin queue records disposition but does not autonomously export/delete); mobile QA; SMTP certification; staged owner-approved migration → Edge Function → frontend rollout and exact live SHA verification; LC1 with two genuinely consenting identities, real host/vehicle, SMS/identity, Stripe test/failure/replay/refund, approved live payment/refund procedure, GPS and completed return/review/settlement. Issue #41 is closed as not planned, but LC1 remains a release gate, not passed. The old HTTP outbox remains intentionally undeployed; direct projection is canonical. See `docs/COMPETITOR_TURO_CANADA.md` for the official competitor snapshot. No merge or deployment without Matt.
+
+# RENTAUTO.CA — PRIORITY TASK QUEUE
+
+## 2026-12-05 — Public rental verification
+
+Baseline `e7e24b9d4454d086b049228c55d16d83e6189768` served an empty catalog. Validate the calendar-error correction in CI and on Coolify. With a consenting host, publish an approved vehicle and schedule a separate consenting renter for the [acceptance run](LC1_RUNBOOK.md). Record the payment, pickup, GPS stop, return and settlement evidence using redacted references.
+
+Signed by Codex.
+
+## 2026-11-07 — Sequential release checkpoint (current)
+
+Signature: Codex — ChatGPT Work.
+
+- BEFORE: claimed `codex/sequential-release-20261107` from main `0f451af2743c0bad5b2798c75a7694a1b8d90b1a`; read AGENTS, continuity, issues #39/#40/#41 and PR #42. Historical KLEAN note merged by ancestry, not treated as current hosting proof.
+- Verified production: DNS apex/www is `209.145.49.63`; existing Coolify application `rcsnisdtwllynxnoce6cehll` (id 24, controller on VPS2, actual destination VPS1), Nixpacks, `node server.cjs`, port 3000. Running image is the baseline main SHA; public HTML SHA-256 `d84c6ef912dc843ca42d0c13276ce060e6855b69047d60ad9493e6a97aa011ec` matches `/app/dist/index.html`. `/healthz` returns plain `ok`; `/revision.txt` is missing. No persistent container mounts. Configured shared Supabase hostname matches `pcjfahhlozsseqqevimi.supabase.co`.
+- DURING: production build now stamps `dist/revision.txt` from SOURCE_COMMIT, then GITHUB_SHA, then git HEAD; malformed supplied revisions fail. Explicit revision route precedes long-lived static caching and returns no-store even when missing. Actual HTTP test covers success, missing revision and unchanged health response. Enable Coolify Include Source Commit in Build before deployment.
+- Retire automatic MochaHost writes: legacy workflow retained for an explicitly selected manual rollback (`confirm_mochahost=true` and repository variable `RENTAUTO_DEPLOY_TARGET=mochahost`); no CI-completion trigger. This does not migrate DNS or alter the old host. Production remains the existing Coolify target.
+- Lockfile reconciliation: existing package.json declared AI SDK/react-markdown packages absent from the lock. npm install filled 94 missing transitive entries and resolved use-sync-external-store 1.5.0 to 1.7.0; no package.json version changes. CI and deployment use npm ci with the committed lock and existing legacy-peer-deps setting. Exact candidate tests/build and both isolated PostgreSQL CI jobs must pass before merge/deploy.
+- Branch reconciliation: historical host/guest/driver, booking, cancellation, reviews, payouts, support, tracking and identity branches have their feature files or equivalent consolidated commits in newer main. Do not merge old copies of App/types/Stripe handlers back over current source. Four fully patch-equivalent branches require no write. The fifth previously grouped reference, fix/mochahost-passenger-healthcheck, is obsolete rather than equivalent: it would restore push-triggered Passenger deployment and remove later guards. Old hosting diagnostic branches are not enabled; seo-legal-kit remains a separate unreviewed integration. Preserve all refs.
+- Files changed: package.json/package-lock.json, server.cjs, scripts/write-release.mjs, release provenance tests, both workflow install commands, legacy workflow trigger, WORKLOG, historical note preface, and all five continuity files.
+- Local verification completed: Node 22 frozen npm ci, typecheck, edge-source parity (24 canonical functions), migration guard, 102 tests / 15 files, production build, full lint (0 errors, 11 existing warnings). GitHub exact-candidate PostgreSQL jobs and main deployment receipt still pending.
+- AFTER source integration: PR #43 merged as 3c7217a34c04c674261a448ddb610088e826d6da; candidate CI 42364852016/42364849109 and main CI 42364965047 succeeded including 102 tests and both PostgreSQL jobs. The exact production result is tracked in the signed PR receipt, not inferred from the merge. Exact SHA/run/container/public revision receipt will be posted on the release PR and #40 after checks. Rollback image must be retained first. No DB migration, Edge Function, secret, Stripe/SMS/GPS or real customer operation is included.
+- Blockers retained: #39 second HTTP writer is disabled; shared direct projections remain canonical. Do not apply the obsolete global-auth/outbox migration. #41 LC1 real host/guest/payment/refund/return/GPS sign-off remains incomplete. Old MochaHost #40 errors are historical and not the active hosting diagnosis.
+- Exact next action: run frozen dependency install, typecheck, edge parity, migration safety, tests/lint/build, then green candidate and main CI; deploy the exact main through the existing Coolify target and verify uncached public revision, runtime hashes and UI. Publish signed AFTER receipt and proceed to the next repository.
+
+Earlier entries below are historical; this checkpoint supersedes their hosting assumptions.
+
+Maintained newest first. One agent claims a task in `WORKLOG.md` before editing.
+
+| Priority | Task | Status | Acceptance |
+| --- | --- | --- | --- |
+| P0 | #39 reconcile TAKATAK outbox with shared schema | blocked / in development | Non-destructive Rentauto-scoped migration; verify in staging; confirmed receiver/HMAC and runner secrets; deploy Edge + migrations; replay/idempotency tests |
+| P0 | Intermittent MochaHost SSH command/upload reliability | in progress | Retry with hash verification, observe successful final live SHA; host SSH exec access may require operator fix |
+| P0 | LC1 real rental loop | pending operational acceptance | Real verified host/guest, inventory, booking, Stripe test/live payments, refund, GPS, check-in/out, review and admin sign-off |
+| P0 | Auth, Stripe, provider secrets and redirect verification | pending read-only operator validation | Phone OTP delivered, correct redirect, Edge Function auth and webhook signatures work on live |
+| P1 | Privacy/RLS audit on rentauto schema and Edge functions | in progress (frontend role gate fixed) | Tests of owner/host/admin isolation, sensitive uploads, GPS privacy gate |
+| P1 | Expand integration/quote/refund/role automated tests | pending | CI tests cover high-risk failures and replays |
+| P1 | Update manual docs and remove obsolete assumptions | in progress | One deploy/runbook source of truth; no wrong schema, build or service instructions |
+| Done | SEO private-route noindex, immutable MochaHost release pinning, CI | done | Github runs 38608642413 and 38608765943 passed at `98969f648124fac7eb4dc54e14158451246bf72a` |
+
+Do not close blockers solely from successful frontend builds. Report only actual confirmations.
+
+## Blocking deployment evidence (2026-10-14)
+
+Issue #40: SSH authenticated but remote command channel rejected. GitHub build/test passes for code SHA `32d615164bf09f0c6778bccb7b6c340fd0f2972b`, but production cannot be reported updated until MochaHost accepts remote exec and health reports the exact SHA. Continue independent code work while the hosting permission problem is resolved; do not bypass security or repeatedly dispatch the same failing command without a new correction.
+
+## 2026-10-15 priority update
+- [x] Add automated guard preventing unsafe historical migration replay in current CI.
+- [ ] #40 Restore reliable MochaHost command execution; then deploy the newest successful `main` SHA and verify live `/healthz`.
+- [ ] #39 Reconcile existing direct TAKATAK projections with any proposed outbox before enabling a second delivery path. Stage and review RLS, grants, HMAC and idempotency.
+- [ ] LC1 run a real host/guest/Stripe/tracking/refund scenario; production validation remains unverified.
+
+## 2026-10-15 transport milestone
+- [x] Review TAKATAK master HMAC receiver and build sender SSRF/redirect and ack protections with tests.
+- [ ] #39 Replace obsolete historical outbox migration with Rentauto-scoped staged SQL and confirm receiver storage separation to avoid duplicated master projections.
+- [ ] Configure and test secrets, scheduler, replay/idempotent delivery in staging before backend function deployment.
+- [ ] #40 Follow intermittent SSH health, previous run 38841341501 succeeded; do not assume permanent host remediation.
+
+## 2026-10-15 scoped outbox progress
+- [x] Prepare default-off, Rentauto-only outbox SQL, lease tokens, dead-letter and narrow account/payment trigger sources; update sender and tests.
+- [ ] Staging DB integration tests for RLS, idempotency, race/expired leases and lifecycle.
+- [ ] Confirm TAKATAK receiver and shared database do not duplicate projections; reconcile old migration history; configure secrets and explicitly enable only after staging.
+
+## 2026-10-15 CI staging
+- [x] Add isolated Postgres SQL integration job to CI; runner refuses any database name besides `rentauto_outbox_ci`.
+- [ ] Confirm job passes, then independently exercise schema-aligned isolated Supabase before any production migration/Edge activation.
+
+## 2026-10-15 regression coverage
+- [x] Add kill-switch protection to outbox claim and legacy-master-identity fallback for Rentauto-only account events.
+- [x] Extend disposable PostgreSQL validation to assert disabled backlog stays pending and resumes after enabled.
+- [ ] Verify new CI run and production frontend revision; keep backend activation pending actual schema/receiver validation.
+
+## 2026-10-15 follow-up from failing real SQL smoke
+- [x] Fix PL/pgSQL function opener flagged by disposable PostgreSQL CI and add automated delimiter regression.
+- [ ] Continue isolating SQL syntax/permissions errors through real CI PostgreSQL until all checks pass; backend still staging only.
+
+## 2026-10-16 direct projection milestone
+- [x] Reconcile deployed TAKATAK V1 Prisma migrations with Rentauto shared Supabase database and active direct sync trigger.
+- [x] Add executable disposable PostgreSQL direct projection regression job for draft, order, payment/refund, idempotency and two customers.
+- [ ] Check new SQL job, CI and live MochaHost SHA. #39 requires architecture revision to avoid redundant HTTP sync.
+- [ ] LC1 actual host/guest/Stripe/SMS/GPS verification remains open.
+
+## 2026-10-16 fail-closed transport gate
+- [x] Add explicit server-only receiver datastore separation confirmation to undeployed outbox sender; test default-deny and exact opt-in.
+- [ ] Verify fresh CI and exact live web SHA; maintain canonical direct projection as TAKATAK's database authority.
+- [ ] Actual host/guest, SMS, Stripe and GPS LC1 acceptance remains outstanding; avoid enabling redundant network writer.
+
+## 2026-10-16 CI lint correctness
+[x] Fix GitHub changed-file lint false empty diff on main. [ ] Verify new CI/test and MochaHost SHA; continue LC1 real acceptance.
+
+## 2026-10-16 lint remediation
+- [x] Fix the first set of historical ESLint issues using real TS types and non-destructive source changes.
+- [ ] Confirm CI lint/build, then finish remaining typed concierge/AI/auto-generated integration lint debt without suppressing security checks.
+- [ ] LC1 real accounts, bookings, payments and tracking acceptance remains.
+
+## 2026-10-16 lint cleanup phase 2
+- [x] Replace remaining six historical explicit any/const lint issues (concierge result, AI gateway, preview session broker).
+- [ ] Confirm actual full lint has zero errors and typecheck/build succeed; promote full lint to a blocking gate when verified.
+
+## 2026-10-16 code quality gate
+- [x] Resolve all 20 pre-existing ESLint errors, verify full lint exit 0 despite 11 nonblocking Fast Refresh warnings.
+- [x] Enforce full `npm run lint` in GitHub Actions, add regression check against continue-on-error bypass.
+- [ ] Verify new CI and deploy; remaining React warning cleanups are optional quality work; LC1 provider/customer real acceptance is still outstanding.
+
+## 2026-12-05 — Reprise Taktak : priorité commerciale LC1
+
+- [x] Reconfirmer HEAD, PR/issue, CI et reçu Coolify après PR #45.
+- [x] Relever l'état public et les agrégats d'inventaire en lecture seule.
+- [ ] Obtenir hôte et invité réels consentants; faire valider et publier un véhicule réel.
+- [ ] Exécuter LC1 LIVE après autorisation opérationnelle du montant et du remboursement : booking/webhook, prise en charge, GPS, retour, avis, remboursement/règlement et audit.
+- [ ] Après chaque changement : CI, SHA exact sur apex + www, santé et parcours public.
+
+Ne pas activer l'outbox HTTP secondaire ni la bascule backend historique; préserver les projections directes existantes. Voir `docs/RESUME_AUDIT_2026-12-05.md`. Signé Taktak.
+

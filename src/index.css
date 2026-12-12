@@ -1,0 +1,153 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Rentauto Design System — Turo-inspired dark theme with purple accent
+   All colors are HSL. */
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 230 15% 12%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 230 15% 12%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 230 15% 12%;
+
+    --primary: 252 87% 64%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 230 12% 94%;
+    --secondary-foreground: 230 15% 12%;
+
+    --muted: 230 12% 94%;
+    --muted-foreground: 230 10% 46%;
+
+    --accent: 252 60% 94%;
+    --accent-foreground: 252 87% 50%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 230 12% 88%;
+    --input: 230 12% 88%;
+    --ring: 252 87% 64%;
+
+    --radius: 0.75rem;
+
+    --success: 142 76% 36%;
+    --success-foreground: 0 0% 100%;
+
+    --warning: 38 92% 50%;
+    --warning-foreground: 0 0% 0%;
+
+    /* Editorial image overlays — text placed on photography */
+    --overlay: 230 30% 6%;
+    --overlay-foreground: 0 0% 100%;
+    --overlay-muted: 220 20% 82%;
+
+
+    --sidebar-background: 0 0% 98%;
+    --sidebar-foreground: 230 10% 26%;
+    --sidebar-primary: 252 87% 64%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 230 10% 95%;
+    --sidebar-accent-foreground: 230 10% 12%;
+    --sidebar-border: 230 12% 88%;
+    --sidebar-ring: 252 87% 64%;
+  }
+
+  .dark {
+    --background: 230 20% 7%;
+    --foreground: 220 20% 95%;
+
+    --card: 230 18% 11%;
+    --card-foreground: 220 20% 95%;
+
+    --popover: 230 18% 11%;
+    --popover-foreground: 220 20% 95%;
+
+    --primary: 252 87% 64%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 230 15% 18%;
+    --secondary-foreground: 220 20% 95%;
+
+    --muted: 230 15% 18%;
+    --muted-foreground: 220 15% 60%;
+
+    --accent: 252 40% 20%;
+    --accent-foreground: 252 87% 80%;
+
+    --destructive: 0 63% 45%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 230 15% 18%;
+    --input: 230 15% 22%;
+    --ring: 252 87% 64%;
+
+    --success: 142 76% 42%;
+    --success-foreground: 0 0% 100%;
+
+    --warning: 38 92% 50%;
+    --warning-foreground: 0 0% 0%;
+
+    --overlay: 230 30% 4%;
+    --overlay-foreground: 0 0% 100%;
+    --overlay-muted: 220 15% 78%;
+
+
+
+    --sidebar-background: 230 18% 9%;
+    --sidebar-foreground: 220 20% 95%;
+    --sidebar-primary: 252 87% 64%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 230 15% 14%;
+    --sidebar-accent-foreground: 220 20% 95%;
+    --sidebar-border: 230 15% 16%;
+    --sidebar-ring: 252 87% 64%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background rounded-sm;
+  }
+}
+
+@layer utilities {
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .pt-safe {
+    padding-top: env(safe-area-inset-top);
+  }
+  .min-h-dvh {
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+}
+
