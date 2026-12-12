@@ -71,8 +71,8 @@ BEGIN
  RAISE EXCEPTION 'non-admin update unexpectedly succeeded';
 EXCEPTION WHEN insufficient_privilege THEN
  NULL;
-END $;
-DO $
+END $$;
+DO $$
 BEGIN
  PERFORM rentauto.admin_update_privacy_request(
   (SELECT id FROM rentauto.privacy_requests WHERE receipt_code='RA-TEST-000000000001'),
@@ -81,15 +81,15 @@ BEGIN
  RAISE EXCEPTION 'terminal status without handler note unexpectedly succeeded';
 EXCEPTION WHEN SQLSTATE '22023' THEN
  NULL;
-END $;
-DO $ BEGIN
+END $$;
+DO $$ BEGIN
  IF (SELECT status FROM rentauto.privacy_requests WHERE receipt_code='RA-TEST-000000000001') <> 'fulfilled' THEN
   RAISE EXCEPTION 'invalid terminal update changed request status';
  END IF;
  IF (SELECT count(*) FROM rentauto.privacy_request_events) <> 2 THEN
   RAISE EXCEPTION 'invalid terminal update wrote an audit event';
  END IF;
-END $;
+END $$;
 SET ROLE service_role;
 INSERT INTO rentauto.privacy_consent_events(auth_user_id,visitor_id,purpose,decision,source)
 VALUES
@@ -108,13 +108,13 @@ INSERT INTO rentauto.privacy_consent_events(auth_user_id,visitor_id,purpose,deci
 VALUES ('00000000-0000-4000-8000-000000000003','44444444-4444-4444-8444-444444444444','optional_analytics','withdrawn','privacy-center');
 RESET ROLE;
 DELETE FROM auth.users WHERE id='00000000-0000-4000-8000-000000000003';
-DO $ BEGIN
+DO $$ BEGIN
  IF NOT EXISTS (SELECT 1 FROM rentauto.privacy_consent_events
    WHERE auth_user_id IS NULL AND visitor_id='44444444-4444-4444-8444-444444444444') THEN
   RAISE EXCEPTION 'consent event did not survive account deletion';
  END IF;
-END $;
-DO $ BEGIN
+END $$;
+DO $$ BEGIN
  IF (SELECT count(*) FROM rentauto.privacy_consent_events WHERE decision='withdrawn') <> 4 THEN
   RAISE EXCEPTION 'all optional withdrawals were not persisted';
  END IF;
