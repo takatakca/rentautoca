@@ -1,3 +1,9 @@
+## 2026-12-12 — Withdrawal reserve and controlled release proposal
+
+Source/proposal SHA 24cde952ad11f0083ee70438d2c86a65d7c1102a. Exact push 49029284339 jobs 5/5 success; SQL logs confirm withdrawal reserve, legacy grant, privacy smoke and concurrency. Ordinary withdrawals 240 global/7 visitor/15 account per minute, hard ceilings 300/10/20. Targeted hard-cap exhaustion remains possible. Retention/release proposal in docs/PRIVACY_RETENTION_RELEASE_PROPOSAL.md is non-operative; no purge. Final docs-head CI evidence in PR48 and Drive AFTER. NO-GO LIVE: topology, backup/restore, Coolify, public exact SHA, retention/fulfilment approval and LC1 remain held. No production mutation, email or reset. Signed: ChatGPT / GPT-6.2 (textual attribution only).
+
+---
+
 ## 2026-12-12 14:14 EST — Taktak operator continuation — CI green / NOT 100% LIVE
 
 **BEFORE:** Re-read `AGENTS.md`, the six continuity files, PR #48, current `main`, branch refs, workflow definitions and deployment notes. Operator scope accepted for non-Matt tasks only. Matt-only payment, verification code, secret entry and signature remain untouched. No reset, email, disconnection or personal-data action.
