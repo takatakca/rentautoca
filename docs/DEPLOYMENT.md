@@ -1,3 +1,33 @@
+## 2026-12-13 — Fleet supervisor continuation — NO-GO LIVE
+
+PR #48 rechecked OPEN, DRAFT, UNMERGED and mergeable=true. Before this documentation update, branch HEAD was 0237d5699f323f64d6cc6b2dab621894029d2a70, main was e5ea0bc9fad46a3521d2616ff93eea99211be69a, and compare was 138 ahead / 0 behind.
+
+Exact pre-documentation-head CI passed on both push 49065639324 and PR 49065642719, 5/5 jobs each; all ten jobs were individually read. These runs do not certify the subsequent documentation SHA; exact-head CI must be read again after the docs-only update. Main CI 48330304525 was SUCCESS 3/3 on unchanged main, but is not a deployment receipt.
+
+Public probes of https://rentauto.ca/revision.txt, https://www.rentauto.ca/revision.txt, https://rentauto.ca/healthz and https://www.rentauto.ca/healthz returned no usable HTTP response. The web verifier reports the four URLs inaccessible; independent curl GETs fail before HTTP with error 6, Could not resolve host, for both hostnames. This is a local DNS/tool-path failure, not evidence of a global site outage. Served SHA and runtime health remain UNKNOWN / NOT CERTIFIED.
+
+Current branch supabase/config.toml and src/integrations/supabase/client.ts still name shared V1 project pcjfahhlozsseqqevimi and schema rentauto. Matt-confirmed Supabase Exit #556 directs non-exempt projects including Rentauto to PostgreSQL on Coolify while preserving V1 Auth until all dependencies are verified. The approved Rentauto Coolify PostgreSQL service, hostname/version, persistent volume/network, app-to-DB mapping and compatible Auth/API/RPC/Storage design are not verified. Plain PostgreSQL is not a drop-in replacement; do not apply this branch's Supabase migrations to it unchanged.
+
+Historical items are not current proof: main deployment notes record a 2026-11-07 Coolify app id 24 / UUID rcsnisdtwllynxnoce6cehll and an older 2026-12-05 two-domain receipt for SHA 86aa49f80557c43317437ad39336ca90ee5ad43c. Neither proves the currently served SHA or identifies the approved target DB. The latest Supabase Exit note read in this pass (2026-12-13 17:47 EST) reports Rentauto CI success in the global repository audit but supplies no Rentauto target mapping or restore receipt.
+
+Release workflow readback: .github/workflows/ci.yml is validation-only (PR/push checks); it does not deploy. .github/workflows/deploy-mochahost.yml is manual-only and guarded by confirm_mochahost=true plus RENTAUTO_DEPLOY_TARGET=mochahost; it is a legacy fallback, not the approved Coolify route. README documents Coolify as production runtime, but the live control plane was not read. No GitHub release is listed and no production backup/checksum/isolated-restore receipt was found.
+
+No Coolify integration appears in the available plugin results. Browser access requires an originating-session authorization that was declined earlier; it was not retried or bypassed. Google Drive remains DISABLED_BY_ADMIN, installed=false, NOT_AVAILABLE; current Drive notes cannot be read or written. ChatGPT Library search did not locate a Rentauto-specific file, which does not establish anything about unindexed Drive content. Supabase is available in the plugin directory but not installed/connected in this session.
+
+No main merge, rebase, deploy, migration, production DB write, secret/config/DNS change, payment, purchase, booking, refund, external email, external send, account switch/disconnect, reset or signature was performed. No LIVE completion is claimed.
+
+Current deployment disposition: no new deployment was run. Public DNS resolution failed locally for apex and www before any HTTP response; web probes were also inaccessible. Do not interpret this as proof of an origin outage. No current HTTP status, cache header, response hash, source revision, container/image digest, health payload or deployment timestamp is available.
+
+Historical records: 2026-11-07 notes identify Coolify app id 24 / UUID rcsnisdtwllynxnoce6cehll; 2026-12-05 receipt identifies 86aa49f80557c43317437ad39336ca90ee5ad43c on apex and www. They are stale relative to current main and candidate; revalidate in Coolify before using the app id or treating the SHA as live.
+
+Do not deploy yet: confirm the real Coolify resource and DB service, target architecture, schema/migration inventory, backup SHA-256 and isolated restore. Determine whether the target is a self-hosted Supabase-compatible stack or plain PostgreSQL with separately approved Auth/API/RPC/Storage. Stage backend migrations and matching Edge/API changes before frontend. Preserve previous compatible artifact and a tested rollback. After an approved rollout, collect uncached /revision.txt, /healthz, homepage and functional evidence for both apex and www. Do not invoke the legacy MochaHost manual workflow as a substitute.
+
+No production-side operation occurred in this pass.
+
+Signed: GPT-6 (textual release status only; no deployment receipt asserted).
+
+---
+
 ## 2026-12-12 — Controlled release and retention proposal
 
 Canonical proposal: docs/PRIVACY_RETENTION_RELEASE_PROPOSAL.md at 24cde952ad11f0083ee70438d2c86a65d7c1102a. Source push CI jobs 49029284339 5/5 success. Final docs-head CI evidence in PR #48 and Drive AFTER. No LIVE certification. Before any release verify actual Coolify/PostgreSQL topology and target-specific checksum/isolated restoration receipt; apply only reviewed dependency-ordered migrations and matching Edge functions before frontend promotion, exclude obsolete issue #39 migration, retain previous compatible artifact, verify exact main and uncached revision/health on apex and www. Never reset or restore shared database blindly. No retention purge or approval implied. Privacy officer/LC1/payment/code/secret/signature holds remain. No production mutation or email. Signed: ChatGPT / GPT-6.2 (textual attribution only).
