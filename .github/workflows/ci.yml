@@ -321,3 +321,26 @@ jobs:
         run: bash -n scripts/test-rentauto-booking-payment-sql.sh
       - name: Run fresh-db authority smoke
         run: bash scripts/test-rentauto-booking-payment-sql.sh
+
+  mobile-browser-smoke:
+    name: Mobile keyboard browser smoke (320/375/390)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Build production app
+        env:
+          VITE_APP_URL: https://rentauto.ca
+        run: npm run build
+      - name: Install isolated Playwright browser harness
+        run: |
+          npm install --no-save --no-package-lock playwright@1.57.0
+          npx playwright install --with-deps chromium
+      - name: Keyboard/mobile browser gate
+        run: node scripts/test-mobile-browser.mjs

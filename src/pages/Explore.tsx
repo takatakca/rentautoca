@@ -111,6 +111,16 @@ export default function Explore() {
   const tripDays =
     startDate && endDate ? Math.max(1, differenceInCalendarDays(endDate, startDate)) : null;
 
+  const vehicleDetailsSearch = useMemo(() => {
+    const forwarded = new URLSearchParams();
+    const start = searchParams.get("start");
+    const end = searchParams.get("end");
+    if (start) forwarded.set("start", start);
+    if (end) forwarded.set("end", end);
+    const query = forwarded.toString();
+    return query ? `?${query}` : "";
+  }, [searchParams]);
+
   const { data: cars, isLoading, isError, refetch } = useQuery({
     queryKey: [
       "explore-cars",
@@ -390,7 +400,7 @@ export default function Explore() {
         ) : (
           <div className="grid grid-cols-1 gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
             {results.map((car, i) => (
-              <VehicleCard key={car.id} car={car} tripDays={tripDays} eager={i < 3} />
+              <VehicleCard key={car.id} car={car} tripDays={tripDays} eager={i < 3} detailsSearch={vehicleDetailsSearch} />
             ))}
           </div>
         )}
