@@ -47,7 +47,7 @@ const serviceAreas = [
 
 export function PublicFooter() {
   return (
-    <footer className="border-t border-border/60 bg-card/30 mt-12 hidden md:block">
+    <footer className="border-t border-border/60 bg-card/30 mt-12 pb-24 md:pb-0">
       <div className="container py-12">
         <div className="grid gap-10 md:grid-cols-5">
           <div className="md:col-span-1">
