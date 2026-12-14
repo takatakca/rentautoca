@@ -72,14 +72,21 @@ CREATE ROLE rentauto_backup_app NOLOGIN;
 SQL
 
 printf '%s\n' "Creating a custom-format PostgreSQL backup..."
-PGPASSWORD="$PGPASSWORD" pg_dump \
+docker run --rm --network host \
+  --user "$(id -u):$(id -g)" \
+  -e PGPASSWORD="$PGPASSWORD" \
+  -v "$workdir:$workdir" \
+  postgres:16 pg_dump \
   --host "$PGHOST" --port "$PGPORT" --username "$PGUSER" \
   --dbname "$PGDATABASE" --format=custom --file "$archive"
 
 [[ -s "$archive" ]] || fail "pg_dump produced an empty archive"
 sha256sum "$archive" > "$checksum"
 sha256sum --check "$checksum"
-PGPASSWORD="$PGPASSWORD" pg_restore --list "$archive" > "$toc"
+docker run --rm \
+  --user "$(id -u):$(id -g)" \
+  -v "$workdir:$workdir:ro" \
+  postgres:16 pg_restore --list "$archive" > "$toc"
 toc_entries="$(grep -cE '^[0-9]+;' "$toc" || true)"
 [[ "$toc_entries" -gt 0 ]] || fail "pg_restore found no archive entries"
 grep -qE 'TABLE DATA rentauto backup_probe' "$toc" || fail "archive is missing the Rentauto table data"
@@ -93,7 +100,11 @@ PGPASSWORD="$RESTORE_PGPASSWORD" createdb \
   "$RESTORE_PGDATABASE"
 
 printf '%s\n' "Restoring the archive into the isolated target..."
-PGPASSWORD="$RESTORE_PGPASSWORD" pg_restore \
+docker run --rm --network host \
+  --user "$(id -u):$(id -g)" \
+  -e PGPASSWORD="$RESTORE_PGPASSWORD" \
+  -v "$workdir:$workdir:ro" \
+  postgres:16 pg_restore \
   --host "$RESTORE_PGHOST" --port "$RESTORE_PGPORT" --username "$RESTORE_PGUSER" \
   --dbname "$RESTORE_PGDATABASE" --exit-on-error --single-transaction "$archive"
 
