@@ -63,7 +63,7 @@ DO $$ BEGIN
 END $$;
 INSERT INTO rentauto.trip_handoff_snapshots VALUES ('00000000-0000-4000-8000-000000000001','check_in','00000000-0000-4000-8000-000000000002',now());
 DO $$ BEGIN
- IF (SELECT granted FROM rentauto.trip_gps_authorizations) IS DISTINCT FROM false THEN RAISE EXCEPTION 'reactivation failed'; END IF;
+ IF (SELECT granted FROM rentauto.trip_gps_authorizations WHERE trip_id = '00000000-0000-4000-8000-000000000001') IS DISTINCT FROM false THEN RAISE EXCEPTION 'reactivation failed'; END IF;
  IF has_table_privilege('authenticated','rentauto.trip_gps_authorizations','INSERT,UPDATE,DELETE') OR has_table_privilege('anon','rentauto.trip_gps_authorizations','SELECT,INSERT,UPDATE,DELETE') THEN RAISE EXCEPTION 'authorization table exposed'; END IF;
  IF has_function_privilege('authenticated','public.rentauto_set_gps_authorization(uuid,boolean)','EXECUTE') THEN RAISE EXCEPTION 'setter exposed'; END IF;
 END $$;
