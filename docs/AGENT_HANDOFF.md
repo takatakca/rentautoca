@@ -1,5 +1,43 @@
 ## 2026-12-14 — RENTAUTO successor — private-schema Realtime correction verified; production NO-GO
 
+## 2026-12-14 — GPS freshness badge + Turo Canada competitor review — candidate green; production NO-GO
+
+**Exact candidate and CI**
+- Repository: `takatakca/rentautoca`; branch: `codex/privacy-trilingual-20261207`; candidate HEAD: `f6f1b5f05c1fda0bd54a213064c2d2b396ec0289`.
+- Production `main`: `e5ea0bc9fad46a3521d2616ff93eea99211be69a`.
+- PR #48: OPEN / DRAFT / UNMERGED / mergeable; 192 commits ahead, 0 behind. No merge/deploy.
+- Exact-head push CI [49328927321](https://github.com/takatakca/rentautoca/actions/runs/49328927321) SUCCESS 6/6; exact-head PR CI [49328942683](https://github.com/takatakca/rentautoca/actions/runs/49328942683) SUCCESS 6/6.
+- TypeScript, changed-file lint, full lint, Vite production build and Edge source parity passed. 24 test files / 159 tests passed. ESLint: 0 errors / 12 Fast Refresh warnings. All six SQL/application jobs passed: GPS authorization, privacy/RLS, synthetic backup/checksum/isolated restore, staged outbox, TAKATAK projection and app verify.
+- CI backup/restore is synthetic PostgreSQL 16 only; it is not a production backup/restore receipt.
+
+**Implemented in candidate**
+- `LiveLocationCard` displays LIVE only when source `recorded_at` is valid, not future and ≤120 seconds old. Older/missing/invalid/future timestamps display LAST KNOWN, an amber notice, no pulse, and the heading/map title says last known.
+- UI freshness is re-evaluated locally every 5 seconds; source query still polls every 60 seconds. The 120-second window is a conservative UI threshold (two polling cycles), not a verified provider SLA.
+- Added helper and tests for fresh, exact boundary, stale, future, invalid and missing timestamps; component test proves the badge ages from LIVE to LAST KNOWN without waiting for a network fetch.
+- Provider ingestion now requires the original timezone-aware ISO-8601 `recorded_at`. Missing/invalid/timezone-free timestamps return HTTP 400; server receipt time is never substituted, preventing queued old pings from looking current. Database timestamp guard remains 24h past / 5m future.
+- Updated `docs/GPS_PROVIDER_SETUP.md`, `docs/EDGE_FUNCTIONS.md`, `docs/TRACKING_LIFECYCLE.md`.
+- Refreshed `docs/COMPETITOR_TURO_CANADA.md` with current Canadian host/guest protection, host take rates, photo evidence, cancellation, roadside and community-signal comparison. Community posts are explicitly anecdotal, not representative.
+
+**Fresh public LIVE proof (read-only TinyFish run 47b215af-c3ec-454a-a3bb-a935752b12c9)**
+- `https://rentauto.ca/healthz` = `ok`; `https://www.rentauto.ca/healthz` = `ok`.
+- Both `/revision.txt` endpoints = `e5ea0bc9fad46a3521d2616ff93eea99211be69a`.
+- Both homepages fully loaded; no redirects observed. Six endpoint/homepage checks succeeded.
+- **Critical distinction:** public production still serves `main` SHA `e5ea0bc9`; candidate `f6f1b5f0` is NOT LIVE. The badge fix has not been deployed.
+
+**Direct competitor**
+- Turo Canada is the direct peer-to-peer benchmark. Current public terms list host shares of 65/75/85% with damage responsibility of $0/$250/$2,000, $2M third-party liability, guest protection choices of $0/$500/$2,000, 24/7 roadside, 15 exterior + 8 interior photos and published cancellation/no-show rules. Full sourced comparison and product priorities are in `docs/COMPETITOR_TURO_CANADA.md`.
+- RENTAUTO's potential Québec-first, trilingual and consent-first positioning is a product opportunity, not a proven live advantage. Latest read-only production aggregates recorded 0 cars, trips, tracking devices and location events; LC1 remains NOT PASSED.
+
+**Production blockers — do not bypass**
+1. Authorized read-only Coolify access and current app/container/PostgreSQL service, volume/network and app→DB mapping are still unverified.
+2. PR #48 migrations/Edge functions are not safe to apply unchanged to plain standalone PostgreSQL: they rely on Supabase roles, `auth.users`, `auth.uid()`, Supabase Auth/service role, RLS/Realtime and a shared TAKATAK projection contract. Preserve shared V1; obtain an approved Supabase-compatible self-hosted architecture or explicit compatibility design.
+3. Real encrypted RentAuto-scoped production backup with SHA-256 and restore to a separate approved isolated target remains missing. CI synthetic restore does not satisfy it.
+4. Owner/legal/insurer approval for privacy/terms/retention, coverage/deductibles, roadside/claims, host economics and cancellation remains required.
+5. Authorized real host + eligible vehicle + guest and full LC1 (identity, booking, approved payment/refund path, check-in/out evidence, consented GPS, review, incident/cancellation and settlement) remain outstanding.
+
+**Safety boundary:** no production DB write/migration/grant/publication change, no Coolify login, backup/restore, merge, deployment, DNS/secret/config change, payment, purchase, booking, customer email, external send, reset or logout. BesoinAvocat untouched; no Revenu Québec submission. Overall product remains **NO-GO LIVE**.
+
+
 **Git state.** Repository `takatakca/rentautoca`; `main` = `e5ea0bc9fad46a3521d2616ff93eea99211be69a`. Code correction commit: `debd5d211f5bae558c467d5dcda440266c67eb1f`. PR #48 remains OPEN / DRAFT / UNMERGED / mergeable=true. No merge or deployment. This checkpoint is candidate-branch verification, not a production release.
 
 **Independent defect fixed.** `src/components/tracking/LiveLocationCard.tsx` read location rows through the client whose default PostgREST schema is `rentauto`, but subscribed to Postgres Changes using `schema: "public"`. Changed the subscription to `schema: "rentauto"` for `vehicle_location_events`, retaining the trip-specific `trip_id` filter. Added `src/test/live-location-card.test.tsx` to assert the exact schema/table/filter and subscription. Rewrote `docs/TRACKING_LIFECYCLE.md` to use the current tables and data flow instead of the obsolete `trip_tracking_pings` / public-schema description.

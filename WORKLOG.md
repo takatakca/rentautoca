@@ -1,4 +1,4 @@
-2026-12-14 | GPT-6.2 (Chat) | codex/privacy-trilingual-20261207 → PR #48 | active: prevent stale GPS pings being labelled LIVE; refresh Turo Canada competitor benchmark | Current HEAD aef69c60689e6995f878ce5f1a51e9a03825a595 is exact-head green push 49320273105 + PR 49320290198, 6/6 each; LiveLocationCard sets LIVE for any existing row and polls every 60s; provider guide specifies no guaranteed ping interval; latest PR comment 7704365321 records completed architecture audit and no newer competing claim | Next: enforce conservative 120s freshness window; future/invalid timestamps stale; render LAST KNOWN and stale notice; add helper + component tests; update tracking/provider and competitor docs; run exact-head push+PR CI; no merge/deploy/production DB mutation/email/purchase/payment/reset/logout
+2026-12-14 | GPT-6.2 (Chat) | codex/privacy-trilingual-20261207 → PR #48 | done: GPS LIVE freshness badge corrected and Turo Canada benchmark refreshed; code candidate exact-head CI green, product still NO-GO LIVE | HEAD f6f1b5f05c1fda0bd54a213064c2d2b396ec0289; push 49328927321 + PR 49328942683 SUCCESS 6/6; 159 tests/24 files, typecheck/build pass; LIVE only for source timestamp 0–120s, local recheck 5s, LAST KNOWN for stale/future/invalid, provider timestamp required; competitor analysis in docs/COMPETITOR_TURO_CANADA.md; public apex/www health ok and both revision e5ea0bc9, so candidate is not deployed | Next: owner/operator Coolify mapping, approved Supabase-compatible PG/Auth/API/Realtime/Storage/Edge architecture, real encrypted production backup SHA-256 + isolated restore, legal/insurance approval, authorized inventory and LC1; no merge/deploy/production write/email/payment/purchase/reset/logout
 2026-12-14 | GPT-6.2 (Chat) | codex/privacy-trilingual-20261207 → PR #48 | PR #48 code tranche complete; exact push + PR CI SUCCESS 6/6; full product NO-GO LIVE pending Coolify/architecture/production backup+restore/legal/inventory/LC1 | Fixed LiveLocationCard Realtime schema to rentauto.vehicle_location_events; added regression test + corrected tracking lifecycle docs; live shared V1 catalog confirms publication, auth-only SELECT and RLS; 146 tests/21 files, typecheck/build pass; public endpoints not retrievable this pass | Next: authorized read-only Coolify mapping, approved PG/Auth/API/Realtime/Storage/Edge architecture, real encrypted backup SHA-256 + isolated restore, legal approval and genuine LC1; no production write/migration/deploy/merge/email/payment/purchase/reset/logout
 2026-12-14 | GPT-6.2 (Chat) | codex/privacy-trilingual-20261207 → PR #48 | blocked: public main endpoints verified on apex/www; synthetic PostgreSQL 16 backup/restore and sitemap/noindex fixes passed push+PR CI 6/6; production Coolify, architecture, backup/restore, legal approval, inventory and LC1 remain | Fresh /healthz=ok and /revision.txt=e5ea0bc9 on both domains; added 10-URL sitemap + robots directive, noindex draft legal/privacy-center; exact push 49309334991 + PR 49309351276 SUCCESS 6/6, 145 tests/20 files, typecheck/build pass; backup synthetic only | Next: authorized read-only Coolify app/DB mapping, approved PostgreSQL/Auth/API/Realtime/Storage target, real encrypted production backup SHA-256 + isolated restore, owner/legal approval and real LC1; no merge/deploy/production write/payment/secrets/email/reset/logout
 2026-12-14 | GPT-6.2 (Chat) | codex/privacy-trilingual-20261207 → PR #48 | blocked: public frontend verified on main; full product NO-GO LIVE pending Coolify/backup/architecture/LC1 | Fresh dual-domain /healthz ok and /revision.txt e5ea0bc9; homepage renders; main CI 3/3; PR #48 1776f26 exact PR CI 5/5; read-only V1 inventory 44/44 RLS, 92 migrations, 24 Rentauto Edge functions, no privacy/consent schema or privacy-center function, zero accounts/cars/trips/tracking rows; ten candidate migrations absent | Next: authorized read-only Coolify mapping, approved PostgreSQL/Auth/API/Realtime/Storage target, backup SHA-256 + isolated restore; then owner-approved backend→Edge→frontend and LC1; no merge/deploy/production writes/payment/email/purchase/reset/logout
@@ -120,3 +120,41 @@ Source main e5ea0bc9fad46a3521d2616ff93eea99211be69a; common base 209827b8157bf1
 - External completion email not sent in this checkpoint; send only once mission can accurately be marked complete. No purchase, external customer send, payment, production DB write, secret/config change, or deployment occurred here.
 
 Signed: ChatGPT — 2026-12-09.
+
+
+## 2026-12-14 — GPS freshness badge + Turo Canada competitor review — candidate green; production NO-GO
+
+**Exact candidate and CI**
+- Repository: `takatakca/rentautoca`; branch: `codex/privacy-trilingual-20261207`; candidate HEAD: `f6f1b5f05c1fda0bd54a213064c2d2b396ec0289`.
+- Production `main`: `e5ea0bc9fad46a3521d2616ff93eea99211be69a`.
+- PR #48: OPEN / DRAFT / UNMERGED / mergeable; 192 commits ahead, 0 behind. No merge/deploy.
+- Exact-head push CI [49328927321](https://github.com/takatakca/rentautoca/actions/runs/49328927321) SUCCESS 6/6; exact-head PR CI [49328942683](https://github.com/takatakca/rentautoca/actions/runs/49328942683) SUCCESS 6/6.
+- TypeScript, changed-file lint, full lint, Vite production build and Edge source parity passed. 24 test files / 159 tests passed. ESLint: 0 errors / 12 Fast Refresh warnings. All six SQL/application jobs passed: GPS authorization, privacy/RLS, synthetic backup/checksum/isolated restore, staged outbox, TAKATAK projection and app verify.
+- CI backup/restore is synthetic PostgreSQL 16 only; it is not a production backup/restore receipt.
+
+**Implemented in candidate**
+- `LiveLocationCard` displays LIVE only when source `recorded_at` is valid, not future and ≤120 seconds old. Older/missing/invalid/future timestamps display LAST KNOWN, an amber notice, no pulse, and the heading/map title says last known.
+- UI freshness is re-evaluated locally every 5 seconds; source query still polls every 60 seconds. The 120-second window is a conservative UI threshold (two polling cycles), not a verified provider SLA.
+- Added helper and tests for fresh, exact boundary, stale, future, invalid and missing timestamps; component test proves the badge ages from LIVE to LAST KNOWN without waiting for a network fetch.
+- Provider ingestion now requires the original timezone-aware ISO-8601 `recorded_at`. Missing/invalid/timezone-free timestamps return HTTP 400; server receipt time is never substituted, preventing queued old pings from looking current. Database timestamp guard remains 24h past / 5m future.
+- Updated `docs/GPS_PROVIDER_SETUP.md`, `docs/EDGE_FUNCTIONS.md`, `docs/TRACKING_LIFECYCLE.md`.
+- Refreshed `docs/COMPETITOR_TURO_CANADA.md` with current Canadian host/guest protection, host take rates, photo evidence, cancellation, roadside and community-signal comparison. Community posts are explicitly anecdotal, not representative.
+
+**Fresh public LIVE proof (read-only TinyFish run 47b215af-c3ec-454a-a3bb-a935752b12c9)**
+- `https://rentauto.ca/healthz` = `ok`; `https://www.rentauto.ca/healthz` = `ok`.
+- Both `/revision.txt` endpoints = `e5ea0bc9fad46a3521d2616ff93eea99211be69a`.
+- Both homepages fully loaded; no redirects observed. Six endpoint/homepage checks succeeded.
+- **Critical distinction:** public production still serves `main` SHA `e5ea0bc9`; candidate `f6f1b5f0` is NOT LIVE. The badge fix has not been deployed.
+
+**Direct competitor**
+- Turo Canada is the direct peer-to-peer benchmark. Current public terms list host shares of 65/75/85% with damage responsibility of $0/$250/$2,000, $2M third-party liability, guest protection choices of $0/$500/$2,000, 24/7 roadside, 15 exterior + 8 interior photos and published cancellation/no-show rules. Full sourced comparison and product priorities are in `docs/COMPETITOR_TURO_CANADA.md`.
+- RENTAUTO's potential Québec-first, trilingual and consent-first positioning is a product opportunity, not a proven live advantage. Latest read-only production aggregates recorded 0 cars, trips, tracking devices and location events; LC1 remains NOT PASSED.
+
+**Production blockers — do not bypass**
+1. Authorized read-only Coolify access and current app/container/PostgreSQL service, volume/network and app→DB mapping are still unverified.
+2. PR #48 migrations/Edge functions are not safe to apply unchanged to plain standalone PostgreSQL: they rely on Supabase roles, `auth.users`, `auth.uid()`, Supabase Auth/service role, RLS/Realtime and a shared TAKATAK projection contract. Preserve shared V1; obtain an approved Supabase-compatible self-hosted architecture or explicit compatibility design.
+3. Real encrypted RentAuto-scoped production backup with SHA-256 and restore to a separate approved isolated target remains missing. CI synthetic restore does not satisfy it.
+4. Owner/legal/insurer approval for privacy/terms/retention, coverage/deductibles, roadside/claims, host economics and cancellation remains required.
+5. Authorized real host + eligible vehicle + guest and full LC1 (identity, booking, approved payment/refund path, check-in/out evidence, consented GPS, review, incident/cancellation and settlement) remain outstanding.
+
+**Safety boundary:** no production DB write/migration/grant/publication change, no Coolify login, backup/restore, merge, deployment, DNS/secret/config change, payment, purchase, booking, customer email, external send, reset or logout. BesoinAvocat untouched; no Revenu Québec submission. Overall product remains **NO-GO LIVE**.

@@ -1,5 +1,15 @@
 ## 2026-12-14 — Realtime schema correction candidate CI — production NO-GO
 
+## 2026-12-14 — Public production verified; candidate not deployed
+
+**Fresh read-only browser receipt:** both `https://rentauto.ca/healthz` and `https://www.rentauto.ca/healthz` returned `ok`; both `/revision.txt` returned `e5ea0bc9fad46a3521d2616ff93eea99211be69a`; both homepages loaded without redirects. Run 47b215af-c3ec-454a-a3bb-a935752b12c9. The candidate branch SHA `f6f1b5f0` is not public.
+
+**Candidate CI:** HEAD `f6f1b5f05c1fda0bd54a213064c2d2b396ec0289`; push 49328927321 SUCCESS 6/6; PR 49328942683 SUCCESS 6/6. 159 tests/24 files, TypeScript, Edge source parity, lint and Vite build pass. Synthetic PostgreSQL backup/checksum/isolated restore job passed, but this is not a production backup receipt.
+
+**GPS candidate:** LIVE only when source timestamp is valid, not future and ≤120 seconds old; UI rechecks every 5 seconds and queries every 60 seconds. Otherwise LAST KNOWN. Ingest requires explicit timezone-aware `recorded_at`; no receipt-time fallback. This is candidate code only until approved backend/Edge deployment.
+
+**NO-GO:** Coolify target/app/DB mapping, approved Supabase-compatible architecture, real encrypted backup + isolated restore, legal/insurance approval, authorized supply and LC1 remain outstanding. PR #48 OPEN/DRAFT/UNMERGED. No merge or deployment.
+
 **Code commit:** `debd5d211f5bae558c467d5dcda440266c67eb1f` on PR #48 feature branch. Changed `LiveLocationCard` Realtime subscription to schema `rentauto`, table `vehicle_location_events`, trip filter unchanged. Added component test and updated tracking lifecycle documentation.
 
 **Fresh shared V1 metadata (read-only):** project ACTIVE_HEALTHY PostgreSQL 17.6.1.147; `rentauto.vehicle_location_events` is in `supabase_realtime`, authenticated SELECT allowed, anon SELECT denied, RLS enabled; active-trip guest/host/admin policy. No production SQL write/grant/publication change.

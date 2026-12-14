@@ -1,5 +1,20 @@
 ## 2026-12-14 — Current release queue — Realtime code fix green; production NO-GO
 
+## 2026-12-14 — Next release gates after GPS freshness work
+
+**Completed candidate work:** exact HEAD `f6f1b5f05c1fda0bd54a213064c2d2b396ec0289`; push/PR CI SUCCESS 6/6; 159 tests/24 files. LIVE badge now enforces source timestamp ≤120s, locally rechecked every 5s; invalid/future/missing/old = LAST KNOWN. Provider timestamp required. Turo Canada benchmark refreshed in `docs/COMPETITOR_TURO_CANADA.md`.
+
+**Public production:** apex/www healthz=ok and both revision files = `e5ea0bc9fad46a3521d2616ff93eea99211be69a`; candidate `f6f1b5f0` is not deployed. PR #48 remains OPEN/DRAFT/UNMERGED.
+
+1. Obtain authorized read-only Coolify access; verify current RentAuto app/container SHA, PostgreSQL service/version, volume/network and app→DB mapping.
+2. Approve a Supabase-compatible self-hosted PostgreSQL/Auth/API/RPC/RLS/Realtime/Storage/Edge architecture. Do not apply candidate migrations unchanged to plain PostgreSQL or shared Supabase V1.
+3. Capture a real encrypted RentAuto-scoped production backup, record bytes + SHA-256, restore to a separate approved isolated target and validate schema/roles/RLS/grants/functions/triggers/publications/sequences/app smoke.
+4. Obtain owner/legal/insurer approval for privacy/terms/retention, coverage, deductibles, roadside, claims, cancellations and host economics.
+5. Recruit an authorized host, eligible car and guest; complete LC1 with the approved payment/refund procedure, check-in/out, photo evidence, consented GPS, review, incident and settlement.
+6. Only after gates and rollback proof: deploy backend→Edge→frontend; then recheck apex/www exact SHA/health and complete real GPS/rental acceptance.
+
+No purchase, email, external send, payment, reset, logout, merge or deployment. Product remains NO-GO LIVE.
+
 1. **Coolify operator gate:** obtain authorized read-only access to the real RentAuto app, container/source SHA, PostgreSQL service/version, volume/network and app→DB mapping. Record environment-variable names only, never values.
 2. **Architecture gate:** approve PostgreSQL plus Auth/API/RPC/Realtime/Storage/Edge compatibility. Preserve shared Supabase V1 and do not apply PR #48 migrations there.
 3. **Production backup gate:** after target/destination approval, capture a real encrypted RentAuto-scoped backup, record size + SHA-256, restore to a different approved isolated target, and verify schema/data/roles/RLS/grants/functions/triggers/publications/app smoke. Synthetic CI proof does not satisfy this gate.

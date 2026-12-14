@@ -1,5 +1,16 @@
 # RENTAUTO — Live public audit — 2026-12-14
 
+## 2026-12-14 — Fresh dual-domain public receipt (read-only)
+
+TinyFish run `47b215af-c3ec-454a-a3bb-a935752b12c9` checked all six public endpoints:
+- `https://rentauto.ca/healthz` → `ok`
+- `https://www.rentauto.ca/healthz` → `ok`
+- `https://rentauto.ca/revision.txt` → `e5ea0bc9fad46a3521d2616ff93eea99211be69a`
+- `https://www.rentauto.ca/revision.txt` → same SHA
+- Both homepages loaded fully, each without redirect. This verifies the currently deployed main frontend only.
+
+Candidate PR #48 HEAD `f6f1b5f05c1fda0bd54a213064c2d2b396ec0289` is not deployed. Exact push 49328927321 and PR 49328942683 both SUCCESS 6/6; 159 tests/24 files. Do not equate candidate CI with production LIVE. Coolify/target architecture, real production backup+isolated restore, legal/insurance and LC1 remain blockers. No deployment was attempted.
+
 Status: PUBLIC FRONTEND LIVE ON MAIN / FULL PRODUCT NO-GO / READ-ONLY AUDIT
 
 ## Public frontend and control plane

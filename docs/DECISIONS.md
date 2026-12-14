@@ -1,5 +1,14 @@
 ## 2026-12-14 — Realtime correction verified; no release authorization
 
+## 2026-12-14 — Decision: GPS freshness candidate green; no production promotion
+
+- Adopt 120 seconds as the conservative UI LIVE freshness window, with local 5-second re-evaluation and 60-second source polling. A provider timestamp must be source-generated, timezone-aware ISO-8601; do not substitute server receipt time. Stale/future/invalid/missing timestamps are LAST KNOWN, never LIVE.
+- Candidate HEAD `f6f1b5f05c1fda0bd54a213064c2d2b396ec0289` passed exact push 49328927321 and PR 49328942683, each 6/6; 159 tests/24 files, TypeScript/build pass.
+- Turo Canada is the direct peer-to-peer competitor; sourced benchmark lives in `docs/COMPETITOR_TURO_CANADA.md`. Do not claim insurance, roadside, host-protection or cancellation parity without RentAuto's own approved contracts.
+- Public production remains `e5ea0bc9...` on apex and www; health is ok, but candidate is not deployed.
+- PR #48 remains OPEN/DRAFT/UNMERGED. No merge/deploy until Coolify mapping, Supabase-compatible target architecture, real production encrypted backup + isolated restore, legal/insurance sign-off, authorized supply and LC1 are proven.
+- Preserve shared Supabase V1. Do not apply PR #48 unchanged to plain PostgreSQL; its roles/auth/RLS/Realtime/Edge and shared TAKATAK projection dependencies require a compatible target and explicit approval.
+
 - Fixed the candidate LiveLocationCard Realtime schema from `public` to `rentauto` for `rentauto.vehicle_location_events`; regression test and current lifecycle docs added.
 - Shared V1 read-only catalog evidence confirms the location table is already in `supabase_realtime`, authenticated SELECT only, RLS enabled, with active-trip guest/host/admin policy. No database change is needed for this observed V1 project.
 - Exact push and PR CI for code commit `debd5d211f5bae558c467d5dcda440266c67eb1f` both SUCCESS 6/6; 146 tests / 21 files; typecheck/build pass.
