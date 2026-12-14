@@ -26,7 +26,7 @@ describe("public accessibility and image-loading contracts", () => {
     expect(app).toContain('role="status"');
     expect(app).toContain("Loading page…");
     expect(layout).toContain('aria-live="polite"');
-    expect(layout).toContain("Page loaded:");
+    expect(layout).toContain("Page content updated");
   });
 
   it("keeps primary interactive targets at least 44 CSS pixels", () => {
