@@ -6,10 +6,10 @@ import laval from "@/assets/loc-laval.jpg";
 import yul from "@/assets/loc-yul.jpg";
 
 const tiles = [
-  { label: "Montreal", blurb: "Plateau, Griffintown, Downtown", img: montreal, to: exploreUrl({ location: "Montreal" }), span: "md:col-span-2 md:row-span-2" },
-  { label: "Quebec City", blurb: "Old Quebec & Sainte-Foy", img: quebec, to: exploreUrl({ location: "Quebec City" }), span: "" },
-  { label: "YUL Airport", blurb: "Curb-side pickup", img: yul, to: exploreUrl({ location: "YUL Airport", airport: true }), span: "" },
-  { label: "Laval", blurb: "Family SUVs & vans", img: laval, to: exploreUrl({ location: "Laval" }), span: "md:col-span-2" },
+  { label: "Montreal", blurb: "Plateau, Griffintown, Downtown", img: montreal, modern: "loc-montreal", to: exploreUrl({ location: "Montreal" }), span: "md:col-span-2 md:row-span-2" },
+  { label: "Quebec City", blurb: "Old Quebec & Sainte-Foy", img: quebec, modern: "loc-quebec", to: exploreUrl({ location: "Quebec City" }), span: "" },
+  { label: "YUL Airport", blurb: "Curb-side pickup", img: yul, modern: "loc-yul", to: exploreUrl({ location: "YUL Airport", airport: true }), span: "" },
+  { label: "Laval", blurb: "Family SUVs & vans", img: laval, modern: "loc-laval", to: exploreUrl({ location: "Laval" }), span: "md:col-span-2" },
 ];
 
 export function DestinationTiles() {
@@ -32,15 +32,27 @@ export function DestinationTiles() {
             to={t.to}
             className={`group relative overflow-hidden rounded-2xl min-h-[190px] ${t.span}`}
           >
-            <img
-              src={t.img}
-              alt={`Rent a car in ${t.label}`}
-              loading="lazy"
-              decoding="async"
-              width={1200}
-              height={900}
-              className="absolute inset-0 h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-500 group-hover:scale-105"
-            />
+            <picture>
+              <source
+                type="image/avif"
+                srcSet={`/images/rentauto/${t.modern}-640.avif 640w, /images/rentauto/${t.modern}-960.avif 960w, /images/rentauto/${t.modern}-1280.avif 1280w`}
+                sizes="(min-width: 768px) 50vw, 100vw"
+              />
+              <source
+                type="image/webp"
+                srcSet={`/images/rentauto/${t.modern}-640.webp 640w, /images/rentauto/${t.modern}-960.webp 960w, /images/rentauto/${t.modern}-1280.webp 1280w`}
+                sizes="(min-width: 768px) 50vw, 100vw"
+              />
+              <img
+                src={t.img}
+                alt={`Rent a car in ${t.label}`}
+                loading="lazy"
+                decoding="async"
+                width={1200}
+                height={900}
+                className="absolute inset-0 h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-500 group-hover:scale-105"
+              />
+            </picture>
             <div className="absolute inset-0 bg-gradient-to-t from-overlay/85 via-overlay/25 to-transparent" />
             <div className="absolute inset-x-0 bottom-0 p-5">
               <h3 className="text-lg md:text-xl font-bold text-overlay-foreground">{t.label}</h3>
