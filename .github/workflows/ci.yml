@@ -84,6 +84,9 @@ jobs:
           VITE_APP_URL: https://rentauto.ca
         run: npm run build
 
+      - name: Server SEO / real-404 smoke
+        run: node scripts/test-server-seo.mjs
+
       - name: Full repository ESLint gate
         run: npm run lint
 
