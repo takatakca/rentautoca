@@ -142,8 +142,7 @@ Deno.serve(async (req: Request) => {
     (heading !== null &&
       (!Number.isFinite(heading) || heading < 0 || heading >= 360)) ||
     (accuracy !== null &&
-      (!Number.isFinite(accuracy) || accuracy < 0 || accuracy > 100_000)) ||
-
+      (!Number.isFinite(accuracy) || accuracy < 0 || accuracy > 100_000))
   ) {
     return json({ error: "Invalid payload" }, 400);
   }
