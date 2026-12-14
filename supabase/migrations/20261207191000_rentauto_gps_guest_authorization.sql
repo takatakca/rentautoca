@@ -16,7 +16,8 @@ BEGIN
   INTO v_status
   FROM rentauto.trips
   WHERE id = p_trip_id
-    AND guest_id = v_user_id;
+    AND guest_id = v_user_id
+  FOR UPDATE;
 
   IF NOT FOUND THEN
     RAISE EXCEPTION 'trip_forbidden' USING ERRCODE = '42501';
