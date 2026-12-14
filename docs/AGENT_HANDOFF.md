@@ -1,3 +1,34 @@
+## 2026-12-14 — RENTAUTO successor — public proof + backup CI + SEO/legal indexing fixes — production NO-GO
+
+**GitHub state.** Repository `takatakca/rentautoca`; `main` = `e5ea0bc9fad46a3521d2616ff93eea99211be69a`; PR #48 HEAD = `6b0f052ebe4757efccf6d4ca98a77f0ba46097b2`, OPEN / DRAFT / UNMERGED, 166 commits ahead and 0 behind. No merge or deployment.
+
+**Fresh public frontend proof (2026-12-14, read-only).** Four exact URLs loaded successfully, without redirects, errors or authentication barriers. The browser did not expose raw HTTP status codes; no numeric status is asserted:
+- `https://rentauto.ca/healthz` → `ok`.
+- `https://www.rentauto.ca/healthz` → `ok`.
+- Apex and www `/revision.txt` both → `e5ea0bc9fad46a3521d2616ff93eea99211be69a`.
+Both domains serve the same full SHA, equal to current `main`. This verifies the public frontend only; PR #48 HEAD is not live.
+
+**Other public audit findings (read-only).** The public Coolify host `coolify.takatak.ca/login` renders a sign-in page; no authenticated browser session/profile was available, no login was attempted, and no Coolify application, database service, volume, environment mapping or container SHA was inspected. The earlier 503 was not reproduced by that public fetch, but operator access remains unavailable. Production `/explore` showed 0 available vehicles. Shared Supabase V1 aggregate counts were cars=0, cars_public=0, accounts=0, trips=0; those counts do not establish the state of the unmapped Coolify database. Production `/privacy` is English-only and draft; `/privacy-center` is 404; `/terms`, `/help`, `/cancellation-policy` remain drafts; production `/sitemap.xml` is 404. No booking/payment/GPS lifecycle is certified.
+
+**PR software corrections added in this pass.**
+- Added `public/sitemap.xml` with 10 canonical public marketing URLs and added the canonical sitemap directive to `public/robots.txt`.
+- Updated SEO indexing so draft legal pages (`/privacy`, `/terms`, `/insurance`, `/cancellation-policy`, `/help`) and `/privacy-center` are noindex. This is indexing hygiene, not access control.
+- Added tests proving sitemap URLs are canonical/unique, draft/private routes are excluded, and robots advertises the sitemap.
+- These files are only in PR #48. They do not fix the production main site's current 404 until an approved release; legal content remains draft and is not being promoted.
+
+**Exact-head CI.** Push run [49309334991](https://github.com/takatakca/rentautoca/actions/runs/49309334991) and PR run [49309351276](https://github.com/takatakca/rentautoca/actions/runs/49309351276) both SUCCESS 6/6. Typecheck/build succeeded; 20 test files and 145 tests passed. ESLint: 0 errors and 12 existing Fast Refresh warnings. The 6 jobs include privacy PostgreSQL/RLS, staged outbox SQL/RLS/lease, TAKATAK projection, GPS authorization and backup/restore smoke.
+
+**Synthetic PostgreSQL backup/restore receipt (not production).** Both CI events used two distinct disposable PostgreSQL 16.16 services. PR event archive: custom format, 3,572 bytes, SHA-256 `7fa25a4684b4ab7026e3c240c7c2cb3333439e52822fbefd2bc4623dade34eba`, 10 TOC entries, 2 rows restored with matching fingerprint, RLS=true, one policy/role preserved, SELECT grant preserved, app role sees one permitted row, identity next value 3. Push event archive: SHA-256 `f628532afebd5c7f37e2af36c5c3bab2b8a7c4f44d53c75f185a84d3aed7ed46`, same checks passed. The checksum and archive are ephemeral synthetic CI evidence only. No production data or backup was read, stored, restored or uploaded. The runbook is `docs/POSTGRES_BACKUP_RESTORE_RUNBOOK.md`.
+
+**Remaining gates / next actions.**
+1. Obtain authorized read-only Coolify access and confirm RentAuto app, database service, host/port, PostgreSQL major version, volume/network, app-to-database mapping and environment-variable names (never values). A public login page is not operator access.
+2. Approve the PostgreSQL/Auth/API/RPC/Realtime/Storage/Edge Function target architecture. Preserve shared Supabase V1; do not apply PR #48 migrations there or to plain PostgreSQL without the approved compatibility plan.
+3. After target and encrypted restricted backup destination are approved, capture a real RentAuto-scoped production backup, verify SHA-256/archive listing, and restore to a different isolated instance. Compare schema/data/roles/RLS/grants/functions/triggers/publications and application smoke checks. Keep the dump outside GitHub and Drive; record only non-sensitive receipt metadata.
+4. Obtain legal/owner approval for privacy policy, terms, retention and fulfilment workflow; populate real authorized vehicle inventory; then approved backend→Edge→frontend release with rollback.
+5. After release, refresh dual-domain health/revision and certify login/OTP/OAuth, host/guest/admin, booking, non-charging checkout, webhook, GPS, cancellation, mobile/accessibility and genuine LC1.
+
+**Safety.** No Coolify login/operator action, production DB read/write, migration, backup, restore, merge, deployment, secret/config/DNS change, payment, purchase, booking, email, external send, reset, logout or account change was performed. PR #48 remains draft/unmerged. Full product remains NO-GO LIVE.
+
 ## 2026-12-14 08:55 EST — RENTAUTO successor verification — public frontend LIVE / full product NO-GO
 
 - Repository: `takatakca/rentautoca`; production `main` = `e5ea0bc9fad46a3521d2616ff93eea99211be69a`. Main CI run [48330304525](https://github.com/takatakca/rentautoca/actions/runs/48330304525) is completed SUCCESS (3/3).
