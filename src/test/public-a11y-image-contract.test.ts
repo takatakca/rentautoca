@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
@@ -48,6 +48,20 @@ describe("public accessibility and image-loading contracts", () => {
     expect(concierge).toContain('className="h-11 w-11 shrink-0 rounded-xl"');
     expect(calendar).toContain('"h-11 w-11 p-0 font-normal');
     expect(sidebar).toContain('cn("h-11 w-11", className)');
+  });
+
+  it("versions the complete responsive WebP/AVIF asset matrix", () => {
+    const stems = ["hero-road", "hero-mobile", "loc-montreal", "loc-quebec", "loc-laval", "loc-yul"];
+    const widths = [640, 960, 1280];
+    const formats = ["avif", "webp"];
+    const expected = stems.flatMap((stem) =>
+      widths.flatMap((width) => formats.map((format) => `${stem}-${width}.${format}`)),
+    ).sort();
+    const directory = join(root, "public/images/rentauto");
+    const actual = readdirSync(directory).filter((name) => /\.(avif|webp)$/.test(name)).sort();
+
+    expect(actual).toEqual(expected);
+    expect(actual.every((name) => statSync(join(directory, name)).size > 0)).toBe(true);
   });
 
   it("uses responsive AVIF/WebP sources with JPEG fallbacks on public editorial imagery", () => {
