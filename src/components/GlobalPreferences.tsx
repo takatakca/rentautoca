@@ -23,9 +23,9 @@ async function readServerConsentRevision(visitorId: string): Promise<string | nu
   } catch { return null; }
 }
 const copy = {
-  fr: { settings: "Confidentialité", prompt: "Autoriser les outils non essentiels ? Ils restent désactivés sans votre accord.", deny: "Refuser / retirer", allow: "Accepter", policy: "Politique de confidentialité", saveError: "Votre choix de confidentialité n’a pas pu être enregistré de façon sécurisée. Réessayez." },
-  en: { settings: "Privacy settings", prompt: "Allow optional tools? They remain disabled without your agreement.", deny: "Reject / withdraw", allow: "Accept", policy: "Privacy policy", saveError: "Your privacy choice could not be saved securely. Please try again." },
-  es: { settings: "Privacidad", prompt: "¿Permitir herramientas opcionales? Permanecen desactivadas sin su consentimiento.", deny: "Rechazar / retirar", allow: "Aceptar", policy: "Política de privacidad", saveError: "No se pudo guardar su elección de privacidad de forma segura. Inténtelo de nuevo." },
+  fr: { settings: "Confidentialité", prompt: "Autoriser les outils non essentiels ? Ils restent désactivés sans votre accord.", deny: "Refuser / retirer", allow: "Accepter", policy: "Politique de confidentialité", saveError: "Votre choix de confidentialité n’a pas pu être enregistré de façon sécurisée. Réessayez.", saving: "Enregistrement du choix de confidentialité…" },
+  en: { settings: "Privacy settings", prompt: "Allow optional tools? They remain disabled without your agreement.", deny: "Reject / withdraw", allow: "Accept", policy: "Privacy policy", saveError: "Your privacy choice could not be saved securely. Please try again.", saving: "Saving privacy choice…" },
+  es: { settings: "Privacidad", prompt: "¿Permitir herramientas opcionales? Permanecen desactivadas sin su consentimiento.", deny: "Rechazar / retirar", allow: "Aceptar", policy: "Política de privacidad", saveError: "No se pudo guardar su elección de privacidad de forma segura. Inténtelo de nuevo.", saving: "Guardando la elección de privacidad…" },
 };
 export function GlobalPreferences() {
   const [lang, setLang] = useState<Lang>(initialLanguage);
@@ -88,13 +88,13 @@ export function GlobalPreferences() {
       <select aria-label="Language / Langue / Idioma" value={lang} onChange={e => { const next = e.target.value as Lang; save(languageKey, next); setLang(next); window.dispatchEvent(new Event("rentauto-language-change")); }}>
         <option value="fr">FR</option><option value="en">EN</option><option value="es">ES</option>
       </select>
-      <button type="button" onClick={() => setOpen(v => !v)} aria-expanded={open}>{t.settings}</button>
+      <button type="button" onClick={() => setOpen(v => !v)} aria-expanded={open} aria-controls="rentauto-privacy-choices">{t.settings}</button>
     </div>
-    {open && <div className="flex flex-wrap items-center gap-3 py-2">
+    {open && <div id="rentauto-privacy-choices" aria-busy={busy} className="flex flex-wrap items-center gap-3 py-2">
       <p>{t.prompt}</p><button type="button" className="rounded border px-3 py-2" onClick={() => void choose("denied")}>{t.deny}</button>
       <button type="button" disabled={busy || consentRevision === null} className="rounded border px-3 py-2 disabled:opacity-50" onClick={() => void choose("granted")}>{t.allow}</button>
       <Link to="/privacy" className="underline">{t.policy}</Link>
-      {busy && <span aria-live="polite">…</span>}
+      {busy && <span role="status" aria-live="polite" className="sr-only">{t.saving}</span>}
       {notice && <p role="alert" className="w-full text-destructive">{notice}</p>}
     </div>}
   </aside>;
