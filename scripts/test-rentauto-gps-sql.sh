@@ -23,9 +23,15 @@ for migration in 20261207184500_rentauto_trip_gps_authorization 20261207191000_r
   psql -X -v ON_ERROR_STOP=1 -f "supabase/migrations/${migration}.sql"
 done
 psql -X -v ON_ERROR_STOP=1 <<'SQL'
-DO $$ BEGIN
+DO $ BEGIN
  IF (public.rentauto_ingest_location('test','device',45,-73)->>'recorded')::boolean IS DISTINCT FROM false THEN RAISE EXCEPTION 'initial refusal failed'; END IF;
-END $$;
+ IF position(
+      'FOR UPDATE'
+      IN pg_get_functiondef('public.rentauto_my_gps_authorization(uuid,boolean)'::regprocedure)
+    ) = 0 THEN
+   RAISE EXCEPTION 'GPS authorization must lock the trip lifecycle row';
+ END IF;
+END $;
 SELECT set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000002',false);
 SET ROLE authenticated;
 SELECT public.rentauto_my_gps_authorization('00000000-0000-4000-8000-000000000001',true);
