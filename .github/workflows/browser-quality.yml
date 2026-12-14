@@ -75,6 +75,9 @@ jobs:
           cat /tmp/rentauto-preview.log
           exit 1
 
+      - name: Sync Chrome and ChromeDriver for Axe
+        run: npx --yes browser-driver-manager@2.0.1 install chrome
+
       - name: Axe WCAG scan
         run: |
           npx --yes @axe-core/cli@4.14.1 http://127.0.0.1:4173/ --load-delay=1200 --chrome-options="no-sandbox,disable-dev-shm-usage" --exit
