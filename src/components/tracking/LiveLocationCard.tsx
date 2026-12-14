@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { MapPin, Activity, Clock, Wifi } from "lucide-react";
@@ -7,6 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import {
   isLocationFresh,
   LIVE_LOCATION_MAX_AGE_MINUTES,
+  LOCATION_FRESHNESS_RECHECK_INTERVAL_MS,
   LOCATION_REFRESH_INTERVAL_MS,
 } from "@/lib/location-freshness";
 
@@ -67,7 +68,17 @@ export function LiveLocationCard({ tripId, showRoute = false }: Props) {
   }, [tripId]);
 
   const last = data?.[0];
-  const nowMs = Date.now();
+  const [nowMs, setNowMs] = useState(() => Date.now());
+
+  // Re-evaluate freshness locally; do not wait for the 60s network poll to
+  // expire a LIVE badge when the source event crosses the 120s threshold.
+  useEffect(() => {
+    const timer = window.setInterval(
+      () => setNowMs(Date.now()),
+      LOCATION_FRESHNESS_RECHECK_INTERVAL_MS,
+    );
+    return () => window.clearInterval(timer);
+  }, []);
   const isLive = isLocationFresh(last?.recorded_at, nowMs);
   const lastRecordedAt = last ? new Date(last.recorded_at) : null;
   const hasUsableTimestamp =

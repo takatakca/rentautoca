@@ -1,4 +1,5 @@
 export const LOCATION_REFRESH_INTERVAL_MS = 60_000;
+export const LOCATION_FRESHNESS_RECHECK_INTERVAL_MS = 5_000;
 
 /**
  * A GPS event is labelled LIVE only for two refresh cycles after its source

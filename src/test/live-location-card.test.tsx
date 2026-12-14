@@ -46,6 +46,7 @@ describe("LiveLocationCard Realtime subscription", () => {
   afterEach(async () => {
     await act(async () => root.unmount());
     host.remove();
+    vi.useRealTimers();
     Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: false });
   });
 
@@ -131,5 +132,33 @@ describe("LiveLocationCard Realtime subscription", () => {
     expect(host.textContent).toContain("LAST KNOWN");
     expect(host.textContent).not.toContain("LIVE");
     expect(host.textContent).toContain("Update time unavailable");
+  });
+  it("changes LIVE to LAST KNOWN when the source ping ages past the threshold", async () => {
+    vi.useFakeTimers();
+    const start = new Date("2026-12-14T12:00:00.000Z");
+    vi.setSystemTime(start);
+    mocks.useQuery.mockReturnValue({
+      data: [{
+        lat: 45.5017,
+        lng: -73.5673,
+        speed_kmh: 42,
+        heading: 180,
+        recorded_at: new Date(start.getTime() - 60_000).toISOString(),
+        accuracy_meters: 8,
+      }],
+      isLoading: false,
+    });
+
+    await act(async () => {
+      root.render(<LiveLocationCard tripId="trip-aging" />);
+    });
+    expect(host.textContent).toContain("LIVE");
+
+    await act(async () => {
+      vi.advanceTimersByTime(65_000);
+    });
+
+    expect(host.textContent).toContain("LAST KNOWN");
+    expect(host.textContent).not.toContain("LIVE");
   });
 });

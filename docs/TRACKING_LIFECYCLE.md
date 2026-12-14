@@ -60,7 +60,7 @@ The UI's Realtime event invalidates the trip-scoped query; the query still reads
 
 ## GPS freshness status (UI contract)
 
-- The card polls its query every 60 seconds.
+- The card polls its query every 60 seconds and re-evaluates the badge locally every 5 seconds, so the label changes promptly when the source event crosses the freshness threshold.
 - The green pulsing **LIVE** label is allowed only when the latest provider event has a valid source `recorded_at` timestamp that is not in the future and is no more than 120 seconds old.
 - After 120 seconds, or when the timestamp is invalid/future, the card changes to **LAST KNOWN**, removes the live pulse, and explicitly says the map is only the last reported position.
 - The 120-second window is a conservative UI freshness rule (two refresh cycles), not a provider delivery SLA. No GPS provider cadence is currently guaranteed by the provider setup contract. Integrations should send source-timestamped pings at least once per minute; do not widen the live window to conceal delayed or missing pings.

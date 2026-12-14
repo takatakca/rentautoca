@@ -49,7 +49,7 @@ The database rejects timestamps more than 24 hours old or more than five minutes
 
 ## Freshness shown to users
 
-The location card polls every 60 seconds. It displays **LIVE** only when the source timestamp is valid, not in the future, and no more than **120 seconds** old. Otherwise it displays **LAST KNOWN**, removes the pulsing live indicator and explains that the map is only the last reported position.
+The location card polls the source every 60 seconds and re-evaluates freshness locally every 5 seconds. It displays **LIVE** only when the source timestamp is valid, not in the future, and no more than **120 seconds** old. Otherwise it displays **LAST KNOWN**, removes the pulsing live indicator and explains that the map is only the last reported position.
 
 The 120-second threshold is a conservative UI rule (two polling cycles), not a contractual provider SLA. Providers should send timestamped events at least once per minute. If a provider's documented cadence is slower, the UI must remain honest and show the last known position between updates; do not widen the threshold without measured delivery evidence and product approval.
 
