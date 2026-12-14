@@ -13,6 +13,11 @@ describe("public accessibility and image-loading contracts", () => {
   const vehicle = read("src/components/vehicle/VehicleCard.tsx");
   const gallery = read("src/components/listing/PhotoGallery.tsx");
   const footer = read("src/components/layout/PublicFooter.tsx");
+  const header = read("src/components/layout/AppHeader.tsx");
+  const favorites = read("src/pages/Favorites.tsx");
+  const concierge = read("src/components/concierge/ConciergeChat.tsx");
+  const calendar = read("src/components/ui/calendar.tsx");
+  const sidebar = read("src/components/ui/sidebar.tsx");
 
   it("provides one route-level main landmark with a keyboard skip target", () => {
     expect(layout).toContain('href="#main-content"');
@@ -35,6 +40,11 @@ describe("public accessibility and image-loading contracts", () => {
     expect(button).toContain('sm: "min-h-11 rounded-md px-3"');
     expect(button).toContain('icon: "h-11 w-11"');
     expect(vehicle).toContain("h-11 w-11 items-center");
+    expect(header).toContain("relative h-11 w-11 rounded-full");
+    expect(favorites).toContain('className="h-11 w-11"');
+    expect(concierge).toContain('className="h-11 w-11 shrink-0 rounded-xl"');
+    expect(calendar).toContain('"h-11 w-11 p-0 font-normal');
+    expect(sidebar).toContain('cn("h-11 w-11", className)');
   });
 
   it("prioritizes the vehicle hero image and keeps mobile support links visible", () => {
