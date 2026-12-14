@@ -1,11 +1,12 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { ConciergeChat } from "./ConciergeChat";
 import { useConciergeActions, useConciergeThreads } from "@/hooks/use-concierge";
 import { useAuth } from "@/contexts/AuthContext";
 import { Route, Maximize2 } from "lucide-react";
+
+const ConciergeChat = lazy(() => import("./ConciergeChat").then((module) => ({ default: module.ConciergeChat })));
 
 const HIDDEN_PREFIXES = [
   "/cars/",
@@ -24,7 +25,7 @@ export function ConciergeLauncher() {
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [threadId, setThreadId] = useState<string | null>(null);
-  const { data: threads } = useConciergeThreads();
+  const { data: threads } = useConciergeThreads(open);
   const { createThread } = useConciergeActions();
 
   useEffect(() => {
@@ -72,9 +73,17 @@ export function ConciergeLauncher() {
             )}
           </SheetHeader>
           {threadId ? (
-            <ConciergeChat key={threadId} threadId={threadId} compact className="min-h-0 flex-1" />
+            <Suspense
+              fallback={
+                <div className="flex flex-1 items-center justify-center text-sm text-muted-foreground" role="status">
+                  Loading trip assistant…
+                </div>
+              }
+            >
+              <ConciergeChat key={threadId} threadId={threadId} compact className="min-h-0 flex-1" />
+            </Suspense>
           ) : (
-            <div className="flex flex-1 items-center justify-center text-sm text-muted-foreground">
+            <div className="flex flex-1 items-center justify-center text-sm text-muted-foreground" role="status">
               Getting ready…
             </div>
           )}
