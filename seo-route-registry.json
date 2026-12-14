@@ -284,6 +284,132 @@
       "description": "Enter the 6-digit code we sent you to confirm your Rentauto.ca account.",
       "indexable": false,
       "sitemap": false
+    },
+    {
+      "pattern": "/host/cars/new",
+      "title": "Add a vehicle | Rentauto.ca",
+      "description": "Create a new vehicle listing for your Rentauto host account.",
+      "indexable": false,
+      "sitemap": false
+    },
+    {
+      "pattern": "/host/cars/:id/documents",
+      "title": "Vehicle documents | Rentauto.ca",
+      "description": "Manage documents for a vehicle in your Rentauto host account.",
+      "indexable": false,
+      "sitemap": false
+    },
+    {
+      "pattern": "/admin/launch-checklist",
+      "title": "Launch checklist | Rentauto.ca",
+      "description": "Rentauto administrative launch checklist.",
+      "indexable": false,
+      "sitemap": false
+    },
+    {
+      "pattern": "/admin/vehicle-reviews",
+      "title": "Vehicle reviews | Rentauto.ca",
+      "description": "Rentauto administrative vehicle review queue.",
+      "indexable": false,
+      "sitemap": false
+    },
+    {
+      "pattern": "/admin/incidents",
+      "title": "Trip incidents | Rentauto.ca",
+      "description": "Rentauto administrative incident queue.",
+      "indexable": false,
+      "sitemap": false
+    },
+    {
+      "pattern": "/admin/cancellations",
+      "title": "Cancellations | Rentauto.ca",
+      "description": "Rentauto administrative cancellation queue.",
+      "indexable": false,
+      "sitemap": false
+    },
+    {
+      "pattern": "/admin/payouts",
+      "title": "Payouts | Rentauto.ca",
+      "description": "Rentauto administrative payout controls.",
+      "indexable": false,
+      "sitemap": false
+    },
+    {
+      "pattern": "/admin/support",
+      "title": "Support administration | Rentauto.ca",
+      "description": "Rentauto administrative support queue.",
+      "indexable": false,
+      "sitemap": false
+    },
+    {
+      "pattern": "/dashboard",
+      "title": "Your dashboard | Rentauto.ca",
+      "description": "Manage your Rentauto account and trips.",
+      "indexable": false,
+      "sitemap": false
+    },
+    {
+      "pattern": "/dashboard/trips",
+      "title": "Dashboard trips | Rentauto.ca",
+      "description": "Manage your Rentauto trips.",
+      "indexable": false,
+      "sitemap": false
+    },
+    {
+      "pattern": "/dashboard/favorites",
+      "title": "Dashboard favorites | Rentauto.ca",
+      "description": "Manage your saved Rentauto vehicles.",
+      "indexable": false,
+      "sitemap": false
+    },
+    {
+      "pattern": "/dashboard/messages",
+      "title": "Dashboard messages | Rentauto.ca",
+      "description": "Manage your Rentauto trip messages.",
+      "indexable": false,
+      "sitemap": false
+    },
+    {
+      "pattern": "/dashboard/profile",
+      "title": "Dashboard profile | Rentauto.ca",
+      "description": "Manage your Rentauto profile.",
+      "indexable": false,
+      "sitemap": false
+    },
+    {
+      "pattern": "/dashboard/documents",
+      "title": "Dashboard documents | Rentauto.ca",
+      "description": "Manage your Rentauto documents.",
+      "indexable": false,
+      "sitemap": false
+    },
+    {
+      "pattern": "/dashboard/payments",
+      "title": "Dashboard payments | Rentauto.ca",
+      "description": "View your Rentauto payment history.",
+      "indexable": false,
+      "sitemap": false
+    },
+    {
+      "pattern": "/dashboard/notifications",
+      "title": "Dashboard notifications | Rentauto.ca",
+      "description": "Manage your Rentauto notifications.",
+      "indexable": false,
+      "sitemap": false
+    },
+    {
+      "pattern": "/dashboard/support",
+      "title": "Dashboard support | Rentauto.ca",
+      "description": "Manage your Rentauto support requests.",
+      "indexable": false,
+      "sitemap": false
+    },
+    {
+      "pattern": "/dashboard/security",
+      "title": "Dashboard security | Rentauto.ca",
+      "description": "Manage your Rentauto account security.",
+      "indexable": false,
+      "sitemap": false
     }
   ]
 }
