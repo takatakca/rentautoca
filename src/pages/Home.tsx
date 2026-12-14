@@ -203,15 +203,27 @@ export default function Home() {
 
       {/* AIRPORT STORY — full-bleed editorial */}
       <section className="relative isolate my-4">
-        <img
-          src={yulImg}
-          alt="Traveller collecting a rental car at Montréal-Trudeau airport"
-          loading="lazy"
-          decoding="async"
-          width={1600}
-          height={1000}
-          className="absolute inset-0 -z-10 h-full w-full object-cover"
-        />
+        <picture>
+          <source
+            type="image/avif"
+            srcSet="/images/rentauto/loc-yul-640.avif 640w, /images/rentauto/loc-yul-960.avif 960w, /images/rentauto/loc-yul-1280.avif 1280w"
+            sizes="100vw"
+          />
+          <source
+            type="image/webp"
+            srcSet="/images/rentauto/loc-yul-640.webp 640w, /images/rentauto/loc-yul-960.webp 960w, /images/rentauto/loc-yul-1280.webp 1280w"
+            sizes="100vw"
+          />
+          <img
+            src={yulImg}
+            alt="Traveller collecting a rental car at Montréal-Trudeau airport"
+            loading="lazy"
+            decoding="async"
+            width={1600}
+            height={1000}
+            className="absolute inset-0 -z-10 h-full w-full object-cover"
+          />
+        </picture>
         <div className="absolute inset-0 -z-10 bg-overlay/75 md:bg-gradient-to-r md:from-overlay/90 md:via-overlay/70 md:to-overlay/30" />
         <div className="container py-16 md:py-24">
           <div className="max-w-xl">
