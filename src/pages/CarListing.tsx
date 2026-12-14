@@ -330,7 +330,7 @@ export default function CarListing() {
           </section>
 
           <FAQSection />
-        </main>
+        </section>
 
         <aside className="hidden lg:block" aria-label="Booking">
           <div className="sticky top-24">
