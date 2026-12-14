@@ -66,4 +66,70 @@ describe("LiveLocationCard Realtime subscription", () => {
     );
     expect(mocks.channel.subscribe).toHaveBeenCalledTimes(1);
   });
+  it("labels a recent provider ping as LIVE", async () => {
+    mocks.useQuery.mockReturnValue({
+      data: [{
+        lat: 45.5017,
+        lng: -73.5673,
+        speed_kmh: 42,
+        heading: 180,
+        recorded_at: new Date(Date.now() - 30_000).toISOString(),
+        accuracy_meters: 8,
+      }],
+      isLoading: false,
+    });
+
+    await act(async () => {
+      root.render(<LiveLocationCard tripId="trip-fresh" />);
+    });
+
+    expect(host.textContent).toContain("LIVE");
+    expect(host.textContent).toContain("Live vehicle location");
+    expect(host.textContent).not.toContain("LAST KNOWN");
+  });
+
+  it("labels an old provider ping as LAST KNOWN, never LIVE", async () => {
+    mocks.useQuery.mockReturnValue({
+      data: [{
+        lat: 45.5017,
+        lng: -73.5673,
+        speed_kmh: 42,
+        heading: 180,
+        recorded_at: new Date(Date.now() - 3 * 60_000).toISOString(),
+        accuracy_meters: 8,
+      }],
+      isLoading: false,
+    });
+
+    await act(async () => {
+      root.render(<LiveLocationCard tripId="trip-stale" />);
+    });
+
+    expect(host.textContent).toContain("LAST KNOWN");
+    expect(host.textContent).not.toContain("LIVE");
+    expect(host.textContent).toContain("last reported position only");
+    expect(host.textContent).toContain("Last known vehicle location");
+  });
+
+  it("does not label an invalid timestamp as LIVE", async () => {
+    mocks.useQuery.mockReturnValue({
+      data: [{
+        lat: 45.5017,
+        lng: -73.5673,
+        speed_kmh: null,
+        heading: null,
+        recorded_at: "not-a-timestamp",
+        accuracy_meters: null,
+      }],
+      isLoading: false,
+    });
+
+    await act(async () => {
+      root.render(<LiveLocationCard tripId="trip-invalid" />);
+    });
+
+    expect(host.textContent).toContain("LAST KNOWN");
+    expect(host.textContent).not.toContain("LIVE");
+    expect(host.textContent).toContain("Update time unavailable");
+  });
 });

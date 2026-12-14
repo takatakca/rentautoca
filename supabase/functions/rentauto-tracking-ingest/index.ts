@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { parseProviderRecordedAt } from "../../../src/lib/tracking-timestamp.ts";
 
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -123,8 +124,10 @@ Deno.serve(async (req: Request) => {
       : typeof body.accuracy_meters === "number"
         ? body.accuracy_meters
         : NaN;
-  const recordedAt =
-    typeof body.recorded_at === "string" ? body.recorded_at : new Date().toISOString();
+  const recordedAt = parseProviderRecordedAt(body.recorded_at);
+  if (!recordedAt) {
+    return json({ error: "Invalid payload" }, 400);
+  }
 
   if (
     !provider ||
@@ -140,7 +143,7 @@ Deno.serve(async (req: Request) => {
       (!Number.isFinite(heading) || heading < 0 || heading >= 360)) ||
     (accuracy !== null &&
       (!Number.isFinite(accuracy) || accuracy < 0 || accuracy > 100_000)) ||
-    Number.isNaN(Date.parse(recordedAt))
+
   ) {
     return json({ error: "Invalid payload" }, 400);
   }

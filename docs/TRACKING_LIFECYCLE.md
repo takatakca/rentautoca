@@ -56,3 +56,12 @@ For Postgres Changes on a non-public schema, the table must be in the `supabase_
 ## Verification boundary
 
 The UI's Realtime event invalidates the trip-scoped query; the query still reads authoritative rows through the `rentauto` schema and is subject to the same RLS policy. If Realtime is unavailable, the card retains its 60-second polling fallback. The card is rendered only while the trip is `active`; it is hidden as soon as check-out begins. A green frontend test does not prove the production publication, policies, or Coolify deployment; verify those independently before certification.
+
+
+## GPS freshness status (UI contract)
+
+- The card polls its query every 60 seconds.
+- The green pulsing **LIVE** label is allowed only when the latest provider event has a valid source `recorded_at` timestamp that is not in the future and is no more than 120 seconds old.
+- After 120 seconds, or when the timestamp is invalid/future, the card changes to **LAST KNOWN**, removes the live pulse, and explicitly says the map is only the last reported position.
+- The 120-second window is a conservative UI freshness rule (two refresh cycles), not a provider delivery SLA. No GPS provider cadence is currently guaranteed by the provider setup contract. Integrations should send source-timestamped pings at least once per minute; do not widen the live window to conceal delayed or missing pings.
+- `rentauto-tracking-ingest` now requires the provider's original timezone-aware `recorded_at`; it no longer substitutes server receipt time. The database still rejects timestamps more than 24 hours old or more than five minutes in the future. A delayed ping may be stored as history during an active trip, but it must never be presented as live.
