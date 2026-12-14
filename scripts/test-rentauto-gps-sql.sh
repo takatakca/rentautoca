@@ -11,7 +11,11 @@ CREATE TABLE rentauto.vehicle_tracking_devices(id uuid PRIMARY KEY, car_id uuid,
 CREATE TABLE rentauto.trip_tracking_sessions(trip_id uuid, car_id uuid, status text, started_at timestamptz);
 CREATE TABLE rentauto.vehicle_location_events(trip_id uuid, car_id uuid, lat numeric, lng numeric, speed_kmh numeric, heading numeric, accuracy_meters numeric, source text, recorded_at timestamptz);
 CREATE TABLE rentauto.trip_handoff_snapshots(trip_id uuid, phase text, submitted_by uuid, tracking_consent_at timestamptz);
-INSERT INTO rentauto.trips VALUES ('00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000002','active');
+INSERT INTO rentauto.trips VALUES
+  ('00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000002','active'),
+  ('00000000-0000-4000-8000-000000000011','00000000-0000-4000-8000-000000000002','confirmed'),
+  ('00000000-0000-4000-8000-000000000012','00000000-0000-4000-8000-000000000002','completed'),
+  ('00000000-0000-4000-8000-000000000013','00000000-0000-4000-8000-000000000002','cancelled');
 INSERT INTO rentauto.vehicle_tracking_devices VALUES ('00000000-0000-4000-8000-000000000003','00000000-0000-4000-8000-000000000004','test','device','active',NULL,NULL);
 INSERT INTO rentauto.trip_tracking_sessions VALUES ('00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000004','active',now());
 SQL
@@ -25,6 +29,28 @@ END $$;
 SELECT set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000002',false);
 SET ROLE authenticated;
 SELECT public.rentauto_my_gps_authorization('00000000-0000-4000-8000-000000000001',true);
+-- A pre-rental confirmed trip may be granted so consent can be prepared for check-in.
+SELECT public.rentauto_my_gps_authorization('00000000-0000-4000-8000-000000000011',true);
+-- A finished or cancelled trip must not accept a new/re-enabled GPS grant.
+DO $gps$
+BEGIN
+  BEGIN
+    PERFORM public.rentauto_my_gps_authorization('00000000-0000-4000-8000-000000000012',true);
+    RAISE EXCEPTION 'completed trip GPS grant unexpectedly allowed';
+  EXCEPTION WHEN SQLSTATE '22023' THEN
+    IF SQLERRM <> 'gps_authorization_not_available' THEN RAISE; END IF;
+  END;
+  BEGIN
+    PERFORM public.rentauto_my_gps_authorization('00000000-0000-4000-8000-000000000013',true);
+    RAISE EXCEPTION 'cancelled trip GPS grant unexpectedly allowed';
+  EXCEPTION WHEN SQLSTATE '22023' THEN
+    IF SQLERRM <> 'gps_authorization_not_available' THEN RAISE; END IF;
+  END;
+  IF public.rentauto_my_gps_authorization('00000000-0000-4000-8000-000000000012',false) IS DISTINCT FROM false THEN
+    RAISE EXCEPTION 'completed trip GPS withdrawal failed';
+  END IF;
+END
+$gps$;
 RESET ROLE;
 DO $$ BEGIN
  IF (public.rentauto_ingest_location('test','device',45,-73)->>'recorded')::boolean IS DISTINCT FROM true THEN RAISE EXCEPTION 'authorization failed'; END IF;
