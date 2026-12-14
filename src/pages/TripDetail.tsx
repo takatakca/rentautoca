@@ -15,6 +15,7 @@ import { LiveLocationCard } from "@/components/tracking/LiveLocationCard";
 import { TripReviewCard } from "@/components/trips/TripReviewCard";
 import { TripEvidenceCard } from "@/components/trips/TripEvidenceCard";
 import { TripCancellationCard } from "@/components/trips/TripCancellationCard";
+import { shouldShowLiveLocation } from "@/lib/tracking-visibility";
 
 export default function TripDetail() {
   const { tripId } = useParams<{ tripId: string }>();
@@ -188,7 +189,7 @@ export default function TripDetail() {
 
       {trip.guest_id === user?.id && <GpsAuthorizationCard key={trip.id} tripId={trip.id} />}
 
-      {["active", "check_out_pending"].includes(trip.status) && (
+      {shouldShowLiveLocation(trip.status) && (
         <LiveLocationCard tripId={trip.id} showRoute />
       )}
 
