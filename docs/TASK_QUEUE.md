@@ -1,3 +1,14 @@
+## 2026-12-14 — Remaining release gates — public main verified; PR candidate CI green; production NO-GO
+
+1. **Coolify operator gate:** public `coolify.takatak.ca/login` now renders the sign-in page, but there is no authenticated browser session and no app/DB/volume/network mapping. Obtain authorized read-only operator access; record environment-variable names only, never values.
+2. **Architecture gate:** approve PostgreSQL target plus Auth/API/RPC/Realtime/Storage/Edge Function compatibility; preserve shared Supabase V1 until an approved cutover. Do not apply PR #48 migrations to V1.
+3. **Production backup gate:** after target scope and encrypted restricted destination approval, capture a real RentAuto-scoped backup; verify SHA-256 and archive listing; restore to a separate approved instance; validate schema, aggregates, roles, RLS, policies, grants, functions, triggers, publications, sequences and app smoke. CI synthetic proof is not a production receipt.
+4. **Legal gate:** privacy policy, terms, insurance, help, cancellation and retention/fulfilment require owner/legal approval. PR now noindexes draft legal routes; do not remove draft notices or index these pages until approved.
+5. **Inventory and acceptance:** real authorized vehicle inventory, login/OTP/OAuth, guest/host/admin, booking, non-charging checkout, webhook, GPS consent/tracking, cancellation, privacy centre backend, mobile/accessibility and genuine LC1.
+6. **Release gate:** PR #48 stays OPEN/DRAFT/UNMERGED. Only after approval, backup/restore and rollback evidence: backend→Edge→frontend exact SHA; then fresh dual-domain health/revision and end-to-end certification.
+
+**Completed this pass:** four fresh public endpoint reads matched main; synthetic PostgreSQL 16 backup/checksum/isolated restore passed both push and PR CI 6/6; sitemap + robots route added; draft legal/privacy-center noindex added; 145 tests/20 files pass.
+
 ## 2026-12-14 08:55 EST — RENTAUTO successor verification — public frontend LIVE / full product NO-GO
 
 - Repository: `takatakca/rentautoca`; production `main` = `e5ea0bc9fad46a3521d2616ff93eea99211be69a`. Main CI run [48330304525](https://github.com/takatakca/rentautoca/actions/runs/48330304525) is completed SUCCESS (3/3).
