@@ -11,7 +11,13 @@ function harness(orderedResult: string | null, error: object | null = null, revi
     : ({ data: orderedResult, error }));
   const getUser = vi.fn(async () => ({ data: { user: { id: "test-account" } }, error: null }));
   let handler: (request: Request) => Promise<Response>;
-  const env: Record<string, string> = { SUPABASE_ANON_KEY: "test-anon", SUPABASE_URL: "https://invalid.test", SUPABASE_SERVICE_ROLE_KEY: "test-service" };
+  const env: Record<string, string> = {
+    SUPABASE_ANON_KEY: "test-anon",
+    SUPABASE_PUBLISHABLE_KEY: "test-publishable-local",
+    SUPABASE_PUBLISHABLE_KEYS: JSON.stringify({ default: "test-publishable", alternate: "test-publishable-alt" }),
+    SUPABASE_URL: "https://invalid.test",
+    SUPABASE_SERVICE_ROLE_KEY: "test-service",
+  };
   const runtime = { env: { get: (key: string) => env[key] }, serve: (fn: typeof handler) => { handler = fn; } };
   const createClient = () => ({ auth: { getUser }, schema: () => ({ rpc }) });
   new Function("Deno", "createClient", executable)(runtime, createClient);
@@ -78,4 +84,49 @@ describe("privacy Edge HTTP integration (mock database)", () => {
     expect(res.status).toBe(201);
     expect(await res.json()).toMatchObject({ok:true,revision:"21"});
   });
+  it("accepts the named publishable key and its SDK bearer mirror for anonymous visitors", async () => {
+    const h = harness("accepted", null, "12");
+    const res = await h.request(post(
+      JSON.stringify({ action: "optional_consent_revision", visitor_id: visitor }),
+      { apikey: "test-publishable", authorization: "Bearer test-publishable" },
+    ));
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ ok: true, revision: "12" });
+    expect(h.rpc).toHaveBeenCalledWith("optional_consent_revision", expect.objectContaining({
+      p_visitor_id: visitor,
+      p_auth_user_id: null,
+    }));
+  });
+  it("accepts the local single-key publishable fallback", async () => {
+    const h = harness("accepted", null, "13");
+    const res = await h.request(post(
+      JSON.stringify({ action: "optional_consent_revision", visitor_id: visitor }),
+      { apikey: "test-publishable-local", authorization: "Bearer test-publishable-local" },
+    ));
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ ok: true, revision: "13" });
+  });
+  it("rejects an unconfigured public API key before database access", async () => {
+    const h = harness("accepted");
+    const res = await h.request(post(
+      JSON.stringify({ action: "optional_consent_revision", visitor_id: visitor }),
+      { apikey: "test-unconfigured-key" },
+    ));
+    expect(res.status).toBe(401);
+    expect(h.rpc).not.toHaveBeenCalled();
+  });
+  it("validates a real user JWT when the publishable API key is present", async () => {
+    const h = harness("accepted", null, "14");
+    const res = await h.request(post(
+      JSON.stringify({ action: "record_optional_consent", visitor_id: visitor, decision: "denied" }),
+      { apikey: "test-publishable", authorization: "Bearer test-user-session-jwt" },
+    ));
+    expect(res.status).toBe(201);
+    expect(h.rpc).toHaveBeenCalledWith("record_optional_consent_ordered", expect.objectContaining({
+      p_visitor_id: visitor,
+      p_auth_user_id: "test-account",
+      p_decision: "denied",
+    }));
+  });
+
 });
