@@ -11,11 +11,11 @@ export interface ConciergeThread {
   updated_at: string;
 }
 
-export function useConciergeThreads() {
+export function useConciergeThreads(enabled = true) {
   const { user } = useAuth();
   return useQuery({
     queryKey: ["concierge-threads", user?.id],
-    enabled: !!user,
+    enabled: enabled && !!user,
     queryFn: async (): Promise<ConciergeThread[]> => {
       const { data, error } = await supabase
         .from("concierge_threads")
