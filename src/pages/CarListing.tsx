@@ -287,7 +287,7 @@ export default function CarListing() {
       </div>
 
       <div className="mx-auto grid max-w-7xl gap-10 px-4 pt-8 md:px-6 lg:grid-cols-[minmax(0,1fr)_380px]">
-        <main className="min-w-0 space-y-10">
+        <section className="min-w-0 space-y-10" aria-label="Vehicle details">
           <VehicleIdentity car={car} />
           {isDisabled && <DisabledVehicleBanner />}
 
