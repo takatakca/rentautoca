@@ -26,8 +26,8 @@ function json(body: unknown, status = 200) {
 type CheckoutClaim = {
   generation: number;
   stripeSessionId: string | null;
-  checkoutExpiresAt: string;
-  fingerprint: string;
+  checkoutExpiresAt: string | null;
+  fingerprint: string | null;
 };
 
 type CheckoutContext = {
@@ -186,8 +186,14 @@ Deno.serve(async (req: Request) => {
 
   const stripe = new Stripe(stripeKey);
   const fingerprint = await sha256Hex([
-    context.tripId, context.holdId, String(context.totalCents),
-    context.currency.toUpperCase(), context.bookingReference,
+    context.tripId,
+    context.holdId,
+    authData.user.id,
+    String(context.totalCents),
+    context.currency.toUpperCase(),
+    context.bookingReference,
+    context.vehicleName || "",
+    context.photoUrl || "",
   ].join(":"));
 
   const claimCheckout = async () => {
@@ -240,6 +246,10 @@ Deno.serve(async (req: Request) => {
     if (claimError || !claim || claim.stripeSessionId) {
       return json({ error: "Payment session changed; retry", code: "CHECKOUT_CONFLICT" }, 409);
     }
+  }
+
+  if (!claim.fingerprint || !claim.checkoutExpiresAt || claim.generation < 1) {
+    return json({ error: "Payment session generation is invalid", code: "CHECKOUT_CONFLICT" }, 409);
   }
 
   const publicAppUrl =

@@ -591,8 +591,15 @@ BEGIN
     THEN RAISE EXCEPTION 'driver_verification_required' USING ERRCODE='42501'; END IF;
   SELECT * INTO v_hold FROM rentauto.booking_holds WHERE trip_id=p_trip_id AND status='active' AND expires_at>now() FOR UPDATE;
   IF NOT FOUND THEN RAISE EXCEPTION 'booking_hold_expired' USING ERRCODE='P0002'; END IF;
-  IF v_trip.stripe_checkout_fingerprint IS DISTINCT FROM p_fingerprint THEN
-    IF v_trip.stripe_session_id IS NOT NULL THEN RAISE EXCEPTION 'checkout_session_replacement_required' USING ERRCODE='40001'; END IF;
+  -- A bound provider session is returned as-is even when its fingerprint is stale.
+  -- The Edge function must inspect/expire it first, then CAS-release it before a
+  -- new generation can be claimed. This keeps the replacement path reachable
+  -- without ever allowing two payable sessions to be created concurrently.
+  IF v_trip.stripe_session_id IS NULL AND (
+       v_trip.stripe_checkout_fingerprint IS DISTINCT FROM p_fingerprint
+       OR v_trip.stripe_checkout_expires_at IS NULL
+       OR v_trip.stripe_checkout_expires_at <= now()+interval '30 minutes'
+     ) THEN
     IF v_hold.expires_at < now()+interval '33 minutes' THEN RAISE EXCEPTION 'booking_hold_too_short_for_checkout' USING ERRCODE='22023'; END IF;
     UPDATE rentauto.trips SET stripe_checkout_generation=stripe_checkout_generation+1,
       stripe_checkout_fingerprint=p_fingerprint,stripe_checkout_expires_at=now()+interval '32 minutes',updated_at=now()

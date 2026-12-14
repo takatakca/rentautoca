@@ -30,17 +30,28 @@ CAR=11111111-1111-4111-8111-111111111111; G=22222222-2222-4222-8222-222222222222
 A=$(printf 'a%.0s' {1..64}); B=$(printf 'b%.0s' {1..64})
 psql -X -v ON_ERROR_STOP=1 <<SQL
 INSERT INTO rentauto.cars VALUES('$CAR','active',10000,200,25,'CAD',2026,'Test','Car');
-INSERT INTO rentauto.driver_verifications VALUES('$G','approved',current_date+365);
-INSERT INTO rentauto.trips(id,guest_id,car_id,start_at,end_at,total_cents,currency,status,payment_status,booking_reference) VALUES('$T','$G','$CAR',now()+interval '2 days',now()+interval '3 days',11498,'CAD','draft','unpaid','RA-CI-001');
-INSERT INTO rentauto.booking_holds(id,trip_id,car_id,status,expires_at,start_at,end_at) VALUES('$H','$T','$CAR','active',now()+interval '40 minutes',now()+interval '2 days',now()+interval '3 days');
 SQL
-qd(){ psql -XAtqc "select (rentauto.compute_trip_quote('$CAR','$1','$2')->>'days')::int"; }
+
+qd(){ psql -XAtqc "select (rentauto.compute_trip_quote('$CAR'::uuid,'$1'::timestamptz,'$2'::timestamptz)->>'days')::int"; }
 [[ "$(qd '2026-11-01 00:00 America/Toronto' '2026-11-02 00:00 America/Toronto')" == 1 ]]
 [[ "$(qd '2026-03-08 00:00 America/Toronto' '2026-03-09 00:00 America/Toronto')" == 1 ]]
+[[ "$(qd '2026-07-01 00:00 America/Toronto' '2026-07-04 00:00 America/Toronto')" == 3 ]]
 [[ "$(qd '2026-11-01 00:00 America/Toronto' '2026-11-08 00:00 America/Toronto')" == 7 ]]
 [[ "$(qd '2028-02-28 00:00 America/Toronto' '2028-03-01 00:00 America/Toronto')" == 2 ]]
 [[ "$(qd '2026-01-01 00:00 America/Toronto' '2027-01-01 00:00 America/Toronto')" == 365 ]]
 if qd '2026-01-01 00:00 America/Toronto' '2027-01-02 00:00 America/Toronto' >/dev/null 2>&1; then exit 1; fi
+
+[[ "$(psql -XAtqc "select to_regprocedure('rentauto.compute_trip_quote(uuid,timestamp with time zone,timestamp with time zone,uuid[],uuid,uuid)') is not null")" == t ]]
+[[ "$(psql -XAtqc "select to_regprocedure('public.rentauto_finalize_paid_booking(uuid,text,text,integer,text,text,timestamp with time zone)') is not null")" == t ]]
+[[ "$(psql -XAtqc "select to_regprocedure('public.rentauto_fail_checkout_session(uuid,text,text)') is not null")" == t ]]
+
+# Install the checkout fixture only after quote/DST tests so its active hold cannot
+# contaminate the 365-day quote interval.
+psql -X -v ON_ERROR_STOP=1 <<SQL
+INSERT INTO rentauto.driver_verifications VALUES('$G','approved',current_date+365);
+INSERT INTO rentauto.trips(id,guest_id,car_id,start_at,end_at,total_cents,currency,status,payment_status,booking_reference) VALUES('$T','$G','$CAR',now()+interval '2 days',now()+interval '3 days',11498,'CAD','draft','unpaid','RA-CI-001');
+INSERT INTO rentauto.booking_holds(id,trip_id,car_id,status,expires_at,start_at,end_at) VALUES('$H','$T','$CAR','active',now()+interval '40 minutes',now()+interval '2 days',now()+interval '3 days');
+SQL
 rm -f /tmp/ra-c-*.txt /tmp/ra-r-*.txt
 for i in $(seq 1 12); do (psql -XAtqc "select public.rentauto_claim_checkout_generation('$T','$G','$A')->>'generation'" >"/tmp/ra-c-$i.txt") & done; wait
 for f in /tmp/ra-c-*.txt; do [[ "$(cat "$f")" == 1 ]]; done
@@ -48,9 +59,18 @@ for f in /tmp/ra-c-*.txt; do [[ "$(cat "$f")" == 1 ]]; done
 for i in $(seq 1 12); do (psql -XAtqc "select public.rentauto_record_checkout_session_v2('$T','$G','cs_test_same',1,'$A')->>'checkoutGeneration'" >"/tmp/ra-r-$i.txt") & done; wait
 for f in /tmp/ra-r-*.txt; do [[ "$(cat "$f")" == 1 ]]; done
 [[ "$(psql -XAtqc "select count(*) from rentauto.trip_events where trip_id='$T' and event_type='checkout_session_created'")" == 1 ]]
-if psql -XAtqc "select public.rentauto_claim_checkout_generation('$T','$G','$B')" >/dev/null 2>&1; then exit 1; fi
+# A changed requested fingerprint must expose the current bound session without
+# mutating its generation/fingerprint, so Edge can validate/expire then CAS-release.
+[[ "$(psql -XAtqc "select public.rentauto_claim_checkout_generation('$T','$G','$B')->>'generation'")" == 1 ]]
+[[ "$(psql -XAtqc "select public.rentauto_claim_checkout_generation('$T','$G','$B')->>'stripeSessionId'")" == cs_test_same ]]
+[[ "$(psql -XAtqc "select stripe_checkout_fingerprint from rentauto.trips where id='$T'")" == "$A" ]]
+
 [[ "$(psql -XAtqc "select public.rentauto_release_checkout_session('$T','$G','cs_test_same',1,'$A')->>'released'")" == true ]]
 [[ "$(psql -XAtqc "select public.rentauto_claim_checkout_generation('$T','$G','$B')->>'generation'")" == 2 ]]
 if psql -XAtqc "select public.rentauto_record_checkout_session_v2('$T','$G','cs_stale',1,'$A')" >/dev/null 2>&1; then exit 1; fi
-[[ "$(psql -XAtqc "select array_to_string(array(select grantee from information_schema.routine_privileges where routine_schema='public' and routine_name='rentauto_claim_checkout_generation' and privilege_type='EXECUTE' order by grantee),',')")" == service_role ]]
+
+[[ "$(psql -XAtqc "select has_function_privilege('service_role','public.rentauto_claim_checkout_generation(uuid,uuid,text)','EXECUTE')")" == t ]]
+[[ "$(psql -XAtqc "select has_function_privilege('anon','public.rentauto_claim_checkout_generation(uuid,uuid,text)','EXECUTE')")" == f ]]
+[[ "$(psql -XAtqc "select has_function_privilege('authenticated','public.rentauto_claim_checkout_generation(uuid,uuid,text)','EXECUTE')")" == f ]]
+
 echo "fresh-db booking/payment + DST + concurrency smoke passed"
