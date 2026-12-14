@@ -43,7 +43,6 @@ export function ConciergeLauncher() {
     <>
       <Button
         onClick={() => (user ? setOpen(true) : navigate(`/login?redirect=/concierge`))}
-        aria-label="Open trip planning help"
         variant="secondary"
         className="fixed bottom-24 right-4 z-40 h-11 gap-2 rounded-full border border-border pl-4 pr-5 shadow-lg backdrop-blur md:bottom-6"
       >
