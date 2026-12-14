@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseProviderRecordedAt } from "@/lib/tracking-timestamp";
+import { parseProviderRecordedAt } from "../../supabase/functions/_shared/tracking-timestamp.ts";
 
 describe("provider GPS source timestamp", () => {
   it("normalizes a timezone-aware UTC timestamp", () => {

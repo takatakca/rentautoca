@@ -1,6 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
-import { parseProviderRecordedAt } from "../../../src/lib/tracking-timestamp.ts";
+import { parseProviderRecordedAt } from "../_shared/tracking-timestamp.ts";
 
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
