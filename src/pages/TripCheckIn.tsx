@@ -198,7 +198,7 @@ export default function CheckIn() {
             exterior_photos: exteriorPhotos,
             interior_photos: interiorPhotos,
             pickup_confirmed: pickupConfirmed,
-            consent_accepted_at: new Date().toISOString(),
+            tracking_consent: trackingConsent,
           },
         },
       });
@@ -209,7 +209,7 @@ export default function CheckIn() {
 
       toast({
         title: "Trip started",
-        description: "Your pickup evidence has been sealed and tracking is active.",
+        description: "Your pickup evidence has been sealed. Tracking follows your saved authorization.",
       });
       navigate(`/trips/${tripId}`);
     } catch (error) {
@@ -335,7 +335,7 @@ export default function CheckIn() {
               Vehicle telematics may be used only during the active rental window for safety, recovery and trip operations. The active tracking session ends at check-out.
             </p>
             <label className="flex items-start gap-2">
-              <Checkbox checked={trackingConsent} onCheckedChange={(value) => setTrackingConsent(Boolean(value))} />
+              <Checkbox checked={trackingConsent} onCheckedChange={(value) => setTrackingConsent(value === true)} />
               <span>I consent to active-trip vehicle tracking.</span>
             </label>
           </CardContent>

@@ -24,6 +24,21 @@ describe("Rentauto production SEO contracts", () => {
     expect(marketing).not.toContain("Browse hundreds of cars");
   });
 
+  it("keeps the sitemap aligned with static indexable routes", () => {
+    const sitemap = read("public/sitemap.xml");
+    expect(sitemap).toContain("https://rentauto.ca/concierge");
+    expect(sitemap).toContain("https://rentauto.ca/travel-planner");
+    expect(sitemap).not.toContain("/checkout");
+    expect(sitemap).not.toContain("/trips");
+  });
+
+  it("serves real 404s and route-specific initial head metadata", () => {
+    const server = read("server.cjs");
+    expect(server).toContain("known ? 200 : 404");
+    expect(server).toContain("renderInitialHead");
+    expect(server).toContain("noindex, nofollow");
+  });
+
   it("documents Coolify deployment and public release verification", () => {
     expect(readme).toContain("Rentauto CI");
     expect(readme).toContain("Production runtime: Coolify");

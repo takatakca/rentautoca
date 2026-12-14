@@ -1,4 +1,5 @@
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { rentalCalendarDays } from "./rental-days.ts";
 
 export type PricingAdminClient = ReturnType<typeof createClient>;
 
@@ -77,9 +78,8 @@ export async function buildTripQuote(
     throw new TripQuoteError("INVALID_TRIP_DATES", 400);
   }
 
-  const diffMs = end.getTime() - start.getTime();
-  const maximumMs = 365 * 24 * 60 * 60 * 1000;
-  if (diffMs > maximumMs) {
+  const days = rentalCalendarDays(start, end);
+  if (days > 365) {
     throw new TripQuoteError("TRIP_DURATION_TOO_LONG", 400);
   }
 
@@ -135,7 +135,6 @@ export async function buildTripQuote(
     throw new TripQuoteError("DATES_TEMPORARILY_HELD", 409);
   }
 
-  const days = Math.max(1, Math.ceil(diffMs / (24 * 60 * 60 * 1000)));
   const basePrice = car.base_daily_price_cents * days;
 
   const selectedExtraIds = normalizeExtraIds(input.selectedExtras);

@@ -107,7 +107,7 @@ export function AppHeader() {
               <Button
                 variant="ghost"
                 size="icon"
-                className={cn(transparent && "text-overlay-foreground hover:bg-white/10 hover:text-white")}
+                className={cn("min-h-11 min-w-11", transparent && "text-overlay-foreground hover:bg-white/10 hover:text-white")}
               >
                 <Menu className="h-5 w-5" />
                 <span className="sr-only">Open navigation</span>
@@ -158,7 +158,7 @@ export function AppHeader() {
                     </RoleGate>
                     <Button
                       variant="outline"
-                      className="mt-3"
+                      className="mt-3 min-h-11"
                       onClick={async () => {
                         setMobileOpen(false);
                         await handleSignOut();
@@ -169,22 +169,22 @@ export function AppHeader() {
                   </>
                 ) : (
                   <div className="space-y-2">
-                    <Button asChild className="w-full justify-start">
+                    <Button asChild className="min-h-11 w-full justify-start">
                       <Link to="/login?mode=sms" onClick={() => setMobileOpen(false)}>
                         Continue with SMS
                       </Link>
                     </Button>
-                    <Button asChild variant="outline" className="w-full justify-start">
+                    <Button asChild variant="outline" className="min-h-11 w-full justify-start">
                       <Link to="/login?mode=password" onClick={() => setMobileOpen(false)}>
                         Continue by email
                       </Link>
                     </Button>
-                    <Button asChild variant="outline" className="w-full justify-start">
+                    <Button asChild variant="outline" className="min-h-11 w-full justify-start">
                       <Link to="/login?provider=google" onClick={() => setMobileOpen(false)}>
                         Continue with Google
                       </Link>
                     </Button>
-                    <Button asChild variant="ghost" className="w-full justify-start">
+                    <Button asChild variant="ghost" className="min-h-11 w-full justify-start">
                       <Link to="/signup" onClick={() => setMobileOpen(false)}>
                         Create an account
                       </Link>
@@ -218,7 +218,7 @@ function AccountMenu({
           <Button
             variant="ghost"
             className={cn(
-              "gap-2 rounded-full px-3",
+              "min-h-11 gap-2 rounded-full px-3",
               transparent && "text-overlay-foreground hover:bg-white/10 hover:text-white",
             )}
           >
@@ -261,7 +261,7 @@ function AccountMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" className="relative h-10 w-10 rounded-full p-0">
+        <Button variant="ghost" className="relative h-11 w-11 rounded-full p-0">
           <Avatar className="h-10 w-10">
             <AvatarFallback className="bg-primary text-primary-foreground">
               {user.email?.charAt(0).toUpperCase() || "U"}

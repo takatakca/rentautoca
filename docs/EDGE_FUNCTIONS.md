@@ -58,7 +58,7 @@ updates only for an active tracking session. Invalid/unregistered devices and
 out-of-range payloads are rejected.
 
 Expected request fields include `provider`, `device_identifier`, `lat`,
-`lng`, and optional speed/heading/accuracy/recorded timestamp values.
+`lng`, and a required timezone-aware ISO-8601 `recorded_at` source timestamp; speed, heading and accuracy are optional. Missing or invalid source timestamps are rejected so queued old pings cannot be stamped with server receipt time and mislabelled as current.
 
 ## Concierge
 

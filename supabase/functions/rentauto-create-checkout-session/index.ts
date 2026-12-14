@@ -23,6 +23,13 @@ function json(body: unknown, status = 200) {
   });
 }
 
+type CheckoutClaim = {
+  generation: number;
+  stripeSessionId: string | null;
+  checkoutExpiresAt: string | null;
+  fingerprint: string | null;
+};
+
 type CheckoutContext = {
   tripId: string;
   bookingReference: string;
@@ -38,6 +45,22 @@ type CheckoutContext = {
   holdId: string;
   holdExpiresAt: string;
 };
+
+async function sha256Hex(value: string): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+function sessionMatchesContext(session: Stripe.Checkout.Session, context: CheckoutContext, claim: CheckoutClaim, userId: string): boolean {
+  return session.status === "open" && Boolean(session.url) && session.amount_total === context.totalCents &&
+    session.currency?.toUpperCase() === context.currency.toUpperCase() &&
+    session.metadata?.trip_id === context.tripId && session.metadata?.guest_id === userId &&
+    session.metadata?.hold_id === context.holdId &&
+    session.metadata?.expected_total_cents === String(context.totalCents) &&
+    session.metadata?.currency === context.currency.toUpperCase() &&
+    session.metadata?.checkout_generation === String(claim.generation) &&
+    session.metadata?.checkout_fingerprint === claim.fingerprint;
+}
 
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") {
@@ -162,23 +185,71 @@ Deno.serve(async (req: Request) => {
   }
 
   const stripe = new Stripe(stripeKey);
+  const fingerprint = await sha256Hex([
+    context.tripId,
+    context.holdId,
+    authData.user.id,
+    String(context.totalCents),
+    context.currency.toUpperCase(),
+    context.bookingReference,
+    context.vehicleName || "",
+    context.photoUrl || "",
+  ].join(":"));
 
-  if (context.stripeSessionId) {
+  const claimCheckout = async () => {
+    const { data, error } = await admin.rpc("rentauto_claim_checkout_generation", {
+      p_trip_id: context.tripId,
+      p_user_id: authData.user.id,
+      p_fingerprint: fingerprint,
+    });
+    return { claim: data ? data as CheckoutClaim : null, error };
+  };
+
+  let { claim, error: claimError } = await claimCheckout();
+  if (claimError || !claim) {
+    console.error("[rentauto-create-checkout-session] Claim failed", claimError?.code ?? "unknown");
+    return json({ error: "Payment session is busy", code: "CHECKOUT_CONFLICT" }, 409);
+  }
+
+  if (claim.stripeSessionId) {
+    let existing: Stripe.Checkout.Session;
     try {
-      const existing = await stripe.checkout.sessions.retrieve(
-        context.stripeSessionId,
-      );
-      if (existing.status === "open" && existing.url) {
-        return json({
-          url: existing.url,
-          bookingReference: context.bookingReference,
-          holdExpiresAt: context.holdExpiresAt,
-          reused: true,
-        });
-      }
+      existing = await stripe.checkout.sessions.retrieve(claim.stripeSessionId);
     } catch {
-      // A stale/expired provider session is replaced below.
+      return json({ error: "Payment provider unavailable", code: "PAYMENT_PROVIDER_UNAVAILABLE" }, 502);
     }
+    if (sessionMatchesContext(existing, context, claim, authData.user.id) && existing.url) {
+      return json({ url: existing.url, bookingReference: context.bookingReference, holdExpiresAt: context.holdExpiresAt, reused: true });
+    }
+    if (existing.status === "complete") {
+      return json({ error: "Payment is already processing", code: "PAYMENT_PROCESSING" }, 409);
+    }
+    if (existing.status === "open") {
+      try {
+        await stripe.checkout.sessions.expire(existing.id);
+      } catch {
+        // Fail closed: never create a second payable session if expiration is unproven.
+        return json({ error: "Existing payment session could not be closed", code: "CHECKOUT_CONFLICT" }, 409);
+      }
+    }
+    const { data: released, error: releaseError } = await admin.rpc("rentauto_release_checkout_session", {
+      p_trip_id: context.tripId,
+      p_user_id: authData.user.id,
+      p_expected_session_id: existing.id,
+      p_generation: claim.generation,
+      p_fingerprint: claim.fingerprint,
+    });
+    if (releaseError || !released?.released) {
+      return json({ error: "Payment session changed; retry", code: "CHECKOUT_CONFLICT" }, 409);
+    }
+    ({ claim, error: claimError } = await claimCheckout());
+    if (claimError || !claim || claim.stripeSessionId) {
+      return json({ error: "Payment session changed; retry", code: "CHECKOUT_CONFLICT" }, 409);
+    }
+  }
+
+  if (!claim.fingerprint || !claim.checkoutExpiresAt || claim.generation < 1) {
+    return json({ error: "Payment session generation is invalid", code: "CHECKOUT_CONFLICT" }, 409);
   }
 
   const publicAppUrl =
@@ -208,7 +279,7 @@ Deno.serve(async (req: Request) => {
     mode: "payment",
     payment_method_types: ["card"],
     customer_creation: "always",
-    expires_at: Math.floor(Date.now() / 1000) + 30 * 60,
+    expires_at: Math.floor(new Date(claim.checkoutExpiresAt).getTime() / 1000),
     line_items: [
       {
         price_data: {
@@ -234,11 +305,15 @@ Deno.serve(async (req: Request) => {
       hold_id: context.holdId,
       expected_total_cents: String(context.totalCents),
       currency: context.currency.toUpperCase(),
+      checkout_generation: String(claim.generation),
+      checkout_fingerprint: claim.fingerprint,
     },
     success_url: successUrl
       .toString()
       .replace("%7BCHECKOUT_SESSION_ID%7D", "{CHECKOUT_SESSION_ID}"),
     cancel_url: cancelUrl.toString(),
+  }, {
+    idempotencyKey: `rentauto-checkout-${context.tripId}-${claim.generation}`,
   });
 
   if (!session.url) {
@@ -251,11 +326,13 @@ Deno.serve(async (req: Request) => {
   }
 
   const { error: recordError } = await admin.rpc(
-    "rentauto_record_checkout_session",
+    "rentauto_record_checkout_session_v2",
     {
       p_trip_id: context.tripId,
       p_user_id: authData.user.id,
       p_session_id: session.id,
+      p_generation: claim.generation,
+      p_fingerprint: claim.fingerprint,
     },
   );
 

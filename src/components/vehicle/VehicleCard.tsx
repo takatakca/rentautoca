@@ -60,6 +60,7 @@ export function VehicleCard({
   variant = "grid",
   footer,
   hideFavorite,
+  detailsSearch,
 }: {
   car: PublicVehicle;
   /** When dates are selected, show an estimated trip total. */
@@ -71,6 +72,8 @@ export function VehicleCard({
   /** Context actions (compare, select, remove) rendered under the card. */
   footer?: React.ReactNode;
   hideFavorite?: boolean;
+  /** Query string forwarded from discovery (start/end booking dates). */
+  detailsSearch?: string;
 }) {
   const { isFavorite, toggle, loading } = useFavorite(car.id);
   const daily = car.base_daily_price_cents / 100;
@@ -89,7 +92,10 @@ export function VehicleCard({
         className,
       )}
     >
-      <Link to={`/cars/${car.id}`} className="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-lg">
+      <Link
+        to={`/cars/${car.id}${detailsSearch ? (detailsSearch.startsWith("?") ? detailsSearch : `?${detailsSearch}`) : ""}`}
+        className="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-lg"
+      >
         <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-muted">
           {car.photo_url ? (
             <img
@@ -149,7 +155,7 @@ export function VehicleCard({
           disabled={loading}
           aria-pressed={isFavorite}
           aria-label={isFavorite ? `Remove ${car.make} ${car.model} from favorites` : `Save ${car.make} ${car.model} to favorites`}
-          className="absolute right-2 top-2 flex h-9 w-9 items-center justify-center rounded-full bg-background/80 backdrop-blur-sm motion-safe:transition-transform hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="absolute right-2 top-2 flex h-11 w-11 items-center justify-center rounded-full bg-background/80 backdrop-blur-sm motion-safe:transition-transform hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <Heart className={cn("h-4 w-4", isFavorite ? "fill-primary text-primary" : "text-foreground")} aria-hidden="true" />
         </button>
