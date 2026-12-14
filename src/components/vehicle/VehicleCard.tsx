@@ -149,7 +149,7 @@ export function VehicleCard({
           disabled={loading}
           aria-pressed={isFavorite}
           aria-label={isFavorite ? `Remove ${car.make} ${car.model} from favorites` : `Save ${car.make} ${car.model} to favorites`}
-          className="absolute right-2 top-2 flex h-9 w-9 items-center justify-center rounded-full bg-background/80 backdrop-blur-sm motion-safe:transition-transform hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="absolute right-2 top-2 flex h-11 w-11 items-center justify-center rounded-full bg-background/80 backdrop-blur-sm motion-safe:transition-transform hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <Heart className={cn("h-4 w-4", isFavorite ? "fill-primary text-primary" : "text-foreground")} aria-hidden="true" />
         </button>
