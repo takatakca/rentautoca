@@ -13,7 +13,7 @@ export function AppLayout() {
   useEffect(() => {
     mainRef.current?.focus({ preventScroll: true });
     const timer = window.setTimeout(() => {
-      setAnnouncement(`Page loaded: ${document.title}`);
+      setAnnouncement("Page content updated");
     }, 0);
     return () => window.clearTimeout(timer);
   }, [pathname]);
