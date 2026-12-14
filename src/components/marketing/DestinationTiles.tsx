@@ -20,7 +20,7 @@ export function DestinationTiles() {
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">Destinations</p>
           <h2 className="mt-2 text-3xl md:text-4xl font-bold tracking-tight">Where are you driving?</h2>
         </div>
-        <Link to="/explore" className="text-sm font-medium text-primary hover:underline shrink-0">
+        <Link to="/explore" className="text-sm font-medium text-foreground underline-offset-4 hover:underline shrink-0">
           All locations
         </Link>
       </div>
