@@ -36,7 +36,7 @@ describe("route indexing policy", () => {
 describe("public XML sitemap", () => {
   const sitemap = readFileSync(resolve(process.cwd(), "public/sitemap.xml"), "utf8");
   const robots = readFileSync(resolve(process.cwd(), "public/robots.txt"), "utf8");
-  const urls = [...sitemap.matchAll(/<loc>([^<]+)<\\/loc>/g)].map((match) => match[1]);
+  const urls = [...sitemap.matchAll(/<loc>([^<]+)<[/]loc>/g)].map((match) => match[1]);
 
   it("contains unique canonical HTTPS marketing routes", () => {
     expect(sitemap).toContain('<?xml version="1.0" encoding="UTF-8"?>');
