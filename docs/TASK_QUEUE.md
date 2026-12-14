@@ -1,3 +1,15 @@
+## 2026-12-14 — Remaining work after successor pass — NO-GO LIVE
+
+1. Infrastructure gate: obtain authorized read-only Coolify access; verify the RentAuto app, PostgreSQL service, environment bindings and currently deployed SHA. No Coolify connector was found in plugin search.
+2. Backup gate: verify automated backup freshness and checksum; perform isolated restore and compare schema, row counts, extensions, roles, RLS, grants, functions and Realtime publication.
+3. Architecture gate: settle PostgreSQL/Auth/API/Storage/Realtime/Edge Function ownership; preserve shared V1 Auth until the approved cutover. Do not apply PR migrations to shared Supabase V1.
+4. Backend release: apply the ten candidate migrations to the approved target in dependency order; verify all RLS/grants/triggers/functions; deploy rentauto-privacy-center and updated rentauto-trip-transition; confirm Edge source parity and API key/JWT behavior.
+5. Frontend release: deploy only from an exact approved commit; verify /healthz and /revision.txt on apex and www, then all public and protected routes.
+6. E2E certification: login/password, SMS OTP, Google OAuth, guest/host/admin roles, car listing, booking, checkout in non-charging mode, Stripe webhook idempotency, GPS consent/authorization, check-in/out, cancellation, admin and privacy rights.
+7. Client QA: real mobile viewport/device and keyboard/screen-reader checks; run LC1 only with authorized test participants and vehicle.
+
+Completed source-side corrections are recorded in the 2026-12-14 successor audit in AGENT_HANDOFF.md and PROJECT_STATUS.md. PR #48 stays draft/open/unmerged. No production DB write, deployment, purchase, email or logout was performed.
+
 ## 2026-12-14 — Read-only live recheck and connector recovery — NO-GO LIVE
 
 **Choix de projet / non-duplication.** BesoinAvocat n'a pas été modifié : le contexte récent signalait une autre continuation BesoinAvocat. Pour éviter le doublon, cette passe a basculé vers le dépôt indépendant RENTAUTO, `takatakca/rentautoca`. Cette note identifie le projet choisi; elle ne certifie pas sa mise en production.

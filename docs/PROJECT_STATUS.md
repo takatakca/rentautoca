@@ -1,3 +1,26 @@
+## 2026-12-14 — Succession follow-up — NO-GO LIVE
+
+**État confirmé sur le candidat.** main reste à e5ea0bc9fad46a3521d2616ff93eea99211be69a. La PR #48 demeure ouverte, brouillon et non fusionnée. Le HEAD de code vérifié avant ce checkpoint documentaire est 7708237ab9cda0ae76d32fd4736a61894a3693f7. La CI PR exacte 49300439686 a réussi 5/5, avec 137 tests sur 20 fichiers, typecheck et build réussis; ESLint a 0 erreur et 12 avertissements Fast Refresh. Le commit documentaire qui suit doit lui-même repasser la CI avant toute décision ultérieure.
+
+**Corrections de code faites sur la branche PR #48.**
+- PrivacyCenter.tsx: dépendance React corrigée, types et statuts traduits FR/EN/ES, état d'erreur d'historique distinct d'un historique vide, bouton de réessai, retrait désactivé pendant une opération et texte de demande rendu exact (enregistrée pour examen, sans prétendre qu'un courriel est envoyé).
+- rentauto-privacy-center: reconnaissance des clés publiques Supabase SUPABASE_PUBLISHABLE_KEYS, du repli local SUPABASE_PUBLISHABLE_KEY et de l'ancienne SUPABASE_ANON_KEY; une clé publique miroir dans Authorization n'est pas traitée comme un JWT utilisateur; les vrais JWT restent vérifiés. Tests HTTP d'API ajoutés.
+- AdminPrivacyRequests.tsx: changement de langue réactif au changement de langue global; test ajouté.
+
+**État du backend Supabase V1 observé en lecture seule.** Projet actif, PostgreSQL 17.6.1.147. Les 44 tables rentauto ont RLS activé; les quatre tables sans politiques restent sans privilèges anon/authenticated et sont réservées au rôle de service. Les cinq tables critiques contrôlées (accounts, cars, trips, vehicle_tracking_devices, vehicle_location_events) ont 0 ligne. Les dix migrations candidates de la PR ne sont pas présentes dans cette base; rentauto-privacy-center n'est pas déployée; rentauto-trip-transition reste en version 3. Aucun avis warning de sécurité/santé ciblant RentAuto n'est ressorti du contrôle filtré. Les journaux montrent 29 lectures REST cars_public réussies (HTTP 200) sur 24 h, dernière à 13:06Z, et aucune invocation de /functions/v1/rentauto-* sur cette période.
+
+**Production et preuve LIVE.** La dernière preuve directe retrouvée dans le checkpoint précédent (commentaire PR 7699714125, 13:00Z) indiquait /healthz 4/4 et /revision.txt égal à e5ea0bc9 sur rentauto.ca et www.rentauto.ca. Dans cette présente passe, le lecteur HTTP n'a pas pu ouvrir ces deux domaines; le hash servi n'a donc pas été rafraîchi ici. Le README cible le runtime Coolify (node server.cjs, port 3000, Include Source Commit in Build). Le workflow MochaHost est uniquement un fallback manuel, conditionné à workflow_dispatch et RENTAUTO_DEPLOY_TARGET=mochahost; aucun lancement manuel n'existe pour le SHA main. Aucun accès direct Coolify n'est disponible dans cette session.
+
+**Décision de sécurité.** L'issue Supabase Exit #556 reste le guide d'architecture: PostgreSQL sur Coolify, en préservant les dépendances Auth/Realtime/Storage et les fonctions; ne pas appliquer les migrations de cette PR à la base Supabase V1 partagée. Aucun déploiement, fusion, écriture DB de production, changement de secret/configuration, paiement, achat, courriel, notification ou déconnexion n'a été effectué.
+
+**À faire, dans l'ordre.**
+1. Obtenir un accès opérateur en lecture seule à Coolify et confirmer l'application RentAuto, le service PostgreSQL cible et le SHA réellement servi.
+2. Valider l'architecture de migration (Auth, rôles, API, Realtime, Storage, Edge Functions), puis produire une sauvegarde vérifiée SHA-256 et une restauration isolée.
+3. Appliquer les migrations candidates uniquement sur le PostgreSQL cible approuvé; vérifier RLS, grants, fonctions, triggers, publications Realtime et données avant de déployer les Edge Functions.
+4. Déployer ensuite le frontend depuis un commit exact; vérifier fraîchement /healthz et /revision.txt sur les deux domaines et tester les routes publiques.
+5. Certifier login/OTP/OAuth, rôles guest/host/admin, réservation, transition de voyage, tracking GPS, Stripe en mode non facturant, annulation et file d'administration/privacy.
+6. Effectuer la QA réelle mobile/accessibilité et le parcours LC1 avec participants et véhicule de test autorisés. Garder la PR en brouillon et non fusionnée tant que les gates d'infrastructure, sauvegarde/restauration et autorisation ne sont pas levés.
+
 ## 2026-12-14 — Read-only live recheck and connector recovery — NO-GO LIVE
 
 **Choix de projet / non-duplication.** BesoinAvocat n'a pas été modifié : le contexte récent signalait une autre continuation BesoinAvocat. Pour éviter le doublon, cette passe a basculé vers le dépôt indépendant RENTAUTO, `takatakca/rentautoca`. Cette note identifie le projet choisi; elle ne certifie pas sa mise en production.

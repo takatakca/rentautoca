@@ -1,3 +1,12 @@
+## 2026-12-14 — Deployment gate refresh — NO-GO LIVE
+
+- Production runtime is documented as Coolify (node server.cjs, port 3000); the current Coolify application and container SHA could not be inspected directly in this session.
+- Main remains e5ea0bc9fad46a3521d2616ff93eea99211be69a. Previous direct checkpoint 13:00Z recorded apex and www /healthz 4/4 and /revision.txt at e5ea0bc9; current HTTP reader could not reopen either domain, so no new served-SHA proof is claimed.
+- Supabase V1 remains active and is not the target for the candidate migrations. The ten candidate migrations are absent there; privacy-center Edge Function absent; trip-transition remains v3.
+- The MochaHost workflow is a manual rollback only: requires workflow_dispatch, confirm_mochahost=true and RENTAUTO_DEPLOY_TARGET=mochahost. No manual run for main SHA was found. Do not use it for the Coolify production target.
+- Release order after approval: Coolify topology and target confirmation; verified backup + isolated restore; approved PostgreSQL/Auth/Realtime/Storage architecture; migrations; Edge Functions; frontend; fresh dual-domain health/revision; complete E2E + mobile/LC1.
+- No merge or deployment in this pass. PR #48 remains draft/open/unmerged. No production DB write, secret/config change, payment, email or external send.
+
 ## 2026-12-14 — Read-only live recheck and connector recovery — NO-GO LIVE
 
 **Choix de projet / non-duplication.** BesoinAvocat n'a pas été modifié : le contexte récent signalait une autre continuation BesoinAvocat. Pour éviter le doublon, cette passe a basculé vers le dépôt indépendant RENTAUTO, `takatakca/rentautoca`. Cette note identifie le projet choisi; elle ne certifie pas sa mise en production.

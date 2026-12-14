@@ -1,3 +1,12 @@
+## 2026-12-14 — Decision reaffirmed: do not deploy candidate to Supabase V1
+
+- Keep PR #48 open and in draft; do not merge or deploy from this pass.
+- The connected live database is the shared Supabase V1 project. Candidate migrations are not present there and the candidate privacy Edge Function is not deployed.
+- Follow Supabase Exit #556: target PostgreSQL on Coolify while preserving the Auth, Realtime, Storage and Edge Function dependencies through an explicitly approved cutover.
+- A green PR CI validates the candidate source; it does not authorize applying migrations to V1 or prove the Coolify runtime is serving the candidate.
+- No direct Coolify inspection or fresh dual-domain served-SHA proof was available in this session. Prior 13:00Z direct check is recorded in AGENT_HANDOFF; do not treat it as a new check.
+- No production DB write, secret/config change, merge, deployment, purchase, payment, email or logout occurred.
+
 ## 2026-12-14 — Read-only live recheck and connector recovery — NO-GO LIVE
 
 **Choix de projet / non-duplication.** BesoinAvocat n'a pas été modifié : le contexte récent signalait une autre continuation BesoinAvocat. Pour éviter le doublon, cette passe a basculé vers le dépôt indépendant RENTAUTO, `takatakca/rentautoca`. Cette note identifie le projet choisi; elle ne certifie pas sa mise en production.
