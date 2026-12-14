@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# One-shot derived asset generator for the isolated C branch.
 set -euo pipefail
 
 out="public/images/rentauto"
