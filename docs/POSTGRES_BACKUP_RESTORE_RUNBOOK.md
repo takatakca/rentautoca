@@ -1,3 +1,11 @@
+## 2026-12-14 — Latest exact-head CI receipt
+
+PR #48 HEAD `6b0f052ebe4757efccf6d4ca98a77f0ba46097b2`; push [49309334991](https://github.com/takatakca/rentautoca/actions/runs/49309334991) and PR [49309351276](https://github.com/takatakca/rentautoca/actions/runs/49309351276) both SUCCESS 6/6.
+
+PR backup/restore output: PostgreSQL 16.16 source and restore; custom archive 3,572 bytes; SHA-256 `7fa25a4684b4ab7026e3c240c7c2cb3333439e52822fbefd2bc4623dade34eba`; 10 TOC entries; 2 restored rows with matching fingerprint; RLS=true; one policy and role preserved; SELECT grant preserved; app role sees one permitted row; identity next value 3. Push run passed with its own ephemeral SHA-256 `f628532afebd5c7f37e2af36c5c3bab2b8a7c4f44d53c75f185a84d3aed7ed46`.
+
+This is synthetic CI-only evidence, not a production backup or Coolify restore. No production data was read or stored.
+
 # RentAuto — PostgreSQL backup and isolated-restore runbook
 
 Status: PREPARATION ONLY / NO PRODUCTION BACKUP RECEIPT / NO-GO LIVE
