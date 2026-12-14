@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { MobileBottomNav } from "@/components/layout/MobileBottomNav";
 
 describe("MobileBottomNav runtime accessibility", () => {
-  it("exposes the current nested route and updates it after keyboard-equivalent navigation", () => {
+  it("exposes the current nested route and updates it after link activation", () => {
     render(
       <MemoryRouter initialEntries={["/trips/active"]}>
         <MobileBottomNav />
@@ -19,6 +19,8 @@ describe("MobileBottomNav runtime accessibility", () => {
     expect(trips).toHaveAttribute("aria-current", "page");
     expect(favorites).not.toHaveAttribute("aria-current");
 
+    favorites.focus();
+    expect(favorites).toHaveFocus();
     fireEvent.click(favorites);
 
     expect(favorites).toHaveAttribute("aria-current", "page");
