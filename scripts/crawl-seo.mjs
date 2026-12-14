@@ -10,8 +10,8 @@ function escapeRegExp(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 function meta(html, attribute, value) {
-  const re = new RegExp(`<meta\\s+[^>]*${attribute}=["']${escapeRegExp(value)}["'][^>]*content=["']([^"']+)["'][^>]*>`, "i");
-  const reverse = new RegExp(`<meta\\s+[^>]*content=["']([^"']+)["'][^>]*${attribute}=["']${escapeRegExp(value)}["'][^>]*>`, "i");
+  const re = new RegExp(`<meta\\s+[^>]*${attribute}="${escapeRegExp(value)}"[^>]*content="([^"]*)"[^>]*>`, "i");
+  const reverse = new RegExp(`<meta\\s+[^>]*content="([^"]*)"[^>]*${attribute}="${escapeRegExp(value)}"[^>]*>`, "i");
   return html.match(re)?.[1] ?? html.match(reverse)?.[1] ?? null;
 }
 function canonical(html) {
