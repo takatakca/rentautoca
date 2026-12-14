@@ -1,3 +1,13 @@
+## 2026-12-14 — Decision reaffirmed after public audit and SEO candidate fixes
+
+- PR #48 remains OPEN/DRAFT/UNMERGED. Push and PR CI are green, but CI is not release authorization.
+- Public apex/www serve main SHA `e5ea0bc9fad46a3521d2616ff93eea99211be69a`; candidate HEAD `6b0f052e...` is not live.
+- Sitemap/robots and draft-legal noindex fixes are only on the PR branch. Draft legal text remains unapproved and must not be promoted or indexed.
+- A public Coolify login page does not grant operator access. Do not attempt login or inspect secrets; obtain authorized read-only mapping from Matt/operator.
+- Synthetic PostgreSQL 16 CI backup/restore proves method mechanics only. It is not a production backup/restore receipt. Require a real encrypted scoped backup and isolated restore after target approval.
+- Do not apply candidate migrations to shared Supabase V1; preserve Auth/API/Realtime/Storage until approved architecture/cutover.
+- No merge, deployment, production DB read/write, backup, restore, migration, secret/config/DNS change, payment, email, external send, reset or logout occurred.
+
 ## 2026-12-14 08:55 EST — RENTAUTO successor verification — public frontend LIVE / full product NO-GO
 
 - Repository: `takatakca/rentautoca`; production `main` = `e5ea0bc9fad46a3521d2616ff93eea99211be69a`. Main CI run [48330304525](https://github.com/takatakca/rentautoca/actions/runs/48330304525) is completed SUCCESS (3/3).
