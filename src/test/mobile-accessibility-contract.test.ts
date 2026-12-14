@@ -34,4 +34,15 @@ describe("Rentauto mobile accessibility contracts", () => {
     expect(mobileNav).toContain('aria-current={isActive ? "page" : undefined}');
     expect(mobileNav).toContain("min-w-11 min-h-11");
   });
+
+  it("keeps mobile header and sheet controls at least 44px", () => {
+    const header = read("src/components/layout/AppHeader.tsx");
+    const sheet = read("src/components/ui/sheet.tsx");
+    expect(header).toContain('className={cn("min-h-11 min-w-11"');
+    expect(header).toContain('"min-h-11 gap-2 rounded-full px-3"');
+    expect(header).toContain('className="relative h-11 w-11 rounded-full p-0"');
+    expect(header).toContain('className="mt-3 min-h-11"');
+    expect(header).toContain('className="min-h-11 w-full justify-start"');
+    expect(sheet).toContain("flex h-11 w-11 items-center justify-center");
+  });
 });
