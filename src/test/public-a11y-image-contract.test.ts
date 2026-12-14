@@ -18,6 +18,9 @@ describe("public accessibility and image-loading contracts", () => {
   const concierge = read("src/components/concierge/ConciergeChat.tsx");
   const calendar = read("src/components/ui/calendar.tsx");
   const sidebar = read("src/components/ui/sidebar.tsx");
+  const editorialHero = read("src/components/marketing/EditorialHero.tsx");
+  const destinationTiles = read("src/components/marketing/DestinationTiles.tsx");
+  const home = read("src/pages/Home.tsx");
 
   it("provides one route-level main landmark with a keyboard skip target", () => {
     expect(layout).toContain('href="#main-content"');
@@ -45,6 +48,19 @@ describe("public accessibility and image-loading contracts", () => {
     expect(concierge).toContain('className="h-11 w-11 shrink-0 rounded-xl"');
     expect(calendar).toContain('"h-11 w-11 p-0 font-normal');
     expect(sidebar).toContain('cn("h-11 w-11", className)');
+  });
+
+  it("uses responsive AVIF/WebP sources with JPEG fallbacks on public editorial imagery", () => {
+    expect(editorialHero).toContain('type="image/avif"');
+    expect(editorialHero).toContain('type="image/webp"');
+    expect(editorialHero).toContain("hero-road-1280.avif");
+    expect(editorialHero).toContain("hero-mobile-1280.webp");
+    expect(destinationTiles).toContain("loc-montreal");
+    expect(destinationTiles).toContain("loc-quebec");
+    expect(destinationTiles).toContain("loc-laval");
+    expect(destinationTiles).toContain("loc-yul");
+    expect(home).toContain("loc-yul-1280.avif");
+    expect(home).toContain("loc-yul-1280.webp");
   });
 
   it("prioritizes the vehicle hero image and keeps mobile support links visible", () => {
