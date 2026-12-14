@@ -32,12 +32,11 @@ for stem in "${assets[@]}"; do
     cwebp -quiet -mt -m 6 -q 78 "$resized" -o "$webp"
 
     # Ubuntu Noble libavif-bin 1.0.4 uses quantizer bounds rather than -q.
-    avifenc --jobs all --min 20 --max 32 "$resized" "$avif" >/dev/null
+    avifenc --jobs all -q 59 "$resized" "$avif" >/dev/null
 
     test -s "$webp"
     test -s "$avif"
   done
 done
 
-printf 'source=%s\n' "$(git rev-parse HEAD)" > "$out/.generated-version"
 find "$out" -maxdepth 1 -type f -printf '%f %s bytes\n' | sort
