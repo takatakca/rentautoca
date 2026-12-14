@@ -323,7 +323,7 @@ export default function Home() {
           <ol className="mt-10 grid gap-8 md:grid-cols-4">
             {steps.map((s, i) => (
               <li key={s.title} className="border-t-2 border-foreground/10 pt-5">
-                <span className="block text-4xl md:text-5xl font-bold tracking-tight text-foreground/15">
+                <span className="block text-4xl md:text-5xl font-bold tracking-tight text-muted-foreground">
                   {String(i + 1).padStart(2, "0")}
                 </span>
                 <h3 className="mt-3 flex items-center gap-2 font-semibold">
