@@ -31,7 +31,7 @@ DO $$ BEGIN
     ) = 0 THEN
    RAISE EXCEPTION 'GPS authorization must lock the trip lifecycle row';
  END IF;
-END $;
+END $$;
 SELECT set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000002',false);
 SET ROLE authenticated;
 SELECT public.rentauto_my_gps_authorization('00000000-0000-4000-8000-000000000001',true);
