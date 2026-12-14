@@ -19,6 +19,7 @@ describe("public accessibility and image-loading contracts", () => {
     expect(layout).toContain('id="main-content"');
     expect(layout).toContain('tabIndex={-1}');
     expect(listing).not.toContain('<main className="min-w-0 space-y-10">');
+    expect(listing).not.toContain("</main>");
     expect(listing).toContain('aria-label="Vehicle details"');
   });
 
