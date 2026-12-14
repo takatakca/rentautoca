@@ -8,19 +8,42 @@ const read = (path: string) => readFileSync(join(root, path), "utf8");
 describe("Rentauto production SEO contracts", () => {
   const indexHtml = read("index.html");
   const routeMeta = read("src/components/seo/RouteMeta.tsx");
+  const registry = JSON.parse(read("seo-route-registry.json"));
+  const robots = read("public/robots.txt");
+  const sitemapGenerator = read("scripts/generate-sitemap.mjs");
+  const server = read("server.cjs");
   const marketing = read("src/components/marketing/MarketingPage.tsx");
   const readme = read("README.md");
+
+  it("uses one production route registry for client, server and sitemap generation", () => {
+    expect(routeMeta).toContain('from "@/lib/seo-registry"');
+    expect(server).toContain('dist/seo-route-registry.json');
+    expect(sitemapGenerator).toContain('"seo-route-registry.json"');
+    expect(registry.site).toBe("https://rentauto.ca");
+  });
+
+  it("keeps sitemap routes static, unique and indexable", () => {
+    const sitemapRoutes = registry.routes.filter((route: { sitemap: boolean }) => route.sitemap);
+    expect(sitemapRoutes.length).toBeGreaterThan(0);
+    expect(new Set(sitemapRoutes.map((route: { pattern: string }) => route.pattern)).size).toBe(sitemapRoutes.length);
+    expect(sitemapRoutes.every((route: { pattern: string; indexable: boolean }) => route.indexable && !route.pattern.includes(":"))).toBe(true);
+    expect(robots).toContain("Sitemap: https://rentauto.ca/sitemap.xml");
+  });
+
+  it("fails closed for unknown/private direct requests", () => {
+    expect(server).toContain('X-Robots-Tag');
+    expect(server).toContain('"noindex, nofollow"');
+    expect(routeMeta).toContain('shouldNoIndex(pathname)');
+  });
 
   it("uses rentauto.ca as the production canonical origin", () => {
     expect(indexHtml).toContain('rel="canonical" href="https://rentauto.ca/"');
     expect(indexHtml).toContain('property="og:url" content="https://rentauto.ca/"');
-    expect(routeMeta).toContain('|| "https://rentauto.ca"');
-    expect(indexHtml).not.toContain("rentautoca.lovable.app");
-    expect(routeMeta).not.toContain("rentautoca.lovable.app");
+    expect(JSON.stringify(registry)).not.toContain("rentautoca.lovable.app");
   });
 
   it("does not claim unsupported inventory volume", () => {
-    expect(routeMeta).not.toContain("Browse hundreds of cars");
+    expect(JSON.stringify(registry)).not.toContain("Browse hundreds of cars");
     expect(marketing).not.toContain("Browse hundreds of cars");
   });
 
