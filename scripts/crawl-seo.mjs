@@ -9,18 +9,28 @@ function assert(condition, message) {
 function escapeRegExp(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
+function decodeHtml(value) {
+  return value
+    .replaceAll("&quot;", '"')
+    .replaceAll("&gt;", ">")
+    .replaceAll("&lt;", "<")
+    .replaceAll("&amp;", "&");
+}
 function meta(html, attribute, value) {
   const re = new RegExp(`<meta\\s+[^>]*${attribute}="${escapeRegExp(value)}"[^>]*content="([^"]*)"[^>]*>`, "i");
   const reverse = new RegExp(`<meta\\s+[^>]*content="([^"]*)"[^>]*${attribute}="${escapeRegExp(value)}"[^>]*>`, "i");
-  return html.match(re)?.[1] ?? html.match(reverse)?.[1] ?? null;
+  const raw = html.match(re)?.[1] ?? html.match(reverse)?.[1] ?? null;
+  return raw === null ? null : decodeHtml(raw);
 }
 function canonical(html) {
-  return html.match(/<link\s+[^>]*rel=["']canonical["'][^>]*href=["']([^"']+)["'][^>]*>/i)?.[1]
+  const raw = html.match(/<link\s+[^>]*rel=["']canonical["'][^>]*href=["']([^"']+)["'][^>]*>/i)?.[1]
     ?? html.match(/<link\s+[^>]*href=["']([^"']+)["'][^>]*rel=["']canonical["'][^>]*>/i)?.[1]
     ?? null;
+  return raw === null ? null : decodeHtml(raw);
 }
 function title(html) {
-  return html.match(/<title>([^<]+)<\/title>/i)?.[1] ?? null;
+  const raw = html.match(/<title>([^<]+)<\/title>/i)?.[1] ?? null;
+  return raw === null ? null : decodeHtml(raw);
 }
 
 const indexable = registry.routes.filter((route) => route.indexable && route.sitemap);
