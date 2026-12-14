@@ -1,3 +1,15 @@
+## 2026-12-14 — Public main proof, candidate sitemap/noindex, backup CI — production NO-GO
+
+**Fresh public main proof:** apex/www `/healthz` both body `ok`; apex/www `/revision.txt` both full SHA `e5ea0bc9fad46a3521d2616ff93eea99211be69a`; no redirects or load errors. Browser did not expose raw HTTP status. This matches main, not PR #48.
+
+**Public audit:** Coolify host `/login` sign-in page loads, but no authenticated session or app/DB mapping. Production explore has zero available vehicles; shared Supabase V1 aggregate counts are cars=0, cars_public=0, accounts=0, trips=0 (not evidence about unmapped Coolify DB). Production privacy is English-only draft; privacy-center and sitemap are 404; terms/help/cancellation are drafts.
+
+**PR #48 candidate:** HEAD `6b0f052ebe4757efccf6d4ca98a77f0ba46097b2`; OPEN/DRAFT/UNMERGED; 166 ahead / 0 behind. Added 10-URL canonical `public/sitemap.xml`, robots sitemap directive, and noindex for draft legal routes plus privacy center. Not deployed to main. Legal copy remains draft.
+
+**Exact-head CI:** push [49309334991](https://github.com/takatakca/rentautoca/actions/runs/49309334991) and PR [49309351276](https://github.com/takatakca/rentautoca/actions/runs/49309351276) SUCCESS 6/6; 145 tests / 20 files; typecheck/build pass; ESLint 0 errors / 12 warnings. Backup/restore smoke passed on two disposable PostgreSQL 16.16 services; PR archive 3,572 bytes, ephemeral SHA-256 `7fa25a4684b4ab7026e3c240c7c2cb3333439e52822fbefd2bc4623dade34eba`, 10 TOC entries, 2 rows, RLS=true, policy/grant preserved, app sees one row, identity next value 3. Push archive SHA `f628532afebd5c7f37e2af36c5c3bab2b8a7c4f44d53c75f185a84d3aed7ed46`. Synthetic only; no production backup/restore.
+
+**Still blocked:** operator-approved Coolify mapping; PostgreSQL/Auth/API/Realtime/Storage/Edge architecture; real encrypted production backup and isolated restore; legal approval; real inventory; approved release/rollback; mobile/accessibility and LC1. No production DB operation, backup, restore, migration or deployment occurred. Preserve shared Supabase V1.
+
 ## 2026-12-14 08:55 EST — RENTAUTO successor verification — public frontend LIVE / full product NO-GO
 
 - Repository: `takatakca/rentautoca`; production `main` = `e5ea0bc9fad46a3521d2616ff93eea99211be69a`. Main CI run [48330304525](https://github.com/takatakca/rentautoca/actions/runs/48330304525) is completed SUCCESS (3/3).
