@@ -1,4 +1,4 @@
-## 2026-12-14 — Current release queue — Realtime code fix green; production NO-GO
+## 2026-12-14 — Current release queue — GPS freshness candidate green; production NO-GO
 
 ## 2026-12-14 — Next release gates after GPS freshness work
 
