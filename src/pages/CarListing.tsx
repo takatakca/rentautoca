@@ -26,6 +26,8 @@ import { Helmet } from "react-helmet-async";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
+import { decodeFunctionError } from "@/lib/function-error";
+import { ensureRentalEndDate, parseRentalDateParam, rentalCalendarDays } from "@/lib/rental-dates";
 
 export default function CarListing() {
   const { carId } = useParams<{ carId: string }>();
@@ -36,15 +38,15 @@ export default function CarListing() {
   const { data: car, isLoading, error } = useCarListing(carId);
   const { data: inventory } = useDiscoveryInventory();
 
-  // Trip dates: prefer ?start=&end= from search, otherwise default to next week
-  const [startDate, setStartDate] = useState<Date>(() => {
-    const s = searchParams.get("start");
-    return s ? new Date(s) : addDays(new Date(), 7);
-  });
-  const [endDate, setEndDate] = useState<Date>(() => {
-    const e = searchParams.get("end");
-    return e ? new Date(e) : addDays(new Date(), 10);
-  });
+  // Trip dates: accept valid deep links only; invalid/reversed ranges fall back safely.
+  const fallbackStartDate = addDays(new Date(), 7);
+  const initialStartDate = parseRentalDateParam(searchParams.get("start"), fallbackStartDate);
+  const initialEndDate = ensureRentalEndDate(
+    initialStartDate,
+    parseRentalDateParam(searchParams.get("end"), addDays(initialStartDate, 3)),
+  );
+  const [startDate, setStartDate] = useState<Date>(initialStartDate);
+  const [endDate, setEndDate] = useState<Date>(initialEndDate);
 
   const [selectedPlanId, setSelectedPlanId] = useState<string | null>(null);
   const [selectedExtras] = useState<string[]>([]);
@@ -96,13 +98,11 @@ export default function CarListing() {
     if (!selectedPlanId && defaultSilver) setSelectedPlanId(defaultSilver);
   }, [defaultSilver, selectedPlanId]);
 
-  const tripDays = Math.max(
-    1,
-    Math.ceil((endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24)),
-  );
+  const validDateRange = endDate.getTime() > startDate.getTime();
+  const tripDays = validDateRange ? rentalCalendarDays(startDate, endDate) : 1;
 
   const quoteParams = useMemo(() => {
-    if (!carId) return null;
+    if (!carId || !validDateRange) return null;
     return {
       carId,
       startAt: startDate.toISOString(),
@@ -110,7 +110,7 @@ export default function CarListing() {
       selectedExtras,
       protectionPlanId: selectedPlanId,
     };
-  }, [carId, startDate, endDate, selectedExtras, selectedPlanId]);
+  }, [carId, startDate, endDate, selectedExtras, selectedPlanId, validDateRange]);
 
   const { data: quote, isLoading: quoteLoading, error: quoteError } = useTripQuote(quoteParams);
 
@@ -189,11 +189,14 @@ export default function CarListing() {
       data && data.bookingMode === "request" ? "request" : "instant";
 
     if (bookingError || !tripId) {
+      const decodedBookingError = bookingError
+        ? await decodeFunctionError(bookingError, "Could not start your booking.")
+        : null;
       const bookingMessage =
-        typeof data?.error === "string" ? data.error : bookingError?.message || "";
-      const verificationRequired = bookingMessage
-        .toLowerCase()
-        .includes("verification");
+        typeof data?.error === "string" ? data.error : decodedBookingError?.message || "";
+      const verificationRequired =
+        decodedBookingError?.code === "DRIVER_VERIFICATION_REQUIRED" ||
+        bookingMessage.toLowerCase().includes("verification");
 
       toast({
         title: verificationRequired

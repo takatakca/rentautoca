@@ -18,8 +18,14 @@ const navItems = [
   { icon: MoreHorizontal, label: "More", path: "/more" },
 ];
 
+export function shouldHideMobileBottomNav(pathname: string): boolean {
+  return /^\/checkout\/[^/]+\/?$/.test(pathname) ||
+    /^\/trips\/[^/]+\/(?:check-in|check-out)\/?$/.test(pathname);
+}
+
 export function MobileBottomNav() {
   const location = useLocation();
+  if (shouldHideMobileBottomNav(location.pathname)) return null;
 
   return (
     <nav

@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { decodeFunctionError } from "@/lib/function-error";
 
 export interface TripQuote {
   days: number;
@@ -45,7 +46,7 @@ async function fetchQuote(params: QuoteParams): Promise<TripQuote> {
     },
   });
 
-  if (error) throw error;
+  if (error) throw await decodeFunctionError(error, "Could not calculate the trip price.");
   return data as TripQuote;
 }
 

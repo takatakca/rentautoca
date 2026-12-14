@@ -35,6 +35,20 @@ describe("Rentauto mobile accessibility contracts", () => {
     expect(mobileNav).toContain("min-w-11 min-h-11");
   });
 
+  it("keeps transaction bars free from the global fixed nav", () => {
+    const mobileNav = read("src/components/layout/MobileBottomNav.tsx");
+    expect(mobileNav).toContain("shouldHideMobileBottomNav");
+    expect(mobileNav).toContain("check-in|check-out");
+  });
+
+  it("keeps calendar and favorite controls at least 44px", () => {
+    const calendar = read("src/components/ui/calendar.tsx");
+    const vehicleCard = read("src/components/vehicle/VehicleCard.tsx");
+    expect(calendar).toContain('"h-11 w-11 bg-transparent p-0');
+    expect(calendar).toContain('"h-11 w-11 p-0 font-normal');
+    expect(vehicleCard).toContain('"absolute right-2 top-2 flex h-11 w-11');
+  });
+
   it("keeps mobile header and sheet controls at least 44px", () => {
     const header = read("src/components/layout/AppHeader.tsx");
     const sheet = read("src/components/ui/sheet.tsx");

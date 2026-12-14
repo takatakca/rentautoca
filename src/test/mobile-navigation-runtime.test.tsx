@@ -57,6 +57,15 @@ describe("MobileBottomNav runtime accessibility", () => {
     }
   });
 
+  it("hides the global fixed nav on checkout and handoff flows", () => {
+    for (const path of ["/checkout/trip-1", "/trips/trip-1/check-in", "/trips/trip-1/check-out"]) {
+      const { container, cleanup } = renderMobileNav(path);
+      try {
+        expect(container.querySelector('nav[aria-label="Primary"]')).toBeNull();
+      } finally { cleanup(); }
+    }
+  });
+
   it("renders every primary mobile destination with the 44px minimum target contract", () => {
     const { container, cleanup } = renderMobileNav("/explore");
 
