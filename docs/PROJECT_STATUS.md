@@ -1,3 +1,33 @@
+## 2026-12-14 — RENTAUTO successor — private-schema Realtime correction verified; production NO-GO
+
+**Git state.** Repository `takatakca/rentautoca`; `main` = `e5ea0bc9fad46a3521d2616ff93eea99211be69a`. Code correction commit: `debd5d211f5bae558c467d5dcda440266c67eb1f`. PR #48 remains OPEN / DRAFT / UNMERGED / mergeable=true. No merge or deployment. This checkpoint is candidate-branch verification, not a production release.
+
+**Independent defect fixed.** `src/components/tracking/LiveLocationCard.tsx` read location rows through the client whose default PostgREST schema is `rentauto`, but subscribed to Postgres Changes using `schema: "public"`. Changed the subscription to `schema: "rentauto"` for `vehicle_location_events`, retaining the trip-specific `trip_id` filter. Added `src/test/live-location-card.test.tsx` to assert the exact schema/table/filter and subscription. Rewrote `docs/TRACKING_LIFECYCLE.md` to use the current tables and data flow instead of the obsolete `trip_tracking_pings` / public-schema description.
+
+**Fresh read-only live backend proof (shared Supabase V1, 2026-12-14).** Project `pcjfahhlozsseqqevimi` is ACTIVE_HEALTHY, PostgreSQL 17.6.1.147. Read-only catalog query:
+- `rentauto.vehicle_location_events`: member of `supabase_realtime`; `authenticated` SELECT=true; `anon` SELECT=false; RLS enabled=true; RLS forced=false.
+- `rentauto.trip_tracking_sessions`: not in the Realtime publication (not required by this card); authenticated SELECT=true; anon SELECT=false; RLS enabled=true.
+- Live SELECT policy `rentauto_location_events_read` is for authenticated and requires an active trip plus guest ownership, vehicle host ownership, or admin role.
+- No SQL writes, grants, publication changes, migration, or data reads were performed. This evidence is for the observed shared V1 project only; it is not proof of the separate Coolify target.
+
+**Supabase Realtime documentation checked.** Current Supabase docs for Postgres Changes state that private-schema subscriptions are supported when the table is in the publication and the subscribing role has SELECT; RLS must constrain rows. Official reference: https://supabase.com/docs/guides/realtime/postgres-changes#private-schemas. Changelog scan showed no current Realtime breaking change affecting this usage; the July 2026 Realtime schema lock-down concerns the internal `realtime` schema, not application schemas.
+
+**Exact-head CI.** Code SHA `debd5d211f5bae558c467d5dcda440266c67eb1f`:
+- Push run [49314021811](https://github.com/takatakca/rentautoca/actions/runs/49314021811) — SUCCESS 6/6.
+- Pull Request run [49314033605](https://github.com/takatakca/rentautoca/actions/runs/49314033605) — SUCCESS 6/6.
+- Typecheck and production build passed; 21 test files / 146 tests passed, including the new Realtime regression test. ESLint: 0 errors, 12 existing Fast Refresh warnings. All six PostgreSQL / application jobs passed in both events.
+
+**Public frontend proof limitation this pass.** A fresh browser automation attempt failed before returning a run ID; direct web fetches for apex/www `/healthz`, `/revision.txt`, `/robots.txt` and `/sitemap.xml` reported inaccessible. This is a verifier-path limitation, not evidence of an outage. The latest earlier same-day verified public proof remains apex and www `/healthz=ok`, `/revision.txt=e5ea0bc9fad46a3521d2616ff93eea99211be69a`, matching main. Do not claim this pass refreshed the public frontend proof.
+
+**Remaining blockers / next steps.**
+1. Authorized read-only Coolify operator access to verify actual RentAuto app/container SHA, PostgreSQL service/version, volume/network, app→DB mapping and environment-variable names only.
+2. Owner-approved PostgreSQL/Auth/API/RPC/Realtime/Storage/Edge architecture. Preserve shared Supabase V1; do not apply candidate migrations there.
+3. Real encrypted, scoped production backup with bytes + SHA-256 and restore to a distinct approved isolated target; validate schema/data/roles/RLS/grants/functions/triggers/publications/app smoke. Synthetic CI backup/restore is not a production receipt.
+4. Owner/legal approval of privacy policy, terms, retention/fulfilment, authorized vehicle inventory, mobile/accessibility and genuine LC1 with authorized test accounts, vehicle and trip.
+5. After release authorization and rollback proof, backend→Edge→frontend deployment; then fresh apex/www health/revision and live Realtime/location acceptance on the approved target.
+
+**Safety.** No production DB read of customer records, write, migration, publication/grant change, backup/restore, Coolify login, secret/config/DNS change, payment, purchase, booking, email, external send, reset, logout, account change, merge or deployment occurred. PR #48 remains draft/unmerged. Full product remains NO-GO LIVE.
+
 ## 2026-12-14 — RENTAUTO successor — public proof + backup CI + SEO/legal indexing fixes — production NO-GO
 
 **GitHub state.** Repository `takatakca/rentautoca`; `main` = `e5ea0bc9fad46a3521d2616ff93eea99211be69a`; PR #48 HEAD = `6b0f052ebe4757efccf6d4ca98a77f0ba46097b2`, OPEN / DRAFT / UNMERGED, 166 commits ahead and 0 behind. No merge or deployment.

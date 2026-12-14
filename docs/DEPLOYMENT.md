@@ -1,3 +1,15 @@
+## 2026-12-14 — Realtime schema correction candidate CI — production NO-GO
+
+**Code commit:** `debd5d211f5bae558c467d5dcda440266c67eb1f` on PR #48 feature branch. Changed `LiveLocationCard` Realtime subscription to schema `rentauto`, table `vehicle_location_events`, trip filter unchanged. Added component test and updated tracking lifecycle documentation.
+
+**Fresh shared V1 metadata (read-only):** project ACTIVE_HEALTHY PostgreSQL 17.6.1.147; `rentauto.vehicle_location_events` is in `supabase_realtime`, authenticated SELECT allowed, anon SELECT denied, RLS enabled; active-trip guest/host/admin policy. No production SQL write/grant/publication change.
+
+**Exact CI:** push [49314021811](https://github.com/takatakca/rentautoca/actions/runs/49314021811) and PR [49314033605](https://github.com/takatakca/rentautoca/actions/runs/49314033605) both SUCCESS 6/6. 146 tests / 21 files; typecheck and build pass; ESLint 0 errors / 12 Fast Refresh warnings.
+
+**Public frontend:** fresh apex/www reads could not be obtained this pass (browser automation failed before run ID; direct fetcher marked endpoints inaccessible). Do not interpret as outage. Earlier same-day proof remains apex/www healthz=ok and revision=e5ea0bc9, matching main. No deployment occurred; code candidate is not live.
+
+**Still NO-GO:** Coolify operator mapping; approved PostgreSQL/Auth/API/Realtime/Storage/Edge architecture; real production encrypted backup + isolated restore; legal approval, authorized inventory, mobile/accessibility and genuine LC1. PR #48 remains OPEN/DRAFT/UNMERGED. No production write, migration, publication/grant change, backup/restore, merge or deployment.
+
 ## 2026-12-14 — Public main proof, candidate sitemap/noindex, backup CI — production NO-GO
 
 **Fresh public main proof:** apex/www `/healthz` both body `ok`; apex/www `/revision.txt` both full SHA `e5ea0bc9fad46a3521d2616ff93eea99211be69a`; no redirects or load errors. Browser did not expose raw HTTP status. This matches main, not PR #48.

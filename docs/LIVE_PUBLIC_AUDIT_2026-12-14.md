@@ -53,3 +53,11 @@ No merge, production deployment, production database write/migration, DNS/secret
 - Production main remains at `e5ea0bc9fad46a3521d2616ff93eea99211be69a`; its `/sitemap.xml` remains 404 until an approved release. Legal copy remains draft and has not been promoted.
 - PR #48 remains OPEN/DRAFT/UNMERGED. No production deployment, database write, operator login, email, payment, secret/config change or reset/logout occurred.
 
+## 2026-12-14 — Read-only Realtime schema verification and candidate fix
+
+- Live shared Supabase V1 metadata: `rentauto.vehicle_location_events` is in `supabase_realtime`; authenticated SELECT=true, anon SELECT=false, RLS enabled=true. The SELECT policy `rentauto_location_events_read` permits an authenticated guest of the active trip, the host of the vehicle on that trip, or an admin. `rentauto.trip_tracking_sessions` is not in the publication and is not needed by the location card.
+- The frontend client defaults PostgREST to schema `rentauto`, but `LiveLocationCard` previously subscribed to schema `public`. Candidate commit `debd5d211f5bae558c467d5dcda440266c67eb1f` changes the Realtime subscription to schema `rentauto`, adds `src/test/live-location-card.test.tsx`, and updates `docs/TRACKING_LIFECYCLE.md` to the actual table/data path.
+- Exact push CI [49314021811](https://github.com/takatakca/rentautoca/actions/runs/49314021811) and PR CI [49314033605](https://github.com/takatakca/rentautoca/actions/runs/49314033605) both SUCCESS 6/6; 146 tests / 21 files; typecheck/build pass. ESLint 0 errors / 12 Fast Refresh warnings.
+- This was a read-only shared V1 catalog check plus feature-branch source change; no production grants/publication/migration or deployment was performed. This does not prove the separate Coolify target.
+- Fresh public frontend health/revision endpoints were inaccessible to the verifiers in this pass; do not infer an outage or claim a refreshed public SHA. Earlier same-day apex/www proof remains healthz=ok and revision=e5ea0bc9.
+- PR #48 remains OPEN/DRAFT/UNMERGED; full product remains NO-GO LIVE pending authorized Coolify topology, approved architecture, real encrypted backup + isolated restore, legal/inventory and LC1.

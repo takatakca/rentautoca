@@ -1,3 +1,12 @@
+## 2026-12-14 — Realtime correction verified; no release authorization
+
+- Fixed the candidate LiveLocationCard Realtime schema from `public` to `rentauto` for `rentauto.vehicle_location_events`; regression test and current lifecycle docs added.
+- Shared V1 read-only catalog evidence confirms the location table is already in `supabase_realtime`, authenticated SELECT only, RLS enabled, with active-trip guest/host/admin policy. No database change is needed for this observed V1 project.
+- Exact push and PR CI for code commit `debd5d211f5bae558c467d5dcda440266c67eb1f` both SUCCESS 6/6; 146 tests / 21 files; typecheck/build pass.
+- PR #48 remains OPEN/DRAFT/UNMERGED. This fix is candidate-only; do not merge or deploy without owner release authorization and the separate Coolify/architecture/production-backup/restore gates.
+- No fresh public frontend health/revision proof was obtainable in this pass; prior same-day proof remains recorded. Tool inaccessibility is not an outage claim.
+- No production DB writes/migrations/grants/publication changes, Coolify login, backup/restore, secret/config/DNS change, payment, email, purchase, booking, reset, logout, merge or deployment occurred.
+
 ## 2026-12-14 — Decision reaffirmed after public audit and SEO candidate fixes
 
 - PR #48 remains OPEN/DRAFT/UNMERGED. Push and PR CI are green, but CI is not release authorization.

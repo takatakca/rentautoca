@@ -1,3 +1,13 @@
+## 2026-12-14 — Current release queue — Realtime code fix green; production NO-GO
+
+1. **Coolify operator gate:** obtain authorized read-only access to the real RentAuto app, container/source SHA, PostgreSQL service/version, volume/network and app→DB mapping. Record environment-variable names only, never values.
+2. **Architecture gate:** approve PostgreSQL plus Auth/API/RPC/Realtime/Storage/Edge compatibility. Preserve shared Supabase V1 and do not apply PR #48 migrations there.
+3. **Production backup gate:** after target/destination approval, capture a real encrypted RentAuto-scoped backup, record size + SHA-256, restore to a different approved isolated target, and verify schema/data/roles/RLS/grants/functions/triggers/publications/app smoke. Synthetic CI proof does not satisfy this gate.
+4. **Legal/product gates:** privacy officer/legal approval of policy, terms, retention and fulfilment; authorized real vehicle inventory; mobile/accessibility QA and genuine LC1.
+5. **Release gate:** PR #48 stays OPEN/DRAFT/UNMERGED. Only after operator mapping, architecture, backup/restore and rollback approval: deploy backend→Edge→frontend, then fresh public dual-domain SHA/health and real Realtime/GPS/rental lifecycle checks.
+
+**Completed in this tranche:** corrected LiveLocationCard Realtime subscription from public to rentauto.vehicle_location_events; added a component regression test and corrected tracking lifecycle docs. Fresh shared V1 metadata confirms table publication, authenticated-only SELECT, RLS and active-trip guest/host/admin policy. Exact push 49314021811 and PR 49314033605 both SUCCESS 6/6; 146 tests/21 files, typecheck/build pass. Public frontend endpoints were not freshly retrievable in this pass; previous same-day proof remains documented.
+
 ## 2026-12-14 — Remaining release gates — public main verified; PR candidate CI green; production NO-GO
 
 1. **Coolify operator gate:** public `coolify.takatak.ca/login` now renders the sign-in page, but there is no authenticated browser session and no app/DB/volume/network mapping. Obtain authorized read-only operator access; record environment-variable names only, never values.
