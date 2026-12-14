@@ -8,7 +8,7 @@ describe("route indexing policy", () => {
     (route) => expect(shouldNoIndex(route)).toBe(false),
   );
 
-  it.each(["/trips", "/trips/abc", "/checkout/abc", "/dashboard/payments", "/admin/support", "/host/cars", "/profile", "/login", "/signup", "/favorites", "/messages", "/concierge/thread-123", "/TRIPS/", "/become-host"])(
+  it.each(["/trips", "/trips/abc", "/checkout/abc", "/dashboard/payments", "/admin/support", "/host/cars", "/profile", "/login", "/signup", "/favorites", "/messages", "/concierge/thread-123", "/TRIPS/", "/become-host", "/host/cars/new", "/host/cars/abc/documents", "/admin/support", "/dashboard/security"])(
     "excludes private route %s",
     (route) => expect(shouldNoIndex(route)).toBe(true),
   );
