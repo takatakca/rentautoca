@@ -44,3 +44,12 @@ This is an observation about shared V1 only; the actual Coolify database target 
 6. Fresh post-release dual-domain revision/health reads and evidence that the deployed SHA is the approved release.
 
 No merge, production deployment, production database write/migration, DNS/secret/configuration change, payment, purchase, booking, refund, email, external send, reset, logout or account change was performed. BesoinAvocat was not touched; no Revenu Québec submission. Do not claim 100% LIVE.
+
+## 2026-12-14 — PR candidate SEO corrections (not deployed)
+
+- PR #48 now adds `public/sitemap.xml` with 10 canonical marketing URLs and a `Sitemap: https://rentauto.ca/sitemap.xml` directive in `robots.txt`.
+- The candidate marks draft legal routes `/privacy`, `/terms`, `/insurance`, `/cancellation-policy`, `/help` and `/privacy-center` as noindex. The noindex policy is not access control; authentication/RLS remain required.
+- Added tests for canonical unique sitemap URLs, exclusion of private/draft routes, and robots sitemap declaration. Exact-head push run 49309334991 and PR run 49309351276 both SUCCESS 6/6; 145 tests/20 files, typecheck/build pass.
+- Production main remains at `e5ea0bc9fad46a3521d2616ff93eea99211be69a`; its `/sitemap.xml` remains 404 until an approved release. Legal copy remains draft and has not been promoted.
+- PR #48 remains OPEN/DRAFT/UNMERGED. No production deployment, database write, operator login, email, payment, secret/config change or reset/logout occurred.
+
