@@ -86,7 +86,7 @@ PGPASSWORD="$PGPASSWORD" pg_restore --list "$archive" > "$toc"
 toc_entries="$(grep -cE '^[0-9]+;' "$toc" || true)"
 [[ "$toc_entries" -gt 0 ]] || fail "pg_restore found no archive entries"
 grep -qE 'TABLE DATA rentauto backup_probe' "$toc" || fail "archive is missing the Rentauto table data"
-grep -qE 'POLICY rentauto_backup_app backup_probe_owner backup_probe' "$toc" || fail "archive is missing the RLS policy"
+grep -Fq 'POLICY rentauto_backup_app backup_probe_owner rentauto.backup_probe' "$toc" || fail "archive is missing the RLS policy"
 
 printf '%s\n' "Creating an empty database on the separate restore PostgreSQL service..."
 existing="$(restore_psql "$RESTORE_MAINTENANCE_DB" -qAt -c "SELECT EXISTS (SELECT 1 FROM pg_database WHERE datname = '$RESTORE_PGDATABASE')")"
