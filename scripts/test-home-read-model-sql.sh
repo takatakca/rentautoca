@@ -105,7 +105,7 @@ END $$;
 
 RESET ROLE;
 
-DO $
+DO $catalog$
 DECLARE
   v_def text;
   v_security_definer boolean;
@@ -124,7 +124,7 @@ BEGIN
   IF v_def ~* '(vin|plate_number|registration_url|insurance_url)' THEN
     RAISE EXCEPTION 'private vehicle field leaked into read model';
   END IF;
-END $;
+END $catalog$;
 SQL
 
 echo "Rentauto staged Home read-model SQL passed."
