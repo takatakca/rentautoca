@@ -13,8 +13,26 @@ const copy={
  en:{title:"Privacy requests",reload:"Refresh",empty:"No requests.",status:"Status",note:"Privacy officer note",noteRequired:"A handler note is required for a final status.",save:"Save",error:"Could not load or update requests.",saved:"Update saved.",owner:"Account",details:"Details"},
  es:{title:"Solicitudes de privacidad",reload:"Actualizar",empty:"No hay solicitudes.",status:"Estado",note:"Nota interna del responsable",noteRequired:"Se requiere una nota del responsable para un estado final.",save:"Guardar",error:"No se pudieron cargar o actualizar las solicitudes.",saved:"Actualización guardada.",owner:"Cuenta",details:"Detalles"}
 };
+type Language = keyof typeof copy;
+
 export default function AdminPrivacyRequests(){
- const lang=(["en","es"].includes(document.documentElement.lang)?document.documentElement.lang:"fr") as keyof typeof copy;
+ const [lang,setLang]=useState<Language>(() => {
+  const current=document.documentElement.lang;
+  return current==="en"||current==="es"?current:"fr";
+ });
+ useEffect(()=>{
+  const sync=()=>{
+   const current=document.documentElement.lang;
+   setLang(current==="en"||current==="es"?current:"fr");
+  };
+  window.addEventListener("rentauto-language-change",sync);
+  const observer=new MutationObserver(sync);
+  observer.observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
+  return ()=>{
+   window.removeEventListener("rentauto-language-change",sync);
+   observer.disconnect();
+  };
+ },[]);
  const t=copy[lang];
  const [rows,setRows]=useState<PrivacyRequest[]>([]);
  const [notes,setNotes]=useState<Record<string,string>>({});
