@@ -1,7 +1,8 @@
-import { act } from "react";
+import { act, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import PrivacyCenter from "@/pages/legal/PrivacyCenter";
+import AdminPrivacyRequests from "@/pages/AdminPrivacyRequests";
 
 const { invoke, useAuth } = vi.hoisted(() => ({
   invoke: vi.fn(),
@@ -41,9 +42,9 @@ function button(label: string) {
   return Array.from(host.querySelectorAll("button")).find(item => item.textContent === label);
 }
 
-async function mount() {
+async function mount(node: ReactNode = <PrivacyCenter />) {
   await act(async () => {
-    root.render(<PrivacyCenter />);
+    root.render(node);
   });
   await act(async () => {
     await Promise.resolve();
@@ -123,4 +124,21 @@ describe("PrivacyCenter", () => {
     });
     expect(withdrawButton?.disabled).toBe(false);
   });
+  it("updates the admin queue language without remounting", async () => {
+    document.documentElement.lang = "fr";
+    invoke.mockResolvedValue({ data: { ok: true, requests: [] }, error: null });
+
+    await mount(<AdminPrivacyRequests />);
+    expect(host.textContent).toContain("Demandes de confidentialité");
+
+    await act(async () => {
+      document.documentElement.lang = "en";
+      window.dispatchEvent(new Event("rentauto-language-change"));
+      await Promise.resolve();
+    });
+
+    expect(host.textContent).toContain("Privacy requests");
+    expect(host.textContent).not.toContain("Demandes de confidentialité");
+  });
+
 });
