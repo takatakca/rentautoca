@@ -83,7 +83,63 @@ PGPASSWORD="$PGPASSWORD" pg_restore --list "$archive" > "$toc"
 toc_entries="$(grep -cE '^[0-9]+;' "$toc" || true)"
 [[ "$toc_entries" -gt 0 ]] || fail "pg_restore found no archive entries"
 grep -qE 'TABLE DATA rentauto backup_probe' "$toc" || fail "archive is missing the Rentauto table data"
-grep -Fq 'POLICY rentauto_backup_app backup_probe_owner rentauto.backup_probe' "$toc" || fail "archive is missing the RLS policy"
+grep -qE 'POLICY rentauto backup_probe backup_probe_owner [^[:space:]]+
+
+printf '%s\n' "Creating an empty database on the separate restore PostgreSQL service..."
+existing="$(restore_psql "$RESTORE_MAINTENANCE_DB" -qAt -c "SELECT EXISTS (SELECT 1 FROM pg_database WHERE datname = '$RESTORE_PGDATABASE')")"
+[[ "$existing" == "f" ]] || fail "restore database already exists; refusing to drop or overwrite it"
+PGPASSWORD="$RESTORE_PGPASSWORD" createdb \
+  --host "$RESTORE_PGHOST" --port "$RESTORE_PGPORT" --username "$RESTORE_PGUSER" \
+  "$RESTORE_PGDATABASE"
+
+printf '%s\n' "Restoring the archive into the isolated target..."
+PGPASSWORD="$RESTORE_PGPASSWORD" pg_restore \
+  --host "$RESTORE_PGHOST" --port "$RESTORE_PGPORT" --username "$RESTORE_PGUSER" \
+  --dbname "$RESTORE_PGDATABASE" --exit-on-error --single-transaction "$archive"
+
+source_fingerprint="$(source_psql "$PGDATABASE" -qAt -c "SELECT md5(string_agg(id::text || ':' || owner_role || ':' || payload, E'\\n' ORDER BY id)) FROM rentauto.backup_probe")"
+restored_fingerprint="$(restore_psql "$RESTORE_PGDATABASE" -qAt -c "SELECT md5(string_agg(id::text || ':' || owner_role || ':' || payload, E'\\n' ORDER BY id)) FROM rentauto.backup_probe")"
+[[ "$source_fingerprint" == "$restored_fingerprint" ]] || fail "restored row fingerprint differs from source"
+
+restored_rows="$(restore_psql "$RESTORE_PGDATABASE" -qAt -c "SELECT count(*) FROM rentauto.backup_probe")"
+[[ "$restored_rows" == "2" ]] || fail "expected 2 restored rows, found $restored_rows"
+
+rls_enabled="$(restore_psql "$RESTORE_PGDATABASE" -qAt -c "SELECT relrowsecurity FROM pg_class WHERE oid='rentauto.backup_probe'::regclass")"
+[[ "$rls_enabled" == "t" ]] || fail "RLS was not preserved by restore"
+
+policy_count="$(restore_psql "$RESTORE_PGDATABASE" -qAt -c "SELECT count(*) FROM pg_policies WHERE schemaname='rentauto' AND tablename='backup_probe' AND policyname='backup_probe_owner' AND roles @> ARRAY['rentauto_backup_app']::name[]")"
+[[ "$policy_count" == "1" ]] || fail "RLS policy or role mapping was not preserved"
+
+grant_preserved="$(restore_psql "$RESTORE_PGDATABASE" -qAt -c "SELECT has_table_privilege('rentauto_backup_app','rentauto.backup_probe','SELECT')")"
+[[ "$grant_preserved" == "t" ]] || fail "table SELECT grant was not preserved"
+
+app_visible_rows="$(restore_psql "$RESTORE_PGDATABASE" -qAt -c "SET ROLE rentauto_backup_app; SELECT count(*) FROM rentauto.backup_probe")"
+[[ "$app_visible_rows" == "1" ]] || fail "restored RLS policy exposed $app_visible_rows rows instead of one"
+
+next_identity="$(restore_psql "$RESTORE_PGDATABASE" -qAt -c "SELECT nextval(pg_get_serial_sequence('rentauto.backup_probe','id'))")"
+[[ "$next_identity" == "3" ]] || fail "identity sequence was not restored; next value was $next_identity"
+
+source_version="$(source_psql "$PGDATABASE" -qAt -c "SHOW server_version")"
+restore_version="$(restore_psql "$RESTORE_PGDATABASE" -qAt -c "SHOW server_version")"
+dump_sha="$(cut -d ' ' -f1 < "$checksum")"
+dump_bytes="$(wc -c < "$archive" | tr -d ' ')"
+
+printf '%s\n' "POSTGRES_BACKUP_RESTORE_SMOKE PASSED"
+printf 'source_server_version=%s\n' "$source_version"
+printf 'restore_server_version=%s\n' "$restore_version"
+printf 'source_database=%s\n' "$PGDATABASE"
+printf 'restore_database=%s\n' "$RESTORE_PGDATABASE"
+printf 'archive_format=custom\n'
+printf 'archive_bytes=%s\n' "$dump_bytes"
+printf 'archive_sha256=%s\n' "$dump_sha"
+printf 'archive_toc_entries=%s\n' "$toc_entries"
+printf 'restored_rows=%s\n' "$restored_rows"
+printf 'rls_enabled=%s\n' "$rls_enabled"
+printf 'policy_count=%s\n' "$policy_count"
+printf 'app_visible_rows=%s\n' "$app_visible_rows"
+printf 'identity_next_value=%s\n' "$next_identity"
+printf '%s\n' "Evidence is ephemeral CI-only; no production backup or data was read, stored, or restored."
+ "$toc" || fail "archive is missing the RLS policy"
 
 printf '%s\n' "Creating an empty database on the separate restore PostgreSQL service..."
 existing="$(restore_psql "$RESTORE_MAINTENANCE_DB" -qAt -c "SELECT EXISTS (SELECT 1 FROM pg_database WHERE datname = '$RESTORE_PGDATABASE')")"
