@@ -45,7 +45,7 @@ export function LiveLocationCard({ tripId, showRoute = false }: Props) {
         "postgres_changes",
         {
           event: "INSERT",
-          schema: "public",
+          schema: "rentauto",
           table: "vehicle_location_events",
           filter: `trip_id=eq.${tripId}`,
         },
