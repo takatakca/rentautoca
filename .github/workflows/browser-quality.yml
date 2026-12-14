@@ -41,9 +41,8 @@ jobs:
 
       - name: Build
         env:
-          VITE_SUPABASE_URL: https://example.supabase.co
-          VITE_SUPABASE_PUBLISHABLE_KEY: ci-public-placeholder
-          VITE_SUPABASE_PROJECT_ID: ci-project
+          VITE_TAKATAK_SUPABASE_URL: http://127.0.0.1:9
+          VITE_TAKATAK_SUPABASE_PUBLISHABLE_KEY: ci-public-placeholder
           VITE_APP_URL: https://rentauto.ca
         run: npm run build
 
@@ -60,9 +59,9 @@ jobs:
 
       - name: Axe WCAG scan
         run: |
-          npx --yes @axe-core/cli@4.14.1 http://127.0.0.1:4173/ --load-delay=1200 --exit
-          npx --yes @axe-core/cli@4.14.1 http://127.0.0.1:4173/explore --load-delay=1200 --exit
-          npx --yes @axe-core/cli@4.14.1 http://127.0.0.1:4173/how-it-works --load-delay=1200 --exit
+          npx --yes @axe-core/cli@4.14.1 http://127.0.0.1:4173/ --load-delay=1200 --chrome-options="no-sandbox,disable-dev-shm-usage" --exit
+          npx --yes @axe-core/cli@4.14.1 http://127.0.0.1:4173/explore --load-delay=1200 --chrome-options="no-sandbox,disable-dev-shm-usage" --exit
+          npx --yes @axe-core/cli@4.14.1 http://127.0.0.1:4173/how-it-works --load-delay=1200 --chrome-options="no-sandbox,disable-dev-shm-usage" --exit
 
       - name: Lighthouse home
         run: |
