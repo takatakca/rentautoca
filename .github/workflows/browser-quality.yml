@@ -1,0 +1,93 @@
+name: Rentauto browser quality
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - "codex/rentauto-a11y-images-c-*"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rentauto-browser-quality-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  browser-quality:
+    name: Axe + Lighthouse public pages
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --legacy-peer-deps --no-audit --no-fund
+
+      - name: Build
+        env:
+          VITE_SUPABASE_URL: https://example.supabase.co
+          VITE_SUPABASE_PUBLISHABLE_KEY: ci-public-placeholder
+          VITE_SUPABASE_PROJECT_ID: ci-project
+          VITE_APP_URL: https://rentauto.ca
+        run: npm run build
+
+      - name: Start preview
+        run: |
+          npm run preview -- --host 127.0.0.1 --port 4173 > /tmp/rentauto-preview.log 2>&1 &
+          echo $! > /tmp/rentauto-preview.pid
+          for attempt in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:4173/ >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/rentauto-preview.log
+          exit 1
+
+      - name: Axe WCAG scan
+        run: |
+          npx --yes @axe-core/cli@4.14.1 http://127.0.0.1:4173/ --load-delay=1200 --exit
+          npx --yes @axe-core/cli@4.14.1 http://127.0.0.1:4173/explore --load-delay=1200 --exit
+          npx --yes @axe-core/cli@4.14.1 http://127.0.0.1:4173/how-it-works --load-delay=1200 --exit
+
+      - name: Lighthouse home
+        run: |
+          npx --yes lighthouse@13.8.0 http://127.0.0.1:4173/ \
+            --only-categories=performance,accessibility,seo \
+            --chrome-flags="--headless --no-sandbox --disable-gpu" \
+            --output=json --output-path=/tmp/lighthouse-home.json --quiet
+
+      - name: Lighthouse explore
+        run: |
+          npx --yes lighthouse@13.8.0 http://127.0.0.1:4173/explore \
+            --only-categories=performance,accessibility,seo \
+            --chrome-flags="--headless --no-sandbox --disable-gpu" \
+            --output=json --output-path=/tmp/lighthouse-explore.json --quiet
+
+      - name: Enforce Lighthouse floors
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFileSync } from "node:fs";
+          const floors = { performance: 0.70, accessibility: 0.95, seo: 0.90 };
+          for (const name of ["home", "explore"]) {
+            const report = JSON.parse(readFileSync(`/tmp/lighthouse-${name}.json`, "utf8"));
+            const scores = Object.fromEntries(
+              Object.entries(floors).map(([key]) => [key, report.categories[key]?.score ?? 0]),
+            );
+            console.log(name, scores);
+            for (const [key, floor] of Object.entries(floors)) {
+              if (scores[key] < floor) {
+                throw new Error(`${name} ${key} score ${scores[key]} below ${floor}`);
+              }
+            }
+          }
+          NODE
+
+      - if: always()
+        name: Preview diagnostics
+        run: |
+          test ! -f /tmp/rentauto-preview.log || cat /tmp/rentauto-preview.log
+          test ! -f /tmp/rentauto-preview.pid || kill "$(cat /tmp/rentauto-preview.pid)" 2>/dev/null || true
