@@ -105,17 +105,26 @@ END $$;
 
 RESET ROLE;
 
-DO $$
+DO $
 DECLARE
   v_def text;
+  v_security_definer boolean;
 BEGIN
+  SELECT p.prosecdef
+  INTO v_security_definer
+  FROM pg_proc p
+  WHERE p.oid = 'rentauto.home_discovery_public(timestamptz,integer)'::regprocedure;
+
+  IF v_security_definer IS DISTINCT FROM false THEN
+    RAISE EXCEPTION 'function must remain SECURITY INVOKER';
+  END IF;
+
   SELECT pg_get_functiondef('rentauto.home_discovery_public(timestamptz,integer)'::regprocedure)
   INTO v_def;
-  IF v_def !~* 'SECURITY INVOKER' THEN RAISE EXCEPTION 'function must be SECURITY INVOKER'; END IF;
   IF v_def ~* '(vin|plate_number|registration_url|insurance_url)' THEN
     RAISE EXCEPTION 'private vehicle field leaked into read model';
   END IF;
-END $$;
+END $;
 SQL
 
 echo "Rentauto staged Home read-model SQL passed."
