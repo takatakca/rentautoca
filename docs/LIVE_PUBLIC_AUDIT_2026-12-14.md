@@ -1,0 +1,46 @@
+# RENTAUTO — Live public audit — 2026-12-14
+
+Status: PUBLIC FRONTEND LIVE ON MAIN / FULL PRODUCT NO-GO / READ-ONLY AUDIT
+
+## Public frontend and control plane
+
+Fresh direct reads of `https://rentauto.ca/healthz` and `https://www.rentauto.ca/healthz` returned `ok`. Both apex and www `/revision.txt` returned `e5ea0bc9fad46a3521d2616ff93eea99211be69a`, exactly matching GitHub main. Both homepages render Rentauto content.
+
+The documented Coolify control-plane host `https://coolify.takatak.ca` now renders the Coolify sign-in page at `/login`; the prior 503 is no longer reproduced by this public fetch. The reader does not expose the raw HTTP status, so do not claim a numeric 200 from this response. No authenticated browser profile/session is available, and no Coolify application, deployment, database service, volume, environment mapping or container SHA has been inspected. No login was attempted.
+
+## Public marketplace state
+
+The public `/explore` route renders `0 available` vehicles. Read-only aggregate SQL against the connected shared TAKATAK Supabase V1 project `pcjfahhlozsseqqevimi` returned:
+- `rentauto.cars`: 0 rows
+- `rentauto.cars_public`: 0 rows
+- `rentauto.accounts`: 0 rows
+- `rentauto.trips`: 0 rows
+
+This is an observation about shared V1 only; the actual Coolify database target remains unmapped. Do not infer that these counts describe a different, uninspected Coolify database. The public catalogue currently offers no vehicles to book, and no booking/payment lifecycle has been exercised.
+
+## Public legal and SEO routes
+
+- `/privacy` on production is English-only, last updated October 14, 2026, explicitly marked draft for review. Adding `?lang=fr` or `?lang=es` does not change the rendered English content.
+- `/privacy-center` currently renders the site's 404 page.
+- PR #48's current branch version of `src/pages/legal/Privacy.tsx` contains FR/EN/ES sections and a privacy-centre link, but that version is not deployed to main/production.
+- `/terms` remains the May 14, 2026 draft-for-review text on both main and PR branch. It requires owner/legal approval; do not silently promote draft legal terms.
+- `/help` and `/cancellation-policy` also display draft-for-review notices.
+- `/sitemap.xml` currently renders the site's 404 page.
+
+## GitHub and backup CI
+
+- Production main: `e5ea0bc9fad46a3521d2616ff93eea99211be69a`.
+- PR #48 remains OPEN / DRAFT / UNMERGED at `5112e620af4e88653e88026c1f9b1ab176f85f4e`, 163 commits ahead / 0 behind main.
+- Exact-head push run [49307140794](https://github.com/takatakca/rentautoca/actions/runs/49307140794) and PR run [49307152408](https://github.com/takatakca/rentautoca/actions/runs/49307152408) completed SUCCESS, 6/6 jobs each.
+- The new PostgreSQL 16.16 CI fixture successfully created a custom-format archive, checked its SHA-256, restored to a separate disposable database and verified row fingerprints, RLS, grants, policy visibility and identity sequence. This is synthetic CI evidence only, not a production backup or restore receipt.
+
+## Remaining release gates
+
+1. Authorized read-only Coolify session and exact Rentauto app/container SHA, PostgreSQL service/database/host/port/version, volume/network and app-to-DB mapping. Record environment-variable names only.
+2. Approved architecture for PostgreSQL plus Auth/API/Realtime/Storage/Edge Functions; preserve shared V1 Auth until its dependencies are migrated and verified. Do not apply PR #48 migrations to shared V1.
+3. Real encrypted, restricted, Rentauto-scoped production backup with checksum and an isolated restore rehearsal on a separate service/instance.
+4. Owner/legal approval of the FR/EN/ES privacy policy, terms, retention and fulfilment workflow; then approved backend → Edge → frontend release with rollback.
+5. Populate real, authorized vehicle inventory and verify genuine login/host/guest/booking/checkout (non-charging), webhook, GPS, return/cancellation, mobile/accessibility and LC1 flows. No synthetic inventory or fake lifecycle data.
+6. Fresh post-release dual-domain revision/health reads and evidence that the deployed SHA is the approved release.
+
+No merge, production deployment, production database write/migration, DNS/secret/configuration change, payment, purchase, booking, refund, email, external send, reset, logout or account change was performed. BesoinAvocat was not touched; no Revenu Québec submission. Do not claim 100% LIVE.
