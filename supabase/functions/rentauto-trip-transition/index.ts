@@ -91,7 +91,13 @@ Deno.serve(async (req: Request) => {
     if (requested !== undefined && typeof requested !== "boolean") return json({ error: "Invalid GPS choice" }, 400);
     const client = createClient(supabaseUrl, Deno.env.get("SUPABASE_ANON_KEY") ?? "", { global: { headers: { Authorization: authHeader } }, auth: { persistSession: false, autoRefreshToken: false } });
     const { data, error } = await client.rpc("rentauto_my_gps_authorization", { p_trip_id: tripId, p_granted: requested ?? null });
-    if (error) return json({ error: "GPS authorization failed" }, error.code === "42501" ? 403 : 500);
+    if (error) {
+      if (error.code === "42501") return json({ error: "GPS authorization forbidden", code: "FORBIDDEN" }, 403);
+      if ((error.message ?? "").includes("gps_authorization_not_available")) {
+        return json({ error: "GPS authorization is not available for this trip status", code: "GPS_AUTHORIZATION_NOT_AVAILABLE" }, 409);
+      }
+      return json({ error: "GPS authorization failed", code: "GPS_AUTHORIZATION_FAILED" }, 500);
+    }
     return json({ granted: data });
   }
 
