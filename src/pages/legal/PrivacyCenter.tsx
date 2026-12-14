@@ -227,9 +227,9 @@ export default function PrivacyCenter() {
   };
 
   return (
-    <main className="mx-auto w-full max-w-2xl space-y-5 px-4 py-8">
+    <section aria-labelledby="privacy-center-title" className="mx-auto w-full max-w-2xl space-y-5 px-4 py-8">
       <header>
-        <h1 className="text-2xl font-semibold">{t.title}</h1>
+        <h1 id="privacy-center-title" className="text-2xl font-semibold">{t.title}</h1>
         <p className="mt-2 text-sm text-muted-foreground">{t.intro}</p>
       </header>
       {isLoading ? (
@@ -311,6 +311,6 @@ export default function PrivacyCenter() {
           )}
         </section>
       )}
-    </main>
+    </section>
   );
 }
