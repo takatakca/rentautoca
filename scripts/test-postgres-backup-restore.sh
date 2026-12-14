@@ -77,11 +77,8 @@ PGPASSWORD="$PGPASSWORD" pg_dump \
   --dbname "$PGDATABASE" --format=custom --file "$archive"
 
 [[ -s "$archive" ]] || fail "pg_dump produced an empty archive"
-sha256sum "$archive" | awk '{print $1}' > "$checksum"
-(
-  cd "$workdir"
-  sha256sum --check "$(basename "$checksum")"
-)
+sha256sum "$archive" > "$checksum"
+sha256sum --check "$checksum"
 PGPASSWORD="$PGPASSWORD" pg_restore --list "$archive" > "$toc"
 toc_entries="$(grep -cE '^[0-9]+;' "$toc" || true)"
 [[ "$toc_entries" -gt 0 ]] || fail "pg_restore found no archive entries"
@@ -124,7 +121,7 @@ next_identity="$(restore_psql "$RESTORE_PGDATABASE" -qAt -c "SELECT nextval(pg_g
 
 source_version="$(source_psql "$PGDATABASE" -qAt -c "SHOW server_version")"
 restore_version="$(restore_psql "$RESTORE_PGDATABASE" -qAt -c "SHOW server_version")"
-dump_sha="$(cat "$checksum")"
+dump_sha="$(cut -d ' ' -f1 < "$checksum")"
 dump_bytes="$(wc -c < "$archive" | tr -d ' ')"
 
 printf '%s\n' "POSTGRES_BACKUP_RESTORE_SMOKE PASSED"
