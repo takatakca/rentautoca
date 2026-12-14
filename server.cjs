@@ -32,13 +32,20 @@ if (!fs.existsSync(INDEX_HTML)) {
   console.error("[server] dist/index.html not found. Run `npm run build` before starting.");
   process.exit(1);
 }
-if (!fs.existsSync(SEO_REGISTRY)) {
-  console.error("[server] dist/seo-route-registry.json not found. Run `npm run build` before starting.");
-  process.exit(1);
-}
-
 const indexTemplate = fs.readFileSync(INDEX_HTML, "utf8");
-const seoRegistry = JSON.parse(fs.readFileSync(SEO_REGISTRY, "utf8"));
+let seoRegistryCache = null;
+
+function getSeoRegistry() {
+  if (seoRegistryCache) return seoRegistryCache;
+  const candidates = [
+    SEO_REGISTRY,
+    path.join(__dirname, "seo-route-registry.json"),
+  ];
+  const registryPath = candidates.find((candidate) => fs.existsSync(candidate));
+  if (!registryPath) return null;
+  seoRegistryCache = JSON.parse(fs.readFileSync(registryPath, "utf8"));
+  return seoRegistryCache;
+}
 
 function escapeRegExp(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -52,9 +59,9 @@ function routePatternToRegExp(pattern) {
   return new RegExp(`^${segments.join("/")}/?$`, "i");
 }
 
-function findSeoRoute(pathname) {
+function findSeoRoute(registry, pathname) {
   const normalized = pathname === "/" ? "/" : pathname.replace(/\/+$/, "");
-  return seoRegistry.routes.find((route) => routePatternToRegExp(route.pattern).test(normalized));
+  return registry.routes.find((route) => routePatternToRegExp(route.pattern).test(normalized));
 }
 
 function escapeHtml(value) {
@@ -70,10 +77,12 @@ function replaceMeta(html, pattern, replacement) {
 }
 
 function renderIndex(pathname) {
-  const route = findSeoRoute(pathname);
-  const meta = route || seoRegistry.fallback;
+  const registry = getSeoRegistry();
+  if (!registry) return { html: indexTemplate, indexable: false };
+  const route = findSeoRoute(registry, pathname);
+  const meta = route || registry.fallback;
   const indexable = route?.indexable === true;
-  const site = String(seoRegistry.site).replace(/\/$/, "");
+  const site = String(registry.site).replace(/\/$/, "");
   const canonical = `${site}${pathname === "/" ? "/" : pathname.replace(/\/+$/, "")}`;
   const title = escapeHtml(meta.title);
   const description = escapeHtml(meta.description);
@@ -121,6 +130,7 @@ app.use(
   })
 );
 
+// SPA fallback — direct GETs receive deterministic SEO metadata when the build registry is present.
 app.get(/.*/, (req, res) => {
   const rendered = renderIndex(req.path);
   res.setHeader("Cache-Control", "no-cache");
