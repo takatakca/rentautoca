@@ -25,16 +25,35 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-
 Deno.serve(async (req: Request) => {
  if(req.method==="OPTIONS") return new Response(null,{headers});
  if(req.method!=="POST") return json({error:"Method not allowed"},405);
+ const allowedApiKeys = new Set<string>();
+ const legacyAnonKey = Deno.env.get("SUPABASE_ANON_KEY");
+ const localPublishableKey = Deno.env.get("SUPABASE_PUBLISHABLE_KEY");
+ if(legacyAnonKey) allowedApiKeys.add(legacyAnonKey);
+ if(localPublishableKey) allowedApiKeys.add(localPublishableKey);
+ const namedPublishableKeys = Deno.env.get("SUPABASE_PUBLISHABLE_KEYS");
+ if(namedPublishableKeys) {
+   try {
+     const parsed: unknown = JSON.parse(namedPublishableKeys);
+     if(parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+       for(const value of Object.values(parsed as Record<string,unknown>)) {
+         if(typeof value === "string" && value.length > 0) allowedApiKeys.add(value);
+       }
+     }
+   } catch {
+     // Keep any valid legacy or single-key fallback; never log key material.
+   }
+ }
  const apiKey=req.headers.get("apikey");
- const anonKey=Deno.env.get("SUPABASE_ANON_KEY");
- if(!anonKey||apiKey!==anonKey) return json({error:"Unauthorized"},401);
+ if(!apiKey||!allowedApiKeys.has(apiKey)) return json({error:"Unauthorized"},401);
  const auth=req.headers.get("Authorization");
  const token=auth?.startsWith("Bearer ")?auth.slice(7):"";
  const url=Deno.env.get("SUPABASE_URL"), key=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
  if(!url||!key) return json({error:"Service unavailable"},503);
  const admin=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
  let user:{id:string}|null=null;
- if(token&&token!==anonKey) {
+ // supabase-js may mirror a public API key into Authorization for anonymous calls.
+ // Only a non-public bearer token is treated as a user session JWT.
+ if(token&&!allowedApiKeys.has(token)) {
    const {data:{user:authenticatedUser},error:authError}=await admin.auth.getUser(token);
    if(authError||!authenticatedUser) return json({error:"Authentication required"},401);
    user={id:authenticatedUser.id};
