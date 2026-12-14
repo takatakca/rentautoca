@@ -70,8 +70,14 @@ const NotFound = lazy(() => import("./pages/NotFound"));
 const queryClient = new QueryClient();
 
 const PageFallback = () => (
-  <div className="flex min-h-[50vh] items-center justify-center">
-    <Loader2 className="h-8 w-8 animate-spin text-primary" />
+  <div
+    className="flex min-h-[50vh] items-center justify-center"
+    role="status"
+    aria-live="polite"
+    aria-atomic="true"
+  >
+    <Loader2 className="h-8 w-8 animate-spin text-primary" aria-hidden="true" />
+    <span className="sr-only">Loading page…</span>
   </div>
 );
 
