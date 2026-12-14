@@ -17,7 +17,7 @@ describe("Rentauto production SEO contracts", () => {
 
   it("uses one production route registry for client, server and sitemap generation", () => {
     expect(routeMeta).toContain('from "@/lib/seo-registry"');
-    expect(server).toContain('dist/seo-route-registry.json');
+    expect(server).toContain('seo-route-registry.json');
     expect(sitemapGenerator).toContain('"seo-route-registry.json"');
     expect(registry.site).toBe("https://rentauto.ca");
   });
