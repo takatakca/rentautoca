@@ -28,6 +28,11 @@ jobs:
           cache: npm
       - run: npm ci --legacy-peer-deps --no-audit --no-fund
 
+      - name: Install modern image encoders
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg webp libavif-bin
+
       - name: Generate modern image variants
         run: bash scripts/generate-modern-images.sh
 
