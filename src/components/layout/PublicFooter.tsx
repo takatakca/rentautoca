@@ -61,7 +61,7 @@ export function PublicFooter() {
           </div>
           {columns.map((col) => (
             <div key={col.heading}>
-              <h3 className="text-sm font-semibold text-foreground mb-3">{col.heading}</h3>
+              <h2 className="text-sm font-semibold text-foreground mb-3">{col.heading}</h2>
               <ul className="space-y-2">
                 {col.links.map((link) => (
                   <li key={link.to}>
@@ -79,9 +79,9 @@ export function PublicFooter() {
         </div>
 
         <div className="mt-10 pt-8 border-t border-border/60">
-          <h3 className="text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-3">
+          <h2 className="text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-3">
             Quebec service areas
-          </h3>
+          </h2>
           <div className="flex flex-wrap gap-2">
             {serviceAreas.map((area) => (
               <Link
