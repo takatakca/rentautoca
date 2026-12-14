@@ -1,0 +1,45 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+
+const root = process.cwd();
+const read = (path: string) => readFileSync(join(root, path), "utf8");
+
+describe("public accessibility and image-loading contracts", () => {
+  const layout = read("src/components/layout/AppLayout.tsx");
+  const app = read("src/App.tsx");
+  const listing = read("src/pages/CarListing.tsx");
+  const button = read("src/components/ui/button.tsx");
+  const vehicle = read("src/components/vehicle/VehicleCard.tsx");
+  const gallery = read("src/components/listing/PhotoGallery.tsx");
+  const footer = read("src/components/layout/PublicFooter.tsx");
+
+  it("provides one route-level main landmark with a keyboard skip target", () => {
+    expect(layout).toContain('href="#main-content"');
+    expect(layout).toContain('id="main-content"');
+    expect(layout).toContain('tabIndex={-1}');
+    expect(listing).not.toContain('<main className="min-w-0 space-y-10">');
+    expect(listing).toContain('aria-label="Vehicle details"');
+  });
+
+  it("announces route loading and route changes to assistive technology", () => {
+    expect(app).toContain('role="status"');
+    expect(app).toContain("Loading page…");
+    expect(layout).toContain('aria-live="polite"');
+    expect(layout).toContain("Page loaded:");
+  });
+
+  it("keeps primary interactive targets at least 44 CSS pixels", () => {
+    expect(button).toContain('default: "min-h-11 px-4 py-2"');
+    expect(button).toContain('sm: "min-h-11 rounded-md px-3"');
+    expect(button).toContain('icon: "h-11 w-11"');
+    expect(vehicle).toContain("h-11 w-11 items-center");
+  });
+
+  it("prioritizes the vehicle hero image and keeps mobile support links visible", () => {
+    expect(gallery.match(/fetchPriority="high"/g)?.length).toBeGreaterThanOrEqual(2);
+    expect(gallery).toContain('decoding="async"');
+    expect(footer).not.toContain("hidden md:block");
+    expect(footer).toContain("pb-24 md:pb-0");
+  });
+});
