@@ -1,42 +1,73 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act } from "react";
+import { createRoot, type Root } from "react-dom/client";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 import { MobileBottomNav } from "@/components/layout/MobileBottomNav";
 
-describe("MobileBottomNav runtime accessibility", () => {
-  it("exposes the current nested route and updates it after link activation", () => {
-    render(
-      <MemoryRouter initialEntries={["/trips/active"]}>
+function renderMobileNav(initialPath: string) {
+  const container = document.createElement("div");
+  document.body.append(container);
+  const root: Root = createRoot(container);
+
+  act(() => {
+    root.render(
+      <MemoryRouter initialEntries={[initialPath]}>
         <MobileBottomNav />
       </MemoryRouter>,
     );
+  });
 
-    expect(screen.getByRole("navigation", { name: "Primary" })).toBeInTheDocument();
+  return {
+    container,
+    cleanup: () => {
+      act(() => root.unmount());
+      container.remove();
+    },
+  };
+}
 
-    const trips = screen.getByRole("link", { name: "Trips" });
-    const favorites = screen.getByRole("link", { name: "Favorites" });
+function linkByLabel(container: HTMLElement, label: string): HTMLAnchorElement {
+  const link = container.querySelector<HTMLAnchorElement>(`a[aria-label="${label}"]`);
+  if (!link) throw new Error(`Missing mobile navigation link: ${label}`);
+  return link;
+}
 
-    expect(trips).toHaveAttribute("aria-current", "page");
-    expect(favorites).not.toHaveAttribute("aria-current");
+describe("MobileBottomNav runtime accessibility", () => {
+  it("exposes the current nested route and updates it after link activation", () => {
+    const { container, cleanup } = renderMobileNav("/trips/active");
 
-    favorites.focus();
-    expect(favorites).toHaveFocus();
-    fireEvent.click(favorites);
+    try {
+      expect(container.querySelector('nav[aria-label="Primary"]')).not.toBeNull();
 
-    expect(favorites).toHaveAttribute("aria-current", "page");
-    expect(trips).not.toHaveAttribute("aria-current");
+      const trips = linkByLabel(container, "Trips");
+      const favorites = linkByLabel(container, "Favorites");
+
+      expect(trips.getAttribute("aria-current")).toBe("page");
+      expect(favorites.hasAttribute("aria-current")).toBe(false);
+
+      favorites.focus();
+      expect(document.activeElement).toBe(favorites);
+
+      act(() => favorites.click());
+
+      expect(favorites.getAttribute("aria-current")).toBe("page");
+      expect(trips.hasAttribute("aria-current")).toBe(false);
+    } finally {
+      cleanup();
+    }
   });
 
   it("renders every primary mobile destination with the 44px minimum target contract", () => {
-    render(
-      <MemoryRouter initialEntries={["/explore"]}>
-        <MobileBottomNav />
-      </MemoryRouter>,
-    );
+    const { container, cleanup } = renderMobileNav("/explore");
 
-    for (const name of ["Drive", "Favorites", "Trips", "Inbox", "More"]) {
-      const link = screen.getByRole("link", { name });
-      expect(link).toHaveClass("min-w-11", "min-h-11");
+    try {
+      for (const name of ["Drive", "Favorites", "Trips", "Inbox", "More"]) {
+        const link = linkByLabel(container, name);
+        expect(link.classList.contains("min-w-11")).toBe(true);
+        expect(link.classList.contains("min-h-11")).toBe(true);
+      }
+    } finally {
+      cleanup();
     }
   });
 });
