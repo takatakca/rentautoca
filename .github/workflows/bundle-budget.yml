@@ -1,0 +1,45 @@
+name: Rentauto entry bundle budget
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - "codex/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rentauto-bundle-budget-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  entry-gzip-budget:
+    name: Entry JS gzip < 300 kB
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Use Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --legacy-peer-deps --no-audit --no-fund
+
+      - name: Build production frontend
+        env:
+          VITE_SUPABASE_URL: https://example.supabase.co
+          VITE_SUPABASE_PUBLISHABLE_KEY: ci-public-placeholder
+          VITE_SUPABASE_PROJECT_ID: ci-project
+          VITE_APP_URL: https://rentauto.ca
+        run: npm run build
+
+      - name: Enforce entry bundle budget
+        run: node scripts/check-bundle-budget.mjs
