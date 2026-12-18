@@ -16,7 +16,29 @@ export function EditorialHero({ availableToday }: EditorialHeroProps) {
     <section className="relative isolate">
       <div className="absolute inset-0 -z-10">
         <picture>
+          <source
+            media="(min-width: 768px)"
+            type="image/avif"
+            srcSet="/images/rentauto/hero-road-640.avif 640w, /images/rentauto/hero-road-960.avif 960w, /images/rentauto/hero-road-1280.avif 1280w"
+            sizes="100vw"
+          />
+          <source
+            media="(min-width: 768px)"
+            type="image/webp"
+            srcSet="/images/rentauto/hero-road-640.webp 640w, /images/rentauto/hero-road-960.webp 960w, /images/rentauto/hero-road-1280.webp 1280w"
+            sizes="100vw"
+          />
           <source media="(min-width: 768px)" srcSet={heroDesktop} />
+          <source
+            type="image/avif"
+            srcSet="/images/rentauto/hero-mobile-640.avif 640w, /images/rentauto/hero-mobile-960.avif 960w, /images/rentauto/hero-mobile-1280.avif 1280w"
+            sizes="100vw"
+          />
+          <source
+            type="image/webp"
+            srcSet="/images/rentauto/hero-mobile-640.webp 640w, /images/rentauto/hero-mobile-960.webp 960w, /images/rentauto/hero-mobile-1280.webp 1280w"
+            sizes="100vw"
+          />
           <img
             src={heroMobile}
             alt="Car on an open road heading into a Quebec landscape"
