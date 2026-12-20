@@ -1,4 +1,6 @@
 import { Outlet } from "react-router-dom";
+import { GlobalPreferences } from "@/components/GlobalPreferences";
+import { SignupInvitation } from "@/components/SignupInvitation";
 import { AppHeader } from "./AppHeader";
 import { MobileBottomNav } from "./MobileBottomNav";
 import { PublicFooter } from "./PublicFooter";
@@ -13,6 +15,8 @@ export function AppLayout() {
       >
         Skip to main content
       </a>
+      <GlobalPreferences />
+      <SignupInvitation />
       <AppHeader />
       <main id="main-content" tabIndex={-1} className="flex-1">
         <Outlet />

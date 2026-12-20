@@ -1,11 +1,10 @@
 import { Suspense, lazy } from "react";
-import { SignupInvitation } from "@/components/SignupInvitation";
 import { GlobalPreferences } from "@/components/GlobalPreferences";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Outlet } from "react-router-dom";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { RouteMeta } from "@/components/seo/RouteMeta";
@@ -79,6 +78,13 @@ const PageFallback = () => (
   </div>
 );
 
+const StandaloneLayout = () => (
+  <>
+    <GlobalPreferences />
+    <Outlet />
+  </>
+);
+
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <AuthProvider>
@@ -86,8 +92,6 @@ const App = () => (
         <Toaster />
         <Sonner />
         <BrowserRouter>
-          <GlobalPreferences />
-          <SignupInvitation />
           <RouteMeta />
           <Suspense fallback={<PageFallback />}>
             <Routes>
@@ -269,12 +273,14 @@ const App = () => (
                 <Route path="/concierge/:threadId" element={<Concierge />} />
                 <Route path="/travel-planner" element={<TravelPlanner />} />
               </Route>
-              <Route path="/login" element={<Login />} />
-              <Route path="/signup" element={<Signup />} />
-              <Route path="/forgot-password" element={<ForgotPassword />} />
-              <Route path="/reset-password" element={<ResetPassword />} />
-              <Route path="/verify-email" element={<VerifyEmail />} />
-              <Route path="*" element={<NotFound />} />
+              <Route element={<StandaloneLayout />}>
+                <Route path="/login" element={<Login />} />
+                <Route path="/signup" element={<Signup />} />
+                <Route path="/forgot-password" element={<ForgotPassword />} />
+                <Route path="/reset-password" element={<ResetPassword />} />
+                <Route path="/verify-email" element={<VerifyEmail />} />
+                <Route path="*" element={<NotFound />} />
+              </Route>
             </Routes>
           </Suspense>
         </BrowserRouter>
