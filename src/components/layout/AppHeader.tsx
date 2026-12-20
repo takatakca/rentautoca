@@ -217,6 +217,7 @@ function AccountMenu({
         <DropdownMenuTrigger asChild>
           <Button
             variant="ghost"
+            aria-label="Account"
             className={cn(
               "gap-2 rounded-full px-3",
               transparent && "text-overlay-foreground hover:bg-white/10 hover:text-white",
