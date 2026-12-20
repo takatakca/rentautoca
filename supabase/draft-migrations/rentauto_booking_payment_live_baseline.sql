@@ -234,7 +234,7 @@ BEGIN
     'cancellation_policy_snapshot', v_cancellation_snapshot
   );
 END;
-$function$
+$function$;
 
 REVOKE ALL ON FUNCTION rentauto.compute_trip_quote(uuid,timestamptz,timestamptz,uuid[],uuid,uuid) FROM PUBLIC,anon,authenticated;
 GRANT EXECUTE ON FUNCTION rentauto.compute_trip_quote(uuid,timestamptz,timestamptz,uuid[],uuid,uuid) TO service_role;
@@ -737,7 +737,7 @@ BEGIN
     'duplicate', false
   );
 END;
-$function$
+$function$;
 
 REVOKE ALL ON FUNCTION public.rentauto_finalize_paid_booking(uuid,text,text,integer,text,text,timestamptz) FROM PUBLIC,anon,authenticated;
 GRANT EXECUTE ON FUNCTION public.rentauto_finalize_paid_booking(uuid,text,text,integer,text,text,timestamptz) TO service_role;
@@ -825,7 +825,7 @@ BEGIN
     'paymentStatus', v_trip.payment_status
   );
 END;
-$function$
+$function$;
 
 REVOKE ALL ON FUNCTION public.rentauto_fail_checkout_session(uuid,text,text) FROM PUBLIC,anon,authenticated;
 GRANT EXECUTE ON FUNCTION public.rentauto_fail_checkout_session(uuid,text,text) TO service_role;

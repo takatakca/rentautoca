@@ -1,8 +1,8 @@
 ## 2026-12-20 — PR #48 browser setup and release evidence
 
-- The source candidate for comparison was `10cd56c3027434827ef09799856aa3762a84406d`. The latest prior browser job stopped during npm dependency installation. The browser workflow now uses the same frozen-install peer-dependency mode as the passing app job, uses that mode for the pinned Playwright setup, and points the test build at loopback. The lockfile resolves in a local npm dry run.
-- The current main observed for this fix was `c2e7bf2dcef934676dd1089796464b182be10e85`. The branch still needs reconciliation and its exact checks. The fresh-DB booking authority smoke failed separately. Five baseline function fingerprints agree with the fixture. Investigate the remaining runtime assertion in isolated PostgreSQL.
-- Free-standing public proof of this branch and the Rentauto production backup, isolated restore, release SHA and real lifecycle remain outstanding. This change adjusts the browser CI setup only.
+- The source candidate for comparison was `10cd56c3027434827ef09799856aa3762a84406d`. The latest prior browser job stopped during npm dependency installation. The browser workflow now uses the same frozen-install peer-dependency mode as the passing app job, uses that mode for the pinned Playwright setup, and points the test build at loopback. The corrected install and production build both passed on `9f684b8a`. The pinned Playwright then refused Ubuntu 26.04. The browser job uses Ubuntu 24.04, which the pinned release supports.
+- The current main observed for this fix was `c2e7bf2dcef934676dd1089796464b182be10e85`. The branch still needs reconciliation and its exact checks. The fresh-DB smoke stopped at the first REVOKE because the preceding function definition lacked its terminator. Three baseline definitions and one draft replacement had this issue. All four statements are terminated now. The five baseline body fingerprints match their originals.
+- Free-standing public proof of this branch and the Rentauto production backup, isolated restore, release SHA and real lifecycle remain outstanding. These changes affect CI and the draft SQL used for its isolated fixture.
 
 Signed — Codex, status attribution.
 

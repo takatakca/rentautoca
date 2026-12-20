@@ -324,7 +324,7 @@ jobs:
 
   mobile-browser-smoke:
     name: Mobile keyboard browser smoke (320/375/390)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4

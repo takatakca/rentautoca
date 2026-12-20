@@ -216,7 +216,7 @@ BEGIN
     'cancellation_policy_snapshot', v_cancellation_snapshot
   );
 END;
-$function$
+$function$;
 
 REVOKE ALL ON FUNCTION rentauto.compute_trip_quote(uuid,timestamptz,timestamptz,uuid[],uuid,uuid) FROM PUBLIC,anon,authenticated;
 GRANT EXECUTE ON FUNCTION rentauto.compute_trip_quote(uuid,timestamptz,timestamptz,uuid[],uuid,uuid) TO service_role;
