@@ -29,15 +29,16 @@ export function LiveLocationCard({ tripId, showRoute = false }: Props) {
   const queryClient = useQueryClient();
   const queryKey = ["live-location", tripId, showRoute];
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError } = useQuery({
     queryKey,
     queryFn: async (): Promise<LocEvent[]> => {
-      const { data: events } = await supabase
+      const { data: events, error } = await supabase
         .from("vehicle_location_events")
         .select("lat, lng, speed_kmh, heading, recorded_at, accuracy_meters")
         .eq("trip_id", tripId)
         .order("recorded_at", { ascending: false })
         .limit(showRoute ? 50 : 1);
+      if (error) throw error;
       return (events as LocEvent[]) || [];
     },
     refetchInterval: LOCATION_REFRESH_INTERVAL_MS,
@@ -67,7 +68,7 @@ export function LiveLocationCard({ tripId, showRoute = false }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tripId]);
 
-  const last = data?.[0];
+  const last = isError ? undefined : data?.[0];
   const [nowMs, setNowMs] = useState(() => Date.now());
 
   // Re-evaluate freshness locally; do not wait for the 60s network poll to
@@ -132,6 +133,10 @@ export function LiveLocationCard({ tripId, showRoute = false }: Props) {
           <Skeleton className="aspect-[16/9] w-full rounded-lg" />
           <Skeleton className="h-4 w-1/2" />
         </div>
+      ) : isError ? (
+        <p role="status" className="p-6 text-center text-sm text-muted-foreground">
+          Vehicle location is temporarily unavailable.
+        </p>
       ) : !last ? (
         <div className="p-6 text-center text-sm text-muted-foreground">
           <MapPin className="h-8 w-8 mx-auto mb-2 opacity-40" aria-hidden="true" />

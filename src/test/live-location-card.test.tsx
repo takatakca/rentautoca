@@ -10,6 +10,7 @@ const mocks = vi.hoisted(() => {
   return {
     channel,
     useQuery: vi.fn(),
+    from: vi.fn(),
     invalidateQueries: vi.fn(),
     removeChannel: vi.fn(),
   };
@@ -23,6 +24,7 @@ vi.mock("@tanstack/react-query", () => ({
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
     channel: vi.fn(() => mocks.channel),
+    from: mocks.from,
     removeChannel: mocks.removeChannel,
   },
 }));
@@ -34,6 +36,7 @@ describe("LiveLocationCard Realtime subscription", () => {
   beforeEach(() => {
     mocks.useQuery.mockReset().mockReturnValue({ data: [], isLoading: false });
     mocks.invalidateQueries.mockReset();
+    mocks.from.mockReset();
     mocks.removeChannel.mockReset();
     mocks.channel.on.mockReset().mockReturnValue(mocks.channel);
     mocks.channel.subscribe.mockReset().mockReturnValue(mocks.channel);
@@ -66,7 +69,50 @@ describe("LiveLocationCard Realtime subscription", () => {
       expect.any(Function),
     );
     expect(mocks.channel.subscribe).toHaveBeenCalledTimes(1);
+    expect(host.textContent).toContain("Waiting for first location ping");
   });
+  it("preserves a location-read failure instead of presenting an empty history", async () => {
+    const error = new Error("Synthetic location query failure");
+    mocks.from.mockReturnValue({
+      select: vi.fn().mockReturnThis(),
+      eq: vi.fn().mockReturnThis(),
+      order: vi.fn().mockReturnThis(),
+      limit: vi.fn().mockResolvedValue({ data: null, error }),
+    });
+    mocks.useQuery.mockReturnValue({ data: undefined, isLoading: false, isError: true });
+
+    await act(async () => {
+      root.render(<LiveLocationCard tripId="trip-read-failure" />);
+    });
+
+    await expect(mocks.useQuery.mock.calls[0]?.[0].queryFn()).rejects.toBe(error);
+    expect(host.textContent).toContain("Vehicle location is temporarily unavailable.");
+    expect(host.textContent).not.toContain("Waiting for first location ping");
+  });
+
+  it("hides cached coordinates after a failed refresh", async () => {
+    mocks.useQuery.mockReturnValue({
+      data: [{
+        lat: 0,
+        lng: 0,
+        speed_kmh: null,
+        heading: null,
+        recorded_at: new Date(Date.now() - 30_000).toISOString(),
+        accuracy_meters: null,
+      }],
+      isLoading: false,
+      isError: true,
+    });
+
+    await act(async () => {
+      root.render(<LiveLocationCard tripId="trip-cached-refresh-failure" />);
+    });
+
+    expect(host.textContent).toContain("Vehicle location is temporarily unavailable.");
+    expect(host.textContent).not.toContain("LIVE");
+    expect(host.querySelector("iframe")).toBeNull();
+  });
+
   it("labels a recent provider ping as LIVE", async () => {
     mocks.useQuery.mockReturnValue({
       data: [{
