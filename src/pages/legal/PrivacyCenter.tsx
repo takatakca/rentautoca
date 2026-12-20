@@ -127,6 +127,12 @@ const statusLabels: Record<Language, Record<RequestStatus, string>> = {
 
 export default function PrivacyCenter() {
   const { user, isLoading } = useAuth();
+  const account = isLoading ? null : user;
+  return <PrivacyCenterView key={account?.id ?? "signed-out"} user={account} isLoading={isLoading} />;
+}
+
+// Keep drafts, history, and receipts scoped to the account that opened them.
+function PrivacyCenterView({ user, isLoading }: Pick<ReturnType<typeof useAuth>, "user" | "isLoading">) {
   const [lang, setLang] = useState<Language>(() => {
     const current = document.documentElement.lang;
     return current === "en" || current === "es" ? current : "fr";

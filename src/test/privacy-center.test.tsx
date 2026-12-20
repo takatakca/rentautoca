@@ -88,6 +88,37 @@ describe("PrivacyCenter", () => {
     expect(host.textContent).not.toContain("in_review");
   });
 
+  it("keeps a late history response and draft out of a different account's view", async () => {
+    let resolveFirst!: (reply: ReturnType<typeof listReply>) => void;
+    const firstHistory = new Promise<ReturnType<typeof listReply>>(resolve => {
+      resolveFirst = resolve;
+    });
+    const secondItem = { ...historyItem, id: "request-2", receipt_code: "RA-SECOND-ACCOUNT" };
+    invoke.mockReturnValueOnce(firstHistory).mockResolvedValueOnce(listReply([secondItem]));
+
+    await mount();
+    const draft = host.querySelector("textarea")!;
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(
+        draft, "Synthetic unfinished draft",
+      );
+      draft.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    expect(draft.value).toBe("Synthetic unfinished draft");
+
+    useAuth.mockReturnValue({ user: { id: "second-test-user" }, isLoading: false });
+    await mount();
+    expect(host.querySelector("textarea")?.value).toBe("");
+    expect(host.textContent).toContain(secondItem.receipt_code);
+
+    await act(async () => {
+      resolveFirst(listReply([historyItem]));
+      await firstHistory;
+    });
+    expect(host.textContent).toContain(secondItem.receipt_code);
+    expect(host.textContent).not.toContain(historyItem.receipt_code);
+  });
+
   it("shows a history error instead of falsely reporting an empty history", async () => {
     document.documentElement.lang = "en";
     invoke.mockResolvedValue({ data: null, error: new Error("offline") });
