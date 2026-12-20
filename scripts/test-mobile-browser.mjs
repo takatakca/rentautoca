@@ -21,6 +21,63 @@ async function ready() {
 }
 
 let browser;
+
+async function checkExploreDeepLinks() {
+  const context = await browser.newContext({ timezoneId: "America/Toronto" });
+  const page = await context.newPage();
+  const availabilityRequests = [];
+
+  try {
+    await page.route("**/*", async (route) => {
+      const url = new URL(route.request().url());
+      if (url.origin !== base || route.request().method() !== "GET") return route.abort();
+      if (url.pathname === "/rest/v1/cars_public") {
+        return route.fulfill({
+          json: [{
+            id: "11111111-1111-4111-8111-111111111111",
+            make: "Fixture",
+            model: "Car",
+            year: 2026,
+            base_daily_price_cents: 10000,
+            lat: null,
+            lng: null,
+          }],
+        });
+      }
+      if (url.pathname === "/rest/v1/availability_public") {
+        availabilityRequests.push([url.searchParams.get("end_at"), url.searchParams.get("start_at")]);
+      }
+      if (url.pathname.startsWith("/rest/v1/")) return route.fulfill({ json: [] });
+      return route.continue();
+    });
+
+    const cases = [
+      ["2026-12-25", "2026-12-27", "Dec 25 – Dec 27", [
+        ["gt.2026-12-25T05:00:00.000Z", "lt.2026-12-27T05:00:00.000Z"],
+      ]],
+      ["2026-12-25T09:30:00-05:00", "2026-12-27T18:00:00-05:00", "Dec 25 – Dec 27", [
+        ["gt.2026-12-25T14:30:00.000Z", "lt.2026-12-27T23:00:00.000Z"],
+      ]],
+      ["2026-02-30", "2026-03-02", "Any dates", []],
+      ["2026-12-27", "2026-12-25", "Dec 27 – Return", []],
+    ];
+
+    for (const [start, end, label, expectedRequests] of cases) {
+      availabilityRequests.length = 0;
+      const search = new URLSearchParams({ start, end });
+      await page.goto(base + "/explore?" + search, { waitUntil: "domcontentloaded" });
+      await page.getByRole("button", { name: label, exact: true }).waitFor();
+      await page.getByRole("heading", { name: "2026 Fixture Car" }).waitFor();
+      assert(
+        JSON.stringify(availabilityRequests) === JSON.stringify(expectedRequests),
+        "unexpected availability window for " + label + ": " + JSON.stringify(availabilityRequests),
+      );
+    }
+  } finally {
+    await context.close();
+  }
+}
+
 try {
   await ready();
   browser = await chromium.launch({ headless: true });
@@ -79,7 +136,8 @@ try {
     await context.close();
   }
 
-  console.log("Mobile keyboard browser smoke passed at 320/375/390px.");
+  await checkExploreDeepLinks();
+  console.log("Mobile keyboard smoke and Montréal Explore date-link checks passed.");
 } finally {
   if (browser) await browser.close();
   child.kill("SIGTERM");

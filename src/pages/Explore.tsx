@@ -3,6 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { getUnavailableCarIds } from "@/lib/availability";
+import { parseRentalDateParam } from "@/lib/rental-dates";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
@@ -74,15 +75,12 @@ export default function Explore() {
     const loc = p.get("location");
     if (loc) setLocationQuery(loc);
 
-    const s = p.get("start");
-    const e = p.get("end");
-    if (s) {
-      const d = new Date(s);
-      if (!Number.isNaN(d.getTime())) setStartDate(d);
-    }
-    if (e) {
-      const d = new Date(e);
-      if (!Number.isNaN(d.getTime())) setEndDate(d);
+    const missingDate = new Date(NaN);
+    const start = parseRentalDateParam(p.get("start"), missingDate);
+    const end = parseRentalDateParam(p.get("end"), missingDate);
+    if (!Number.isNaN(start.getTime())) {
+      setStartDate(start);
+      if (end.getTime() > start.getTime()) setEndDate(end);
     }
 
     const cat = p.get("category");
