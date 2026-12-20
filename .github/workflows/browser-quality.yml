@@ -103,6 +103,7 @@ jobs:
           node --input-type=module <<'NODE'
           import { readFileSync } from "node:fs";
           const floors = { performance: 0.70, accessibility: 0.95, seo: 0.90 };
+          const failures = [];
           for (const name of ["home", "explore"]) {
             const report = JSON.parse(readFileSync(`/tmp/lighthouse-${name}.json`, "utf8"));
             const scores = Object.fromEntries(
@@ -110,12 +111,30 @@ jobs:
             );
             console.log(name, scores);
             for (const [key, floor] of Object.entries(floors)) {
+              for (const ref of report.categories[key]?.auditRefs ?? []) {
+                const audit = report.audits[ref.id];
+                if (ref.weight > 0 && typeof audit?.score === "number" && audit.score < 1) {
+                  console.log(name, key, ref.id, audit.score, audit.title);
+                }
+              }
               if (scores[key] < floor) {
-                throw new Error(`${name} ${key} score ${scores[key]} below ${floor}`);
+                failures.push(`${name} ${key} score ${scores[key]} below ${floor}`);
               }
             }
           }
+          if (failures.length) throw new Error(failures.join("\n"));
           NODE
+
+      - name: Preserve Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rentauto-lighthouse-${{ github.sha }}
+          path: |
+            /tmp/lighthouse-home.json
+            /tmp/lighthouse-explore.json
+          if-no-files-found: warn
+          retention-days: 7
 
       - if: always()
         name: Preview diagnostics
