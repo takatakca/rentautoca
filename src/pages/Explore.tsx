@@ -318,7 +318,17 @@ export default function Explore() {
                 <span className="truncate">{dateLabel}</span>
               </Button>
             </PopoverTrigger>
-            <PopoverContent aria-label="Rental dates" className="w-auto p-0" align="start">
+            <PopoverContent
+              aria-label="Rental dates"
+              className="w-auto p-0"
+              align="start"
+              onKeyDownCapture={(event) => {
+                if (event.key === "Escape") {
+                  event.preventDefault();
+                  setDatesOpen(false);
+                }
+              }}
+            >
               <Calendar
                 mode="range"
                 selected={{ from: startDate, to: endDate }}

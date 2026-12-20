@@ -85,7 +85,7 @@ export function GlobalPreferences() {
   };
   return <aside className="border-b bg-background px-3 py-2 text-sm" aria-label={t.settings}>
     <div className="flex flex-wrap items-center justify-end gap-3">
-      <select aria-label="Language / Langue / Idioma" value={lang} onChange={e => { const next = e.target.value as Lang; save(languageKey, next); setLang(next); window.dispatchEvent(new Event("rentauto-language-change")); }}>
+      <select className="min-h-11 rounded border border-input bg-background px-2 text-foreground" aria-label="Language / Langue / Idioma" value={lang} onChange={e => { const next = e.target.value as Lang; save(languageKey, next); setLang(next); window.dispatchEvent(new Event("rentauto-language-change")); }}>
         <option value="fr">FR</option><option value="en">EN</option><option value="es">ES</option>
       </select>
       <button type="button" onClick={() => setOpen(v => !v)} aria-expanded={open} aria-controls="rentauto-privacy-choices">{t.settings}</button>
