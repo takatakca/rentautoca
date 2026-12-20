@@ -333,14 +333,16 @@ jobs:
           node-version: "22"
           cache: npm
       - name: Install dependencies
-        run: npm ci
+        run: npm ci --legacy-peer-deps --no-audit --no-fund
       - name: Build production app
         env:
           VITE_APP_URL: https://rentauto.ca
+          VITE_TAKATAK_SUPABASE_URL: http://127.0.0.1:4183
+          VITE_TAKATAK_SUPABASE_PUBLISHABLE_KEY: ci-public-placeholder
         run: npm run build
       - name: Install isolated Playwright browser harness
         run: |
-          npm install --no-save --no-package-lock playwright@1.57.0
+          npm install --legacy-peer-deps --no-save --no-package-lock --no-audit --no-fund playwright@1.57.0
           npx playwright install --with-deps chromium
       - name: Keyboard/mobile browser gate
         run: node scripts/test-mobile-browser.mjs

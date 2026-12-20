@@ -1,3 +1,11 @@
+## 2026-12-20 — PR #48 browser setup and release evidence
+
+- The source candidate for comparison was `10cd56c3027434827ef09799856aa3762a84406d`. The latest prior browser job stopped during npm dependency installation. The browser workflow now uses the same frozen-install peer-dependency mode as the passing app job, uses that mode for the pinned Playwright setup, and points the test build at loopback. The lockfile resolves in a local npm dry run.
+- The current main observed for this fix was `c2e7bf2dcef934676dd1089796464b182be10e85`. The branch still needs reconciliation and its exact checks. The fresh-DB booking authority smoke failed separately. Five baseline function fingerprints agree with the fixture. Investigate the remaining runtime assertion in isolated PostgreSQL.
+- Free-standing public proof of this branch and the Rentauto production backup, isolated restore, release SHA and real lifecycle remain outstanding. This change adjusts the browser CI setup only.
+
+Signed — Codex, status attribution.
+
 ## 2026-12-14 — Current release queue — GPS freshness candidate green; production NO-GO
 
 ## 2026-12-14 — Next release gates after GPS freshness work
