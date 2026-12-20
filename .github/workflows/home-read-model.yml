@@ -1,0 +1,47 @@
+name: Rentauto staged Home read-model
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - "codex/rentauto-read-model-d-*"
+
+permissions:
+  contents: read
+
+jobs:
+  home-read-model:
+    name: Staged public Home read-model SQL
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: rentauto_home_read_model_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d rentauto_home_read_model_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: rentauto_home_read_model_ci
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ensure PostgreSQL client
+        run: |
+          if ! command -v psql >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -y postgresql-client
+          fi
+      - name: Test staged read model
+        run: bash scripts/test-home-read-model-sql.sh

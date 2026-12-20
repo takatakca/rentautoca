@@ -61,6 +61,8 @@ export function PhotoGallery({ photos, title }: Props) {
           <img
             src={hero.url}
             alt={`${title} — photo ${safeIndex + 1} of ${count}`}
+            fetchPriority="high"
+            decoding="async"
             className="h-full w-full object-cover"
             onError={() => markBroken(hero.id)}
           />
@@ -106,6 +108,8 @@ export function PhotoGallery({ photos, title }: Props) {
           <img
             src={hero.url}
             alt={`${title} — main photo`}
+            fetchPriority="high"
+            decoding="async"
             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
             onError={() => markBroken(hero.id)}
           />
@@ -125,6 +129,7 @@ export function PhotoGallery({ photos, title }: Props) {
                 src={p.url}
                 alt={`${title} — supporting photo ${i + 2}`}
                 loading="lazy"
+                decoding="async"
                 className="h-full w-full object-cover"
                 onError={() => markBroken(p.id)}
               />

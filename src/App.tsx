@@ -11,12 +11,12 @@ import { RouteMeta } from "@/components/seo/RouteMeta";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { Loader2 } from "lucide-react";
 import Home from "./pages/Home";
-import Login from "./pages/Login";
-import Signup from "./pages/Signup";
-import ForgotPassword from "./pages/ForgotPassword";
-import ResetPassword from "./pages/ResetPassword";
-import VerifyEmail from "./pages/VerifyEmail";
 
+const Login = lazy(() => import("./pages/Login"));
+const Signup = lazy(() => import("./pages/Signup"));
+const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
+const ResetPassword = lazy(() => import("./pages/ResetPassword"));
+const VerifyEmail = lazy(() => import("./pages/VerifyEmail"));
 const Explore = lazy(() => import("./pages/Explore"));
 const Trips = lazy(() => import("./pages/Trips"));
 const TripDetail = lazy(() => import("./pages/TripDetail"));
@@ -73,8 +73,14 @@ const NotFound = lazy(() => import("./pages/NotFound"));
 const queryClient = new QueryClient();
 
 const PageFallback = () => (
-  <div className="flex min-h-[50vh] items-center justify-center">
-    <Loader2 className="h-8 w-8 animate-spin text-primary" />
+  <div
+    className="flex min-h-[50vh] items-center justify-center"
+    role="status"
+    aria-live="polite"
+    aria-atomic="true"
+  >
+    <Loader2 className="h-8 w-8 animate-spin text-primary" aria-hidden="true" />
+    <span className="sr-only">Loading page…</span>
   </div>
 );
 

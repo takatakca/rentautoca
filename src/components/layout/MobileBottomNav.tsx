@@ -15,7 +15,7 @@ const navItems = [
     path: "/trips",
   },
   { icon: MessageSquare, label: "Inbox", path: "/messages" },
-  { icon: MoreHorizontal, label: "More", path: "/more" },
+  { icon: MoreHorizontal, label: "Account", path: "/more" },
 ];
 
 export function shouldHideMobileBottomNav(pathname: string): boolean {

@@ -1,0 +1,52 @@
+name: Rentauto SEO crawl
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - "codex/rentauto-seo-a-*"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rentauto-seo-crawl-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  crawl:
+    name: Direct GET SEO crawl
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --legacy-peer-deps --no-audit --no-fund
+      - name: Build
+        env:
+          VITE_SUPABASE_URL: https://example.supabase.co
+          VITE_SUPABASE_PUBLISHABLE_KEY: ci-public-placeholder
+          VITE_SUPABASE_PROJECT_ID: ci-project
+          VITE_APP_URL: https://rentauto.ca
+        run: npm run build
+      - name: Start production server
+        run: |
+          PORT=4174 node server.cjs > /tmp/rentauto-server.log 2>&1 &
+          echo $! > /tmp/rentauto-server.pid
+          for attempt in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:4174/healthz >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/rentauto-server.log
+          exit 1
+      - name: Crawl SEO routes
+        run: node scripts/crawl-seo.mjs http://127.0.0.1:4174
+      - if: always()
+        run: |
+          test ! -f /tmp/rentauto-server.log || cat /tmp/rentauto-server.log
+          test ! -f /tmp/rentauto-server.pid || kill "$(cat /tmp/rentauto-server.pid)" 2>/dev/null || true

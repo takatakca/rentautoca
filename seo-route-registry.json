@@ -1,0 +1,429 @@
+{
+  "site": "https://rentauto.ca",
+  "fallback": {
+    "title": "Rentauto.ca — Peer-to-peer car rental in Canada",
+    "description": "Rent cars from trusted local hosts across Canada. Skip the rental counter and book unique vehicles at great prices."
+  },
+  "routes": [
+    {
+      "pattern": "/",
+      "title": "Rentauto.ca — Peer-to-peer car rental in Canada",
+      "description": "Rent cars from trusted local hosts across Canada. Skip the rental counter and book unique vehicles at great prices.",
+      "indexable": true,
+      "sitemap": true
+    },
+    {
+      "pattern": "/explore",
+      "title": "Explore cars to rent in Canada | Rentauto.ca",
+      "description": "Browse cars, SUVs and trucks available to rent from local hosts. Filter by city, dates and vehicle type.",
+      "indexable": true,
+      "sitemap": true
+    },
+    {
+      "pattern": "/concierge",
+      "title": "AI Rental Concierge | Rentauto.ca",
+      "description": "Chat with the Rentauto AI Concierge to find vehicles, compare protection plans and get exact trip quotes in seconds.",
+      "indexable": true,
+      "sitemap": true
+    },
+    {
+      "pattern": "/concierge/:threadId",
+      "title": "AI Rental Concierge | Rentauto.ca",
+      "description": "Your saved concierge conversation — vehicle matches, quotes and rental advice from Rentauto's AI assistant.",
+      "indexable": false,
+      "sitemap": false
+    },
+    {
+      "pattern": "/travel-planner",
+      "title": "Travel Planner — Plan your trip | Rentauto.ca",
+      "description": "Tell us where you're going and Rentauto's AI planner matches the right vehicle, price and pickup timing.",
+      "indexable": true,
+      "sitemap": true
+    },
+    {
+      "pattern": "/cars/:carId",
+      "title": "Car details — Book this vehicle | Rentauto.ca",
+      "description": "See photos, pricing, protection plans and availability for this vehicle. Reserve directly from the host on Rentauto.ca.",
+      "indexable": true,
+      "sitemap": false
+    },
+    {
+      "pattern": "/favorites",
+      "title": "Your favorite cars | Rentauto.ca",
+      "description": "Saved vehicles you can return to and book whenever you're ready to plan your next trip.",
+      "indexable": false,
+      "sitemap": false
+    },
+    {
+      "pattern": "/trips",
+      "title": "Your trips | Rentauto.ca",
+      "description": "Manage upcoming and past car rentals, view trip details and contact your host.",
+      "indexable": false,
+      "sitemap": false
+    },
+    {
+      "pattern": "/trips/:tripId",
+      "title": "Trip details | Rentauto.ca",
+      "description": "View pickup, return, pricing and host details for your Rentauto trip.",
+      "indexable": false,
+      "sitemap": false
+    },
+    {
+      "pattern": "/trips/:tripId/check-in",
+      "title": "Trip check-in | Rentauto.ca",
+      "description": "Confirm pickup, capture vehicle photos, odometer and fuel, and start your Rentauto trip.",
+      "indexable": false,
+      "sitemap": false
+    },
+    {
+      "pattern": "/trips/:tripId/check-out",
+      "title": "Trip check-out | Rentauto.ca",
+      "description": "Return your rental: capture final photos, odometer and fuel, then end the trip.",
+      "indexable": false,
+      "sitemap": false
+    },
+    {
+      "pattern": "/trips/:tripId/report-issue",
+      "title": "Report a trip issue | Rentauto.ca",
+      "description": "Report damage, accidents, late returns or other incidents related to your Rentauto rental.",
+      "indexable": false,
+      "sitemap": false
+    },
+    {
+      "pattern": "/checkout/:tripId",
+      "title": "Review and confirm your booking | Rentauto.ca",
+      "description": "Review trip dates, pricing and protection coverage before confirming your car rental on Rentauto.ca.",
+      "indexable": false,
+      "sitemap": false
+    },
+    {
+      "pattern": "/messages",
+      "title": "Messages | Rentauto.ca",
+      "description": "Chat with your host or guest about pickup, return and trip details.",
+      "indexable": false,
+      "sitemap": false
+    },
+    {
+      "pattern": "/profile",
+      "title": "Your profile | Rentauto.ca",
+      "description": "Manage your Rentauto account, verification and personal information.",
+      "indexable": false,
+      "sitemap": false
+    },
+    {
+      "pattern": "/more",
+      "title": "Account & settings | Rentauto.ca",
+      "description": "Account settings, verification and quick links for your Rentauto experience.",
+      "indexable": false,
+      "sitemap": false
+    },
+    {
+      "pattern": "/become-host",
+      "title": "Become a host — Earn with your car | Rentauto.ca",
+      "description": "List your car on Rentauto.ca and earn meaningful income renting to verified Canadian drivers.",
+      "indexable": false,
+      "sitemap": false
+    },
+    {
+      "pattern": "/host",
+      "title": "Host dashboard | Rentauto.ca",
+      "description": "Track earnings, bookings and your fleet performance as a Rentauto host.",
+      "indexable": false,
+      "sitemap": false
+    },
+    {
+      "pattern": "/host/onboarding",
+      "title": "Host onboarding | Rentauto.ca",
+      "description": "Complete the steps required to start earning with your car on Rentauto.ca.",
+      "indexable": false,
+      "sitemap": false
+    },
+    {
+      "pattern": "/host/cars",
+      "title": "Your vehicles | Rentauto.ca",
+      "description": "Manage your listings, pricing, photos and availability on Rentauto.ca.",
+      "indexable": false,
+      "sitemap": false
+    },
+    {
+      "pattern": "/host/cars/:id/edit",
+      "title": "Edit your vehicle | Rentauto.ca",
+      "description": "Update vehicle details, pricing, extras, photos and availability blocks.",
+      "indexable": false,
+      "sitemap": false
+    },
+    {
+      "pattern": "/admin",
+      "title": "Admin panel | Rentauto.ca",
+      "description": "Internal moderation and oversight tools for the Rentauto.ca marketplace.",
+      "indexable": false,
+      "sitemap": false
+    },
+    {
+      "pattern": "/terms",
+      "title": "Terms of service | Rentauto.ca",
+      "description": "Read the Terms of Service that govern your use of Rentauto.ca in Canada.",
+      "indexable": false,
+      "sitemap": false
+    },
+    {
+      "pattern": "/privacy",
+      "title": "Privacy policy | Rentauto.ca",
+      "description": "How Rentauto.ca collects, uses and protects your personal information under PIPEDA and Quebec Law 25.",
+      "indexable": false,
+      "sitemap": false
+    },
+    {
+      "pattern": "/insurance",
+      "title": "Insurance & protection plans | Rentauto.ca",
+      "description": "Understand the Basic, Silver and Gold protection plans available for trips on Rentauto.ca.",
+      "indexable": false,
+      "sitemap": false
+    },
+    {
+      "pattern": "/cancellation-policy",
+      "title": "Cancellation policy | Rentauto.ca",
+      "description": "Cancellation windows, refunds and host policies for trips booked on Rentauto.ca.",
+      "indexable": false,
+      "sitemap": false
+    },
+    {
+      "pattern": "/help",
+      "title": "Help centre | Rentauto.ca",
+      "description": "Answers to common questions about renting and hosting cars on Rentauto.ca.",
+      "indexable": false,
+      "sitemap": false
+    },
+    {
+      "pattern": "/how-it-works",
+      "title": "How Rentauto works — Rent a car in minutes | Rentauto.ca",
+      "description": "From searching cars to returning the keys: a step-by-step guide to renting a car on Rentauto.ca.",
+      "indexable": true,
+      "sitemap": true
+    },
+    {
+      "pattern": "/for-hosts",
+      "title": "Host resources — Earn with your car | Rentauto.ca",
+      "description": "Pricing tools, calendar control, payouts and protection — everything you need to host successfully on Rentauto.ca.",
+      "indexable": true,
+      "sitemap": true
+    },
+    {
+      "pattern": "/airport-rentals",
+      "title": "Airport car rentals at YUL, YQB and beyond | Rentauto.ca",
+      "description": "Skip the rental counter at Montreal-Trudeau (YUL), Quebec City (YQB) and other Canadian airports. Book directly from local hosts.",
+      "indexable": true,
+      "sitemap": true
+    },
+    {
+      "pattern": "/monthly-car-rentals",
+      "title": "Monthly car rentals in Quebec | Rentauto.ca",
+      "description": "Long-stay car rentals across Quebec with monthly discounts, transparent pricing, and protection plans included.",
+      "indexable": true,
+      "sitemap": true
+    },
+    {
+      "pattern": "/electric-vehicles",
+      "title": "Rent an EV — Tesla, Polestar, Ioniq | Rentauto.ca",
+      "description": "Try the latest electric vehicles from local Quebec hosts. Tesla, Polestar, Hyundai Ioniq, Kia EV6 and more.",
+      "indexable": true,
+      "sitemap": true
+    },
+    {
+      "pattern": "/luxury-rentals",
+      "title": "Luxury car rentals across Quebec | Rentauto.ca",
+      "description": "BMW, Mercedes-AMG, Porsche, Audi RS — book premium cars for weddings, business trips and weekend drives.",
+      "indexable": true,
+      "sitemap": true
+    },
+    {
+      "pattern": "/safety",
+      "title": "Safety & trust on Rentauto | Rentauto.ca",
+      "description": "Verified identities, protection plans, photo check-in and incident reporting — how Rentauto keeps trips safe.",
+      "indexable": true,
+      "sitemap": true
+    },
+    {
+      "pattern": "/tracking",
+      "title": "GPS tracking & privacy on Rentauto | Rentauto.ca",
+      "description": "How Rentauto handles in-trip GPS: active only during your rental, encrypted, and disclosed before you book.",
+      "indexable": true,
+      "sitemap": true
+    },
+    {
+      "pattern": "/login",
+      "title": "Log in to Rentauto.ca",
+      "description": "Sign in to your Rentauto.ca account to book cars or manage your hosting business.",
+      "indexable": false,
+      "sitemap": false
+    },
+    {
+      "pattern": "/signup",
+      "title": "Create your Rentauto.ca account",
+      "description": "Join Rentauto.ca to rent cars from local hosts or list your own vehicle across Canada.",
+      "indexable": false,
+      "sitemap": false
+    },
+    {
+      "pattern": "/forgot-password",
+      "title": "Reset your password | Rentauto.ca",
+      "description": "Request a password reset link for your Rentauto.ca account.",
+      "indexable": false,
+      "sitemap": false
+    },
+    {
+      "pattern": "/reset-password",
+      "title": "Choose a new password | Rentauto.ca",
+      "description": "Set a new password to regain access to your Rentauto.ca account.",
+      "indexable": false,
+      "sitemap": false
+    },
+    {
+      "pattern": "/verify-email",
+      "title": "Verify your email | Rentauto.ca",
+      "description": "Enter the 6-digit code we sent you to confirm your Rentauto.ca account.",
+      "indexable": false,
+      "sitemap": false
+    },
+    {
+      "pattern": "/host/cars/new",
+      "title": "Add a vehicle | Rentauto.ca",
+      "description": "Create a new vehicle listing for your Rentauto host account.",
+      "indexable": false,
+      "sitemap": false
+    },
+    {
+      "pattern": "/host/cars/:id/documents",
+      "title": "Vehicle documents | Rentauto.ca",
+      "description": "Manage documents for a vehicle in your Rentauto host account.",
+      "indexable": false,
+      "sitemap": false
+    },
+    {
+      "pattern": "/admin/launch-checklist",
+      "title": "Launch checklist | Rentauto.ca",
+      "description": "Rentauto administrative launch checklist.",
+      "indexable": false,
+      "sitemap": false
+    },
+    {
+      "pattern": "/admin/vehicle-reviews",
+      "title": "Vehicle reviews | Rentauto.ca",
+      "description": "Rentauto administrative vehicle review queue.",
+      "indexable": false,
+      "sitemap": false
+    },
+    {
+      "pattern": "/admin/incidents",
+      "title": "Trip incidents | Rentauto.ca",
+      "description": "Rentauto administrative incident queue.",
+      "indexable": false,
+      "sitemap": false
+    },
+    {
+      "pattern": "/admin/cancellations",
+      "title": "Cancellations | Rentauto.ca",
+      "description": "Rentauto administrative cancellation queue.",
+      "indexable": false,
+      "sitemap": false
+    },
+    {
+      "pattern": "/admin/payouts",
+      "title": "Payouts | Rentauto.ca",
+      "description": "Rentauto administrative payout controls.",
+      "indexable": false,
+      "sitemap": false
+    },
+    {
+      "pattern": "/admin/support",
+      "title": "Support administration | Rentauto.ca",
+      "description": "Rentauto administrative support queue.",
+      "indexable": false,
+      "sitemap": false
+    },
+    {
+      "pattern": "/dashboard",
+      "title": "Your dashboard | Rentauto.ca",
+      "description": "Manage your Rentauto account and trips.",
+      "indexable": false,
+      "sitemap": false
+    },
+    {
+      "pattern": "/dashboard/trips",
+      "title": "Dashboard trips | Rentauto.ca",
+      "description": "Manage your Rentauto trips.",
+      "indexable": false,
+      "sitemap": false
+    },
+    {
+      "pattern": "/dashboard/favorites",
+      "title": "Dashboard favorites | Rentauto.ca",
+      "description": "Manage your saved Rentauto vehicles.",
+      "indexable": false,
+      "sitemap": false
+    },
+    {
+      "pattern": "/dashboard/messages",
+      "title": "Dashboard messages | Rentauto.ca",
+      "description": "Manage your Rentauto trip messages.",
+      "indexable": false,
+      "sitemap": false
+    },
+    {
+      "pattern": "/dashboard/profile",
+      "title": "Dashboard profile | Rentauto.ca",
+      "description": "Manage your Rentauto profile.",
+      "indexable": false,
+      "sitemap": false
+    },
+    {
+      "pattern": "/dashboard/documents",
+      "title": "Dashboard documents | Rentauto.ca",
+      "description": "Manage your Rentauto documents.",
+      "indexable": false,
+      "sitemap": false
+    },
+    {
+      "pattern": "/dashboard/payments",
+      "title": "Dashboard payments | Rentauto.ca",
+      "description": "View your Rentauto payment history.",
+      "indexable": false,
+      "sitemap": false
+    },
+    {
+      "pattern": "/dashboard/notifications",
+      "title": "Dashboard notifications | Rentauto.ca",
+      "description": "Manage your Rentauto notifications.",
+      "indexable": false,
+      "sitemap": false
+    },
+    {
+      "pattern": "/dashboard/support",
+      "title": "Dashboard support | Rentauto.ca",
+      "description": "Manage your Rentauto support requests.",
+      "indexable": false,
+      "sitemap": false
+    },
+    {
+      "pattern": "/dashboard/security",
+      "title": "Dashboard security | Rentauto.ca",
+      "description": "Manage your Rentauto account security.",
+      "indexable": false,
+      "sitemap": false
+    },
+    {
+      "pattern": "/privacy-center",
+      "title": "Privacy centre | Rentauto.ca",
+      "description": "Review your privacy choices and requests.",
+      "indexable": false,
+      "sitemap": false
+    },
+    {
+      "pattern": "/admin/privacy-requests",
+      "title": "Privacy request administration | Rentauto.ca",
+      "description": "Restricted workspace for privacy requests.",
+      "indexable": false,
+      "sitemap": false
+    }
+  ]
+}
