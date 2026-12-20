@@ -12,7 +12,11 @@ describe("Rentauto production SEO contracts", () => {
   const readme = read("README.md");
 
   it("uses rentauto.ca as the production canonical origin", () => {
-    expect(indexHtml).toContain('rel="canonical" href="https://rentauto.ca/"');
+    expect(indexHtml).not.toMatch(/rel=["']canonical["']/i);
+    expect(routeMeta.match(/rel="canonical"/g)).toHaveLength(1);
+    expect(routeMeta).toContain('<link rel="canonical" href={canonical} />');
+    expect(routeMeta).toContain('shouldNoIndex(pathname, Boolean(matched))');
+    expect(routeMeta).toContain('noIndex ? "noindex, nofollow" : "index, follow"');
     expect(indexHtml).toContain('property="og:url" content="https://rentauto.ca/"');
     expect(routeMeta).toContain('|| "https://rentauto.ca"');
     expect(indexHtml).not.toContain("rentautoca.lovable.app");
