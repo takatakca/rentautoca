@@ -394,7 +394,7 @@ export default function Home() {
                   <Link to={user ? "/become-host" : "/signup"}>{user ? "Become a host" : "Get started"}</Link>
                 </Button>
                 <Button asChild size="lg" variant="outline" className="rounded-full bg-overlay-foreground/10 text-overlay-foreground border-overlay-foreground/30 hover:bg-overlay-foreground/20 hover:text-overlay-foreground">
-                  <Link to="/for-hosts">Learn more</Link>
+                  <Link to="/for-hosts">Learn more about hosting</Link>
                 </Button>
               </div>
             </div>
