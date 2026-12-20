@@ -1,0 +1,162 @@
+name: Rentauto browser quality
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - "codex/rentauto-a11y-images-c-*"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rentauto-browser-quality-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  browser-quality:
+    name: Axe + Lighthouse public pages
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --legacy-peer-deps --no-audit --no-fund
+
+      - name: Install modern image encoders
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg webp libavif-bin
+
+      - name: Generate modern image variants
+        run: bash scripts/generate-modern-images.sh
+
+      - name: Commit modern image variants to isolated branch
+        if: github.event_name == 'push' && !contains(github.event.head_commit.message, '[modern-assets]')
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/images/rentauto
+          if git diff --cached --quiet; then
+            echo "Modern image variants already match source assets."
+            exit 0
+          fi
+          git commit -m "Images C: add generated WebP and AVIF variants [modern-assets]"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+
+      - name: Preserve modern image variants
+        uses: actions/upload-artifact@v4
+        with:
+          name: rentauto-modern-images-${{ github.sha }}
+          path: public/images/rentauto
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Build
+        env:
+          VITE_TAKATAK_SUPABASE_URL: http://127.0.0.1:9
+          VITE_TAKATAK_SUPABASE_PUBLISHABLE_KEY: ci-public-placeholder
+          VITE_APP_URL: https://rentauto.ca
+        run: npm run build
+
+      - name: Start preview
+        run: |
+          npm run preview -- --host 127.0.0.1 --port 4173 > /tmp/rentauto-preview.log 2>&1 &
+          echo $! > /tmp/rentauto-preview.pid
+          for attempt in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:4173/ >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/rentauto-preview.log
+          exit 1
+
+      - name: Sync Chrome and ChromeDriver for Axe
+        run: npx --yes browser-driver-manager@2.0.1 install chrome
+
+      - name: Axe WCAG scan
+        run: |
+          set -o pipefail
+          mkdir -p axe-reports
+          status=0
+          for route in home explore how-it-works; do
+            page="$route"
+            if [ "$route" = home ]; then page=""; fi
+            echo "Axe scan: /$page"
+            npx --yes @axe-core/cli@4.14.1 "http://127.0.0.1:4173/$page" --load-delay=1200 --chrome-options="no-sandbox,disable-dev-shm-usage" --save "axe-reports/axe-$route.json" --exit 2>&1 | tee "/tmp/axe-$route.log" || status=1
+            test -s "axe-reports/axe-$route.json" || status=1
+          done
+          exit "$status"
+
+      - name: Preserve Axe diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rentauto-axe-${{ github.sha }}
+          path: |
+            axe-reports/axe-*.json
+            /tmp/axe-*.log
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Lighthouse home
+        run: |
+          npx --yes lighthouse@13.8.0 http://127.0.0.1:4173/ \
+            --only-categories=performance,accessibility,seo \
+            --chrome-flags="--headless --no-sandbox --disable-gpu" \
+            --output=json --output-path=/tmp/lighthouse-home.json --quiet
+
+      - name: Lighthouse explore
+        run: |
+          npx --yes lighthouse@13.8.0 http://127.0.0.1:4173/explore \
+            --only-categories=performance,accessibility,seo \
+            --chrome-flags="--headless --no-sandbox --disable-gpu" \
+            --output=json --output-path=/tmp/lighthouse-explore.json --quiet
+
+      - name: Enforce Lighthouse floors
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFileSync } from "node:fs";
+          const floors = { performance: 0.70, accessibility: 0.95, seo: 0.90 };
+          const failures = [];
+          for (const name of ["home", "explore"]) {
+            const report = JSON.parse(readFileSync(`/tmp/lighthouse-${name}.json`, "utf8"));
+            const scores = Object.fromEntries(
+              Object.entries(floors).map(([key]) => [key, report.categories[key]?.score ?? 0]),
+            );
+            console.log(name, scores);
+            for (const [key, floor] of Object.entries(floors)) {
+              for (const ref of report.categories[key]?.auditRefs ?? []) {
+                const audit = report.audits[ref.id];
+                if (ref.weight > 0 && typeof audit?.score === "number" && audit.score < 1) {
+                  console.log(name, key, ref.id, audit.score, audit.title);
+                }
+              }
+              if (scores[key] < floor) {
+                failures.push(`${name} ${key} score ${scores[key]} below ${floor}`);
+              }
+            }
+          }
+          if (failures.length) throw new Error(failures.join("\n"));
+          NODE
+
+      - name: Preserve Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rentauto-lighthouse-${{ github.sha }}
+          path: |
+            /tmp/lighthouse-home.json
+            /tmp/lighthouse-explore.json
+          if-no-files-found: warn
+          retention-days: 7
+
+      - if: always()
+        name: Preview diagnostics
+        run: |
+          test ! -f /tmp/rentauto-preview.log || cat /tmp/rentauto-preview.log
+          test ! -f /tmp/rentauto-preview.pid || kill "$(cat /tmp/rentauto-preview.pid)" 2>/dev/null || true

@@ -5,14 +5,14 @@ import { shouldNoIndex } from "@/lib/seo-indexing";
 
 const SITE = (
   (import.meta.env.VITE_APP_URL as string | undefined) || seoRegistry.site
-).replace(/\/$/, "");
+).replace(/\/+$/, "");
 
 export function RouteMeta() {
   const { pathname } = useLocation();
   const matched = findSeoRoute(pathname);
   const meta = matched ?? seoRegistry.fallback;
   const noIndex = shouldNoIndex(pathname);
-  const canonical = `${SITE}${pathname === "/" ? "/" : pathname.replace(/\/$/, "")}`;
+  const canonical = `${SITE}${pathname === "/" ? "/" : pathname.replace(/\/+$/, "")}`;
 
   return (
     <Helmet>

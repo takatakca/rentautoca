@@ -256,7 +256,7 @@ export default function Favorites() {
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-8 w-8"
+                      className="h-11 w-11"
                       onClick={() => remove(v)}
                       aria-label={`Remove ${v.make} ${v.model} from saved cars`}
                     >

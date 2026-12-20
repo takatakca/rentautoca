@@ -91,8 +91,9 @@ function renderIndex(pathname) {
 
   let html = indexTemplate
     .replace(/<title>[^<]*<\/title>/i, `<title>${title}</title>`)
-    .replace(/<meta\s+name="description"[^>]*>/i, `<meta name="description" content="${description}" />`)
-    .replace(/<link\s+rel="canonical"[^>]*>/i, `<link rel="canonical" href="${url}" />`);
+    .replace(/<meta\s+name="description"[^>]*>/i, `<meta name="description" content="${description}" />`);
+
+  html = replaceMeta(html, /<link\s+rel="canonical"[^>]*>/i, `<link rel="canonical" href="${url}" data-rh="true" />`);
 
   html = replaceMeta(html, /<meta\s+name="robots"[^>]*>/i, `<meta name="robots" content="${robots}" />`);
   html = replaceMeta(html, /<meta\s+property="og:title"[^>]*>/i, `<meta property="og:title" content="${title}" />`);

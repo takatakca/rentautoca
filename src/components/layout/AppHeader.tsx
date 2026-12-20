@@ -217,6 +217,7 @@ function AccountMenu({
         <DropdownMenuTrigger asChild>
           <Button
             variant="ghost"
+            aria-label="Account"
             className={cn(
               "gap-2 rounded-full px-3",
               transparent && "text-overlay-foreground hover:bg-white/10 hover:text-white",
@@ -261,7 +262,7 @@ function AccountMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" className="relative h-10 w-10 rounded-full p-0">
+        <Button variant="ghost" className="relative h-11 w-11 rounded-full p-0">
           <Avatar className="h-10 w-10">
             <AvatarFallback className="bg-primary text-primary-foreground">
               {user.email?.charAt(0).toUpperCase() || "U"}

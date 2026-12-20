@@ -47,7 +47,7 @@ const serviceAreas = [
 
 export function PublicFooter() {
   return (
-    <footer className="border-t border-border/60 bg-card/30 mt-12 hidden md:block">
+    <footer className="border-t border-border/60 bg-card/30 mt-12 pb-24 md:pb-0">
       <div className="container py-12">
         <div className="grid gap-10 md:grid-cols-5">
           <div className="md:col-span-1">
@@ -61,7 +61,7 @@ export function PublicFooter() {
           </div>
           {columns.map((col) => (
             <div key={col.heading}>
-              <h3 className="text-sm font-semibold text-foreground mb-3">{col.heading}</h3>
+              <h2 className="text-sm font-semibold text-foreground mb-3">{col.heading}</h2>
               <ul className="space-y-2">
                 {col.links.map((link) => (
                   <li key={link.to}>
@@ -79,9 +79,9 @@ export function PublicFooter() {
         </div>
 
         <div className="mt-10 pt-8 border-t border-border/60">
-          <h3 className="text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-3">
+          <h2 className="text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-3">
             Quebec service areas
-          </h3>
+          </h2>
           <div className="flex flex-wrap gap-2">
             {serviceAreas.map((area) => (
               <Link

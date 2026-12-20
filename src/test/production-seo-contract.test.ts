@@ -37,7 +37,14 @@ describe("Rentauto production SEO contracts", () => {
   });
 
   it("uses rentauto.ca as the production canonical origin", () => {
-    expect(indexHtml).toContain('rel="canonical" href="https://rentauto.ca/"');
+    expect(indexHtml).not.toMatch(/rel=["']canonical["']/i);
+    expect(routeMeta.match(/rel="canonical"/g)).toHaveLength(1);
+    expect(routeMeta).toContain('<link rel="canonical" href={canonical} />');
+    expect(routeMeta).toContain('noIndex ? "noindex, nofollow" : "index, follow"');
+    expect(routeMeta).toContain('|| seoRegistry.site');
+    expect(server).toContain('data-rh="true"');
+    expect(indexHtml).not.toContain("rentautoca.lovable.app");
+    expect(routeMeta).not.toContain("rentautoca.lovable.app");
     expect(indexHtml).toContain('property="og:url" content="https://rentauto.ca/"');
     expect(JSON.stringify(registry)).not.toContain("rentautoca.lovable.app");
   });

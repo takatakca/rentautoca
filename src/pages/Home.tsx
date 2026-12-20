@@ -203,15 +203,27 @@ export default function Home() {
 
       {/* AIRPORT STORY — full-bleed editorial */}
       <section className="relative isolate my-4">
-        <img
-          src={yulImg}
-          alt="Traveller collecting a rental car at Montréal-Trudeau airport"
-          loading="lazy"
-          decoding="async"
-          width={1600}
-          height={1000}
-          className="absolute inset-0 -z-10 h-full w-full object-cover"
-        />
+        <picture>
+          <source
+            type="image/avif"
+            srcSet="/images/rentauto/loc-yul-640.avif 640w, /images/rentauto/loc-yul-960.avif 960w, /images/rentauto/loc-yul-1280.avif 1280w"
+            sizes="100vw"
+          />
+          <source
+            type="image/webp"
+            srcSet="/images/rentauto/loc-yul-640.webp 640w, /images/rentauto/loc-yul-960.webp 960w, /images/rentauto/loc-yul-1280.webp 1280w"
+            sizes="100vw"
+          />
+          <img
+            src={yulImg}
+            alt="Traveller collecting a rental car at Montréal-Trudeau airport"
+            loading="lazy"
+            decoding="async"
+            width={1600}
+            height={1000}
+            className="absolute inset-0 -z-10 h-full w-full object-cover"
+          />
+        </picture>
         <div className="absolute inset-0 -z-10 bg-overlay/75 md:bg-gradient-to-r md:from-overlay/90 md:via-overlay/70 md:to-overlay/30" />
         <div className="container py-16 md:py-24">
           <div className="max-w-xl">
@@ -311,7 +323,7 @@ export default function Home() {
           <ol className="mt-10 grid gap-8 md:grid-cols-4">
             {steps.map((s, i) => (
               <li key={s.title} className="border-t-2 border-foreground/10 pt-5">
-                <span className="block text-4xl md:text-5xl font-bold tracking-tight text-foreground/15">
+                <span className="block text-4xl md:text-5xl font-bold tracking-tight text-muted-foreground">
                   {String(i + 1).padStart(2, "0")}
                 </span>
                 <h3 className="mt-3 flex items-center gap-2 font-semibold">
@@ -382,7 +394,7 @@ export default function Home() {
                   <Link to={user ? "/become-host" : "/signup"}>{user ? "Become a host" : "Get started"}</Link>
                 </Button>
                 <Button asChild size="lg" variant="outline" className="rounded-full bg-overlay-foreground/10 text-overlay-foreground border-overlay-foreground/30 hover:bg-overlay-foreground/20 hover:text-overlay-foreground">
-                  <Link to="/for-hosts">Learn more</Link>
+                  <Link to="/for-hosts">Learn more about hosting</Link>
                 </Button>
               </div>
             </div>

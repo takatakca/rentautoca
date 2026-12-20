@@ -239,7 +239,7 @@ export function ConciergeChat({ threadId, seedPrompt, className, compact }: Conc
             />
             <Button
               size="icon"
-              className="h-9 w-9 shrink-0 rounded-xl"
+              className="h-11 w-11 shrink-0 rounded-xl"
               onClick={submit}
               disabled={busy || !input.trim()}
               aria-label="Send"
