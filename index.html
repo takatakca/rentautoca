@@ -3,6 +3,23 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      if (window.location.pathname === "/") {
+        const hero = document.createElement("link");
+        if ("imageSrcset" in hero) {
+          const scene = window.matchMedia("(min-width: 768px)").matches ? "road" : "mobile";
+          hero.rel = "preload";
+          hero.as = "image";
+          hero.type = "image/avif";
+          hero.fetchPriority = "high";
+          hero.imageSizes = "100vw";
+          hero.imageSrcset = [640, 960, 1280]
+            .map((width) => `/images/rentauto/hero-${scene}-${width}.avif ${width}w`)
+            .join(", ");
+          document.head.append(hero);
+        }
+      }
+    </script>
     <title>Rentauto.ca — Peer-to-peer car rental in Canada</title>
     <meta name="description" content="Skip the rental counter. Rent cars from trusted local hosts across Canada. Book unique vehicles at great prices." />
     <meta name="author" content="Rentauto" />
