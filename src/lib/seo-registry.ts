@@ -17,7 +17,7 @@ type SeoRegistry = {
 export const seoRegistry = registryJson as SeoRegistry;
 
 function escapeRegExp(value: string) {
-  return value.replace(/[.*+?^{"}()|[\]\\]/g, "\\$&");
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
 function routePatternToRegExp(pattern: string) {
