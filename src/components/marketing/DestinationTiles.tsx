@@ -36,12 +36,12 @@ export function DestinationTiles() {
               <source
                 type="image/avif"
                 srcSet={`/images/rentauto/${t.modern}-640.avif 640w, /images/rentauto/${t.modern}-960.avif 960w, /images/rentauto/${t.modern}-1280.avif 1280w`}
-                sizes="(min-width: 768px) 50vw, 100vw"
+                sizes={t.span ? "(min-width: 768px) calc(50vw - 40px), (min-width: 640px) calc(50vw - 40px), calc(100vw - 64px)" : "(min-width: 768px) calc(25vw - 28px), (min-width: 640px) calc(50vw - 40px), calc(100vw - 64px)"}
               />
               <source
                 type="image/webp"
                 srcSet={`/images/rentauto/${t.modern}-640.webp 640w, /images/rentauto/${t.modern}-960.webp 960w, /images/rentauto/${t.modern}-1280.webp 1280w`}
-                sizes="(min-width: 768px) 50vw, 100vw"
+                sizes={t.span ? "(min-width: 768px) calc(50vw - 40px), (min-width: 640px) calc(50vw - 40px), calc(100vw - 64px)" : "(min-width: 768px) calc(25vw - 28px), (min-width: 640px) calc(50vw - 40px), calc(100vw - 64px)"}
               />
               <img
                 src={t.img}
