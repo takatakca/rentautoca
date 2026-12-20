@@ -80,9 +80,25 @@ jobs:
 
       - name: Axe WCAG scan
         run: |
-          npx --yes @axe-core/cli@4.14.1 http://127.0.0.1:4173/ --load-delay=1200 --chrome-options="no-sandbox,disable-dev-shm-usage" --exit
-          npx --yes @axe-core/cli@4.14.1 http://127.0.0.1:4173/explore --load-delay=1200 --chrome-options="no-sandbox,disable-dev-shm-usage" --exit
-          npx --yes @axe-core/cli@4.14.1 http://127.0.0.1:4173/how-it-works --load-delay=1200 --chrome-options="no-sandbox,disable-dev-shm-usage" --exit
+          status=0
+          for route in home explore how-it-works; do
+            page="$route"
+            if [ "$route" = home ]; then page=""; fi
+            echo "Axe scan: /$page"
+            npx --yes @axe-core/cli@4.14.1 "http://127.0.0.1:4173/$page" --load-delay=1200 --chrome-options="no-sandbox,disable-dev-shm-usage" --save "/tmp/axe-$route.json" --exit 2>&1 | tee "/tmp/axe-$route.log" || status=1
+          done
+          exit "$status"
+
+      - name: Preserve Axe diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rentauto-axe-${{ github.sha }}
+          path: |
+            /tmp/axe-*.json
+            /tmp/axe-*.log
+          if-no-files-found: warn
+          retention-days: 7
 
       - name: Lighthouse home
         run: |
