@@ -80,12 +80,15 @@ jobs:
 
       - name: Axe WCAG scan
         run: |
+          set -o pipefail
+          mkdir -p axe-reports
           status=0
           for route in home explore how-it-works; do
             page="$route"
             if [ "$route" = home ]; then page=""; fi
             echo "Axe scan: /$page"
-            npx --yes @axe-core/cli@4.14.1 "http://127.0.0.1:4173/$page" --load-delay=1200 --chrome-options="no-sandbox,disable-dev-shm-usage" --save "/tmp/axe-$route.json" --exit 2>&1 | tee "/tmp/axe-$route.log" || status=1
+            npx --yes @axe-core/cli@4.14.1 "http://127.0.0.1:4173/$page" --load-delay=1200 --chrome-options="no-sandbox,disable-dev-shm-usage" --save "axe-reports/axe-$route.json" --exit 2>&1 | tee "/tmp/axe-$route.log" || status=1
+            test -s "axe-reports/axe-$route.json" || status=1
           done
           exit "$status"
 
@@ -95,7 +98,7 @@ jobs:
         with:
           name: rentauto-axe-${{ github.sha }}
           path: |
-            /tmp/axe-*.json
+            axe-reports/axe-*.json
             /tmp/axe-*.log
           if-no-files-found: warn
           retention-days: 7
