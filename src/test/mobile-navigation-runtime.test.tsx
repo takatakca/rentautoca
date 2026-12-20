@@ -70,7 +70,7 @@ describe("MobileBottomNav runtime accessibility", () => {
     const { container, cleanup } = renderMobileNav("/explore");
 
     try {
-      for (const name of ["Drive", "Favorites", "Trips", "Inbox", "More"]) {
+      for (const name of ["Drive", "Favorites", "Trips", "Inbox", "Account"]) {
         const link = linkByLabel(container, name);
         expect(link.classList.contains("min-w-11")).toBe(true);
         expect(link.classList.contains("min-h-11")).toBe(true);

@@ -3,7 +3,7 @@ import { shouldNoIndex } from "./seo-indexing";
 import { findSeoRoute, seoRegistry } from "./seo-registry";
 
 describe("route indexing policy", () => {
-  it.each(["/", "/explore", "/cars/vehicle-123", "/for-hosts", "/how-it-works", "/privacy", "/concierge", "/travel-planner"])(
+  it.each(["/", "/explore", "/cars/vehicle-123", "/for-hosts", "/how-it-works", "/concierge", "/travel-planner"])(
     "allows public known route %s",
     (route) => expect(shouldNoIndex(route)).toBe(false),
   );

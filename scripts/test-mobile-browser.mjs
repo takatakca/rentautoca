@@ -63,19 +63,18 @@ try {
     await dateButton.waitFor({ state: "visible" });
     await dateButton.focus();
     await page.keyboard.press("Enter");
-    const popover = page.locator('[data-radix-popper-content-wrapper]').first();
+    const popover = page.getByRole("dialog", { name: "Rental dates", exact: true });
     await popover.waitFor({ state: "visible" });
 
     await page.keyboard.press("Tab");
-    const focusInsidePopover = await page.evaluate(() =>
-      Boolean(document.activeElement?.closest('[data-radix-popper-content-wrapper]')),
-    );
+    const focusInsidePopover = await popover.evaluate((dialog) => dialog.contains(document.activeElement));
     assert(focusInsidePopover, `calendar did not receive keyboard focus at ${width}px`);
 
     await page.keyboard.press("Escape");
     await popover.waitFor({ state: "hidden" });
-    const returnedToTrigger = await dateButton.evaluate((button) => document.activeElement === button);
-    assert(returnedToTrigger, `Escape did not restore calendar trigger focus at ${width}px`);
+    const trigger = await dateButton.elementHandle();
+    await page.waitForFunction((button) => document.activeElement === button, trigger);
+    await trigger.dispose();
 
     await context.close();
   }

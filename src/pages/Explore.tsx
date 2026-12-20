@@ -318,7 +318,7 @@ export default function Explore() {
                 <span className="truncate">{dateLabel}</span>
               </Button>
             </PopoverTrigger>
-            <PopoverContent className="w-auto p-0" align="start">
+            <PopoverContent aria-label="Rental dates" className="w-auto p-0" align="start">
               <Calendar
                 mode="range"
                 selected={{ from: startDate, to: endDate }}
