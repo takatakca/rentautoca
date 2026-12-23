@@ -1,0 +1,309 @@
+-- DRAFT ONLY — DO NOT APPLY TO PRODUCTION.
+-- Candidate delta applied only after the immutable LIVE baseline passes its
+-- signatures / SECURITY DEFINER / search_path / ACL / fingerprint assertions.
+-- Promotion to a real migration requires a separate production authorization.
+
+CREATE OR REPLACE FUNCTION rentauto.compute_trip_quote(p_car_id uuid, p_start_at timestamp with time zone, p_end_at timestamp with time zone, p_selected_extras uuid[] DEFAULT ARRAY[]::uuid[], p_protection_plan_id uuid DEFAULT NULL::uuid, p_ignore_hold_trip_id uuid DEFAULT NULL::uuid)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  v_car rentauto.cars%ROWTYPE;
+  v_days integer;
+  v_base_price integer;
+  v_discount_percent integer := 0;
+  v_discounts integer := 0;
+  v_extras_total integer := 0;
+  v_protection_total integer := 0;
+  v_subtotal integer;
+  v_gst integer;
+  v_qst integer;
+  v_taxes integer;
+  v_total integer;
+  v_selected_extra_ids uuid[] := ARRAY[]::uuid[];
+  v_extras_breakdown jsonb := '[]'::jsonb;
+  v_protection_snapshot jsonb := NULL;
+  v_cancellation_snapshot jsonb := NULL;
+  v_extra record;
+  v_plan rentauto.protection_plans%ROWTYPE;
+  v_requested_extra_count integer := 0;
+  v_found_extra_count integer := 0;
+BEGIN
+  IF p_car_id IS NULL OR p_start_at IS NULL OR p_end_at IS NULL THEN
+    RAISE EXCEPTION 'invalid_trip_dates' USING ERRCODE = '22023';
+  END IF;
+
+  IF p_end_at <= p_start_at THEN
+    RAISE EXCEPTION 'invalid_trip_dates' USING ERRCODE = '22023';
+  END IF;
+
+  IF ((p_end_at AT TIME ZONE 'America/Toronto')::date - (p_start_at AT TIME ZONE 'America/Toronto')::date) > 365 THEN
+    RAISE EXCEPTION 'trip_duration_too_long' USING ERRCODE = '22023';
+  END IF;
+
+  SELECT *
+  INTO v_car
+  FROM rentauto.cars
+  WHERE id = p_car_id
+    AND status = 'active';
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'vehicle_not_available' USING ERRCODE = 'P0002';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1
+    FROM rentauto.availability_blocks b
+    WHERE b.car_id = p_car_id
+      AND b.start_at < p_end_at
+      AND b.end_at > p_start_at
+  ) THEN
+    RAISE EXCEPTION 'dates_not_available' USING ERRCODE = '23P01';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1
+    FROM rentauto.booking_holds h
+    WHERE h.car_id = p_car_id
+      AND h.status = 'active'
+      AND h.expires_at > now()
+      AND h.start_at < p_end_at
+      AND h.end_at > p_start_at
+      AND (
+        p_ignore_hold_trip_id IS NULL
+        OR h.trip_id <> p_ignore_hold_trip_id
+      )
+  ) THEN
+    RAISE EXCEPTION 'dates_temporarily_held' USING ERRCODE = '23P01';
+  END IF;
+
+  v_days := GREATEST(
+    1,
+    (p_end_at AT TIME ZONE 'America/Toronto')::date - (p_start_at AT TIME ZONE 'America/Toronto')::date
+  );
+
+  v_base_price := v_car.base_daily_price_cents * v_days;
+
+  IF v_days >= 7 THEN
+    v_discount_percent := 10;
+  ELSIF v_days >= 3 THEN
+    v_discount_percent := 5;
+  END IF;
+
+  v_discounts := ROUND(v_base_price * v_discount_percent / 100.0)::integer;
+
+  SELECT COUNT(DISTINCT x)
+  INTO v_requested_extra_count
+  FROM unnest(COALESCE(p_selected_extras, ARRAY[]::uuid[])) AS x;
+
+  FOR v_extra IN
+    SELECT
+      e.id,
+      e.name,
+      e.price_cents,
+      e.pricing_type
+    FROM rentauto.car_extras e
+    WHERE e.car_id = p_car_id
+      AND e.is_active = true
+      AND e.id = ANY(COALESCE(p_selected_extras, ARRAY[]::uuid[]))
+    ORDER BY e.name, e.id
+  LOOP
+    v_found_extra_count := v_found_extra_count + 1;
+    v_selected_extra_ids := array_append(v_selected_extra_ids, v_extra.id);
+
+    IF v_extra.pricing_type = 'per_day' THEN
+      v_extras_total := v_extras_total + (v_extra.price_cents * v_days);
+      v_extras_breakdown := v_extras_breakdown || jsonb_build_array(
+        jsonb_build_object(
+          'id', v_extra.id,
+          'name', v_extra.name,
+          'price_cents', v_extra.price_cents * v_days
+        )
+      );
+    ELSE
+      v_extras_total := v_extras_total + v_extra.price_cents;
+      v_extras_breakdown := v_extras_breakdown || jsonb_build_array(
+        jsonb_build_object(
+          'id', v_extra.id,
+          'name', v_extra.name,
+          'price_cents', v_extra.price_cents
+        )
+      );
+    END IF;
+  END LOOP;
+
+  IF v_found_extra_count <> v_requested_extra_count THEN
+    RAISE EXCEPTION 'invalid_extra_selection' USING ERRCODE = '22023';
+  END IF;
+
+  IF p_protection_plan_id IS NOT NULL THEN
+    SELECT *
+    INTO v_plan
+    FROM rentauto.protection_plans
+    WHERE id = p_protection_plan_id
+      AND is_active = true;
+
+    IF NOT FOUND THEN
+      RAISE EXCEPTION 'invalid_protection_plan' USING ERRCODE = '22023';
+    END IF;
+
+    v_protection_total := v_plan.price_per_day_cents * v_days;
+    v_protection_snapshot := jsonb_build_object(
+      'id', v_plan.id,
+      'name', v_plan.name,
+      'tier', v_plan.tier,
+      'price_per_day_cents', v_plan.price_per_day_cents,
+      'deductible_cents', v_plan.deductible_cents,
+      'total_cents', v_protection_total
+    );
+  END IF;
+
+  SELECT jsonb_build_object(
+    'id', cp.id,
+    'name', cp.name,
+    'summary', cp.summary,
+    'rules', cp.rules
+  )
+  INTO v_cancellation_snapshot
+  FROM rentauto.car_policies link
+  JOIN rentauto.cancellation_policies cp
+    ON cp.id = link.cancellation_policy_id
+  WHERE link.car_id = p_car_id
+  ORDER BY cp.name, cp.id
+  LIMIT 1;
+
+  v_subtotal :=
+    v_base_price +
+    v_extras_total +
+    v_protection_total -
+    v_discounts;
+
+  IF v_subtotal < 0 THEN
+    RAISE EXCEPTION 'invalid_price_result';
+  END IF;
+
+  v_gst := ROUND(v_subtotal * 0.05)::integer;
+  v_qst := ROUND(v_subtotal * 0.09975)::integer;
+  v_taxes := v_gst + v_qst;
+  v_total := v_subtotal + v_taxes;
+
+  RETURN jsonb_build_object(
+    'pricing_version', 'qc-v1',
+    'quoted_at', now(),
+    'tax_jurisdiction', 'QC',
+    'days', v_days,
+    'base_price', v_base_price,
+    'extras_total', v_extras_total,
+    'extras_breakdown', v_extras_breakdown,
+    'selected_extra_ids', to_jsonb(v_selected_extra_ids),
+    'protection_plan_id', p_protection_plan_id,
+    'protection_total', v_protection_total,
+    'protection_snapshot', v_protection_snapshot,
+    'discounts', v_discounts,
+    'discount_percent', v_discount_percent,
+    'gst', v_gst,
+    'gst_rate', 0.05,
+    'qst', v_qst,
+    'qst_rate', 0.09975,
+    'taxes', v_taxes,
+    'total_before_tax', v_subtotal,
+    'total_after_tax', v_total,
+    'included_km_total', v_car.included_km_per_day * v_days,
+    'extra_km_price', v_car.extra_km_price_cents,
+    'currency', upper(v_car.currency),
+    'cancellation_policy_snapshot', v_cancellation_snapshot
+  );
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION rentauto.compute_trip_quote(uuid,timestamptz,timestamptz,uuid[],uuid,uuid) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION rentauto.compute_trip_quote(uuid,timestamptz,timestamptz,uuid[],uuid,uuid) TO service_role;
+
+ALTER TABLE rentauto.trips
+  ADD COLUMN IF NOT EXISTS stripe_checkout_generation bigint NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS stripe_checkout_fingerprint text,
+  ADD COLUMN IF NOT EXISTS stripe_checkout_expires_at timestamptz;
+
+CREATE OR REPLACE FUNCTION public.rentauto_claim_checkout_generation(p_trip_id uuid,p_user_id uuid,p_fingerprint text)
+RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path TO 'public','rentauto','pg_temp'
+AS $function$
+DECLARE v_trip rentauto.trips%ROWTYPE; v_hold rentauto.booking_holds%ROWTYPE;
+BEGIN
+  IF p_fingerprint IS NULL OR p_fingerprint !~ '^[0-9a-f]{64}$' THEN RAISE EXCEPTION 'invalid_checkout_fingerprint' USING ERRCODE='22023'; END IF;
+  SELECT * INTO v_trip FROM rentauto.trips WHERE id=p_trip_id FOR UPDATE;
+  IF NOT FOUND OR v_trip.guest_id<>p_user_id THEN RAISE EXCEPTION 'trip_not_found' USING ERRCODE='P0002'; END IF;
+  IF v_trip.status NOT IN ('draft','approved','pending_payment') THEN RAISE EXCEPTION 'trip_not_payable' USING ERRCODE='22023'; END IF;
+  IF NOT EXISTS (SELECT 1 FROM rentauto.driver_verifications v WHERE v.user_id=p_user_id AND v.status='approved' AND v.license_expires_on>=current_date)
+    THEN RAISE EXCEPTION 'driver_verification_required' USING ERRCODE='42501'; END IF;
+  SELECT * INTO v_hold FROM rentauto.booking_holds WHERE trip_id=p_trip_id AND status='active' AND expires_at>now() FOR UPDATE;
+  IF NOT FOUND THEN RAISE EXCEPTION 'booking_hold_expired' USING ERRCODE='P0002'; END IF;
+  -- A bound provider session is returned as-is even when its fingerprint is stale.
+  -- The Edge function must inspect/expire it first, then CAS-release it before a
+  -- new generation can be claimed. This keeps the replacement path reachable
+  -- without ever allowing two payable sessions to be created concurrently.
+  IF v_trip.stripe_session_id IS NULL AND (
+       v_trip.stripe_checkout_fingerprint IS DISTINCT FROM p_fingerprint
+       OR v_trip.stripe_checkout_expires_at IS NULL
+       OR v_trip.stripe_checkout_expires_at <= now()+interval '30 minutes'
+     ) THEN
+    IF v_hold.expires_at < now()+interval '33 minutes' THEN RAISE EXCEPTION 'booking_hold_too_short_for_checkout' USING ERRCODE='22023'; END IF;
+    UPDATE rentauto.trips SET stripe_checkout_generation=stripe_checkout_generation+1,
+      stripe_checkout_fingerprint=p_fingerprint,stripe_checkout_expires_at=now()+interval '32 minutes',updated_at=now()
+      WHERE id=p_trip_id RETURNING * INTO v_trip;
+  END IF;
+  RETURN jsonb_build_object('generation',v_trip.stripe_checkout_generation,'stripeSessionId',v_trip.stripe_session_id,
+    'checkoutExpiresAt',v_trip.stripe_checkout_expires_at,'fingerprint',v_trip.stripe_checkout_fingerprint);
+END;$function$;
+
+CREATE OR REPLACE FUNCTION public.rentauto_release_checkout_session(p_trip_id uuid,p_user_id uuid,p_expected_session_id text,p_generation bigint,p_fingerprint text)
+RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path TO 'public','rentauto','pg_temp'
+AS $function$
+DECLARE v_trip rentauto.trips%ROWTYPE;
+BEGIN
+  SELECT * INTO v_trip FROM rentauto.trips WHERE id=p_trip_id FOR UPDATE;
+  IF NOT FOUND OR v_trip.guest_id<>p_user_id THEN RAISE EXCEPTION 'trip_not_found' USING ERRCODE='P0002'; END IF;
+  IF v_trip.stripe_session_id IS DISTINCT FROM p_expected_session_id OR v_trip.stripe_checkout_generation<>p_generation
+    OR v_trip.stripe_checkout_fingerprint IS DISTINCT FROM p_fingerprint
+    THEN RETURN jsonb_build_object('released',false,'reason','stale_checkout_generation'); END IF;
+  UPDATE rentauto.trips SET stripe_session_id=NULL,stripe_checkout_fingerprint=NULL,stripe_checkout_expires_at=NULL,updated_at=now() WHERE id=p_trip_id;
+  RETURN jsonb_build_object('released',true);
+END;$function$;
+
+CREATE OR REPLACE FUNCTION public.rentauto_record_checkout_session_v2(p_trip_id uuid,p_user_id uuid,p_session_id text,p_generation bigint,p_fingerprint text)
+RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path TO 'public','rentauto','pg_temp'
+AS $function$
+DECLARE v_trip rentauto.trips%ROWTYPE; v_duplicate boolean:=false;
+BEGIN
+  IF p_session_id IS NULL OR btrim(p_session_id)='' OR char_length(p_session_id)>255 THEN RAISE EXCEPTION 'invalid_stripe_session_id' USING ERRCODE='22023'; END IF;
+  IF p_generation IS NULL OR p_generation<1 OR p_fingerprint IS NULL OR p_fingerprint !~ '^[0-9a-f]{64}$'
+    THEN RAISE EXCEPTION 'invalid_checkout_generation' USING ERRCODE='22023'; END IF;
+  SELECT * INTO v_trip FROM rentauto.trips WHERE id=p_trip_id FOR UPDATE;
+  IF NOT FOUND OR v_trip.guest_id<>p_user_id THEN RAISE EXCEPTION 'trip_not_found' USING ERRCODE='P0002'; END IF;
+  IF v_trip.status NOT IN ('draft','approved','pending_payment') THEN RAISE EXCEPTION 'trip_not_payable' USING ERRCODE='22023'; END IF;
+  IF v_trip.stripe_checkout_generation<>p_generation OR v_trip.stripe_checkout_fingerprint IS DISTINCT FROM p_fingerprint
+    THEN RAISE EXCEPTION 'stale_checkout_generation' USING ERRCODE='40001'; END IF;
+  IF NOT EXISTS (SELECT 1 FROM rentauto.driver_verifications v WHERE v.user_id=p_user_id AND v.status='approved' AND v.license_expires_on>=current_date)
+    THEN RAISE EXCEPTION 'driver_verification_required' USING ERRCODE='42501'; END IF;
+  IF NOT EXISTS (SELECT 1 FROM rentauto.booking_holds h WHERE h.trip_id=p_trip_id AND h.status='active' AND h.expires_at>now())
+    THEN RAISE EXCEPTION 'booking_hold_expired' USING ERRCODE='P0002'; END IF;
+  IF v_trip.stripe_session_id IS NOT NULL THEN
+    IF v_trip.stripe_session_id IS DISTINCT FROM p_session_id THEN RAISE EXCEPTION 'checkout_session_conflict' USING ERRCODE='40001'; END IF;
+    v_duplicate:=true;
+  ELSE
+    UPDATE rentauto.trips SET stripe_session_id=p_session_id,status='pending_payment',payment_status='pending',updated_at=now()
+      WHERE id=p_trip_id RETURNING * INTO v_trip;
+    INSERT INTO rentauto.trip_events(trip_id,actor_user_id,event_type,payload_json)
+      VALUES(p_trip_id,p_user_id,'checkout_session_created',jsonb_build_object('status','pending_payment','checkout_generation',p_generation));
+  END IF;
+  RETURN jsonb_build_object('tripId',v_trip.id,'bookingReference',v_trip.booking_reference,'status',v_trip.status,
+    'paymentStatus',v_trip.payment_status,'duplicate',v_duplicate,'checkoutGeneration',p_generation);
+END;$function$;
+
+REVOKE ALL ON FUNCTION public.rentauto_claim_checkout_generation(uuid,uuid,text) FROM PUBLIC,anon,authenticated;
+REVOKE ALL ON FUNCTION public.rentauto_release_checkout_session(uuid,uuid,text,bigint,text) FROM PUBLIC,anon,authenticated;
+REVOKE ALL ON FUNCTION public.rentauto_record_checkout_session_v2(uuid,uuid,text,bigint,text) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.rentauto_claim_checkout_generation(uuid,uuid,text) TO service_role;
+GRANT EXECUTE ON FUNCTION public.rentauto_release_checkout_session(uuid,uuid,text,bigint,text) TO service_role;
+GRANT EXECUTE ON FUNCTION public.rentauto_record_checkout_session_v2(uuid,uuid,text,bigint,text) TO service_role;

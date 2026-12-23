@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams, Link } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
+import { decodeFunctionError } from "@/lib/function-error";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -157,30 +158,30 @@ export default function Checkout() {
         body: { tripId: trip.id, returnPath: `/trips/${trip.id}` },
       });
       if (error) {
-        const msg = error.message || "Could not start payment";
-        if (msg.toLowerCase().includes("driver verification")) {
+        const decoded = await decodeFunctionError(error, "Could not start payment.");
+        if (decoded.code === "DRIVER_VERIFICATION_REQUIRED") {
           setDriverStatus("not_started");
-          toast({
-            title: "Driver verification required",
-            description: "Your driver verification must be approved before payment.",
-          });
+          toast({ title: "Driver verification required", description: "Your driver verification must be approved before payment." });
           navigate("/dashboard/documents?focus=driver");
-        } else if (msg.includes("PAYMENT_NOT_CONFIGURED") || msg.toLowerCase().includes("not configured")) {
+        } else if (decoded.code === "PAYMENT_NOT_CONFIGURED") {
           setPaymentNotConfigured(true);
-        } else if (msg.toLowerCase().includes("no longer available")) {
+        } else if (["BOOKING_HOLD_EXPIRED", "DATES_NOT_AVAILABLE", "TRIP_NOT_FOUND"].includes(decoded.code || "")) {
           setUnavailable(true);
         } else {
-          toast({ title: "Payment failed to start", description: msg, variant: "destructive" });
+          toast({ title: "Payment failed to start", description: decoded.message, variant: "destructive" });
         }
         setPaying(false);
         return;
       }
-      if (data?.error === "PAYMENT_NOT_CONFIGURED") { setPaymentNotConfigured(true); setPaying(false); return; }
+      if (data?.code === "PAYMENT_NOT_CONFIGURED" || data?.error === "PAYMENT_NOT_CONFIGURED") {
+        setPaymentNotConfigured(true); setPaying(false); return;
+      }
       if (data?.url) { window.location.href = data.url; return; }
       toast({ title: "Payment failed to start", variant: "destructive" });
       setPaying(false);
     } catch (e) {
-      toast({ title: "Payment failed to start", description: (e as Error).message, variant: "destructive" });
+      const decoded = await decodeFunctionError(e, "Could not start payment.");
+      toast({ title: "Payment failed to start", description: decoded.message, variant: "destructive" });
       setPaying(false);
     }
   };

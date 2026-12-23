@@ -163,36 +163,36 @@
       "pattern": "/terms",
       "title": "Terms of service | Rentauto.ca",
       "description": "Read the Terms of Service that govern your use of Rentauto.ca in Canada.",
-      "indexable": true,
-      "sitemap": true
+      "indexable": false,
+      "sitemap": false
     },
     {
       "pattern": "/privacy",
       "title": "Privacy policy | Rentauto.ca",
       "description": "How Rentauto.ca collects, uses and protects your personal information under PIPEDA and Quebec Law 25.",
-      "indexable": true,
-      "sitemap": true
+      "indexable": false,
+      "sitemap": false
     },
     {
       "pattern": "/insurance",
       "title": "Insurance & protection plans | Rentauto.ca",
       "description": "Understand the Basic, Silver and Gold protection plans available for trips on Rentauto.ca.",
-      "indexable": true,
-      "sitemap": true
+      "indexable": false,
+      "sitemap": false
     },
     {
       "pattern": "/cancellation-policy",
       "title": "Cancellation policy | Rentauto.ca",
       "description": "Cancellation windows, refunds and host policies for trips booked on Rentauto.ca.",
-      "indexable": true,
-      "sitemap": true
+      "indexable": false,
+      "sitemap": false
     },
     {
       "pattern": "/help",
       "title": "Help centre | Rentauto.ca",
       "description": "Answers to common questions about renting and hosting cars on Rentauto.ca.",
-      "indexable": true,
-      "sitemap": true
+      "indexable": false,
+      "sitemap": false
     },
     {
       "pattern": "/how-it-works",
@@ -408,6 +408,20 @@
       "pattern": "/dashboard/security",
       "title": "Dashboard security | Rentauto.ca",
       "description": "Manage your Rentauto account security.",
+      "indexable": false,
+      "sitemap": false
+    },
+    {
+      "pattern": "/privacy-center",
+      "title": "Privacy centre | Rentauto.ca",
+      "description": "Review your privacy choices and requests.",
+      "indexable": false,
+      "sitemap": false
+    },
+    {
+      "pattern": "/admin/privacy-requests",
+      "title": "Privacy request administration | Rentauto.ca",
+      "description": "Restricted workspace for privacy requests.",
       "indexable": false,
       "sitemap": false
     }

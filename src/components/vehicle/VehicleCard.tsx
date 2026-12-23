@@ -60,6 +60,7 @@ export function VehicleCard({
   variant = "grid",
   footer,
   hideFavorite,
+  detailsSearch,
 }: {
   car: PublicVehicle;
   /** When dates are selected, show an estimated trip total. */
@@ -71,6 +72,8 @@ export function VehicleCard({
   /** Context actions (compare, select, remove) rendered under the card. */
   footer?: React.ReactNode;
   hideFavorite?: boolean;
+  /** Query string forwarded from discovery (start/end booking dates). */
+  detailsSearch?: string;
 }) {
   const { isFavorite, toggle, loading } = useFavorite(car.id);
   const daily = car.base_daily_price_cents / 100;
@@ -89,7 +92,10 @@ export function VehicleCard({
         className,
       )}
     >
-      <Link to={`/cars/${car.id}`} className="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-lg">
+      <Link
+        to={`/cars/${car.id}${detailsSearch ? (detailsSearch.startsWith("?") ? detailsSearch : `?${detailsSearch}`) : ""}`}
+        className="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-lg"
+      >
         <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-muted">
           {car.photo_url ? (
             <img

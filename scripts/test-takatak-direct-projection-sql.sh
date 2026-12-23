@@ -38,6 +38,7 @@ SQL
 # Actual deployed migration source: extract only the direct-trip contract.
 awk '/^create or replace function public.rentauto_record_payment_refund\(/ {exit} {print}' "$source_sql" |
   psql -X -v ON_ERROR_STOP=1
+psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261208024500_rentauto_takatak_projection_minimization.sql
 psql -X -v ON_ERROR_STOP=1 <<'SQL'
 DO $assert$
 BEGIN
@@ -52,11 +53,14 @@ INSERT INTO rentauto.accounts VALUES
 ('11111111-1111-4111-8111-111111111111','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'),
 ('22222222-2222-4222-8222-222222222222','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb');
 INSERT INTO rentauto.trips(
- id,guest_id,status,payment_status,total_cents,currency,booking_reference
+ id,guest_id,car_id,status,payment_status,total_cents,currency,booking_reference,
+ start_at,end_at,pickup_location,return_location,pricing_breakdown
 ) VALUES(
  '33333333-3333-4333-8333-333333333333',
  '11111111-1111-4111-8111-111111111111',
- 'draft','pending',12345,'CAD','RA-CI-001'
+ '55555555-5555-4555-8555-555555555555','draft','pending',12345,'CAD','RA-CI-001',
+ now(),now()+interval '1 day','Sensitive pickup address','Sensitive return address',
+ '{"guest_identity_document":"secret","protection_snapshot":{"plan":"premium"},"base_price":12345}'::jsonb
 );
 DO $assert$
 BEGIN
@@ -71,7 +75,10 @@ BEGIN
     AND "sourceApplication"='RENTAUTO'
     AND "identityId"='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
     AND total=123.45 AND "paymentStatus"='PENDING'
-    AND "fulfillmentStatus"='CONFIRMED')
+    AND "fulfillmentStatus"='CONFIRMED'
+    AND "customerReference" IS NULL
+    AND NOT ("collectedFields" ?| ARRAY['guestId','carId','startAt','endAt','pickupLocation','returnLocation','pricingBreakdown','guest_identity_document'])
+    AND "collectedFields"->>'bookingReference'='RA-CI-001')
  THEN RAISE EXCEPTION 'Initial order projection invalid'; END IF;
 END $assert$;
 UPDATE rentauto.trips SET payment_status='paid' WHERE booking_reference='RA-CI-001';

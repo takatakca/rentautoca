@@ -1,9 +1,10 @@
 import { Suspense, lazy } from "react";
+import { GlobalPreferences } from "@/components/GlobalPreferences";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Outlet } from "react-router-dom";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { RouteMeta } from "@/components/seo/RouteMeta";
@@ -37,6 +38,7 @@ const AdminTripIncidents = lazy(() => import("./pages/AdminTripIncidents"));
 const AdminCancellations = lazy(() => import("./pages/AdminCancellations"));
 const AdminSettlements = lazy(() => import("./pages/AdminSettlements"));
 const AdminSupport = lazy(() => import("./pages/AdminSupport"));
+const AdminPrivacyRequests = lazy(() => import("./pages/AdminPrivacyRequests"));
 const BecomeHost = lazy(() => import("./pages/BecomeHost"));
 const Profile = lazy(() => import("./pages/Profile"));
 const More = lazy(() => import("./pages/More"));
@@ -44,6 +46,7 @@ const CarListing = lazy(() => import("./pages/CarListing"));
 const Favorites = lazy(() => import("./pages/Favorites"));
 const Terms = lazy(() => import("./pages/legal/Terms"));
 const Privacy = lazy(() => import("./pages/legal/Privacy"));
+const PrivacyCenter = lazy(() => import("./pages/legal/PrivacyCenter"));
 const Insurance = lazy(() => import("./pages/legal/Insurance"));
 const CancellationPolicy = lazy(() => import("./pages/legal/CancellationPolicy"));
 const Help = lazy(() => import("./pages/legal/Help"));
@@ -79,6 +82,13 @@ const PageFallback = () => (
     <Loader2 className="h-8 w-8 animate-spin text-primary" aria-hidden="true" />
     <span className="sr-only">Loading page…</span>
   </div>
+);
+
+const StandaloneLayout = () => (
+  <>
+    <GlobalPreferences />
+    <Outlet />
+  </>
 );
 
 const App = () => (
@@ -217,6 +227,14 @@ const App = () => (
                   }
                 />
                 <Route
+                  path="/admin/privacy-requests"
+                  element={
+                    <ProtectedRoute requiredRole="admin">
+                      <AdminPrivacyRequests />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
                   path="/admin/support"
                   element={
                     <ProtectedRoute requiredRole="admin">
@@ -245,6 +263,7 @@ const App = () => (
                 </Route>
                 <Route path="/terms" element={<Terms />} />
                 <Route path="/privacy" element={<Privacy />} />
+                <Route path="/privacy-center" element={<PrivacyCenter />} />
                 <Route path="/insurance" element={<Insurance />} />
                 <Route path="/cancellation-policy" element={<CancellationPolicy />} />
                 <Route path="/help" element={<Help />} />
@@ -260,12 +279,14 @@ const App = () => (
                 <Route path="/concierge/:threadId" element={<Concierge />} />
                 <Route path="/travel-planner" element={<TravelPlanner />} />
               </Route>
-              <Route path="/login" element={<Login />} />
-              <Route path="/signup" element={<Signup />} />
-              <Route path="/forgot-password" element={<ForgotPassword />} />
-              <Route path="/reset-password" element={<ResetPassword />} />
-              <Route path="/verify-email" element={<VerifyEmail />} />
-              <Route path="*" element={<NotFound />} />
+              <Route element={<StandaloneLayout />}>
+                <Route path="/login" element={<Login />} />
+                <Route path="/signup" element={<Signup />} />
+                <Route path="/forgot-password" element={<ForgotPassword />} />
+                <Route path="/reset-password" element={<ResetPassword />} />
+                <Route path="/verify-email" element={<VerifyEmail />} />
+                <Route path="*" element={<NotFound />} />
+              </Route>
             </Routes>
           </Suspense>
         </BrowserRouter>

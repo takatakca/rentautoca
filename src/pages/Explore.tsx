@@ -3,6 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { getUnavailableCarIds } from "@/lib/availability";
+import { parseRentalDateParam } from "@/lib/rental-dates";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
@@ -74,15 +75,12 @@ export default function Explore() {
     const loc = p.get("location");
     if (loc) setLocationQuery(loc);
 
-    const s = p.get("start");
-    const e = p.get("end");
-    if (s) {
-      const d = new Date(s);
-      if (!Number.isNaN(d.getTime())) setStartDate(d);
-    }
-    if (e) {
-      const d = new Date(e);
-      if (!Number.isNaN(d.getTime())) setEndDate(d);
+    const missingDate = new Date(NaN);
+    const start = parseRentalDateParam(p.get("start"), missingDate);
+    const end = parseRentalDateParam(p.get("end"), missingDate);
+    if (!Number.isNaN(start.getTime())) {
+      setStartDate(start);
+      if (end.getTime() > start.getTime()) setEndDate(end);
     }
 
     const cat = p.get("category");
@@ -110,6 +108,16 @@ export default function Explore() {
 
   const tripDays =
     startDate && endDate ? Math.max(1, differenceInCalendarDays(endDate, startDate)) : null;
+
+  const vehicleDetailsSearch = useMemo(() => {
+    const forwarded = new URLSearchParams();
+    const start = searchParams.get("start");
+    const end = searchParams.get("end");
+    if (start) forwarded.set("start", start);
+    if (end) forwarded.set("end", end);
+    const query = forwarded.toString();
+    return query ? `?${query}` : "";
+  }, [searchParams]);
 
   const { data: cars, isLoading, isError, refetch } = useQuery({
     queryKey: [
@@ -308,7 +316,17 @@ export default function Explore() {
                 <span className="truncate">{dateLabel}</span>
               </Button>
             </PopoverTrigger>
-            <PopoverContent className="w-auto p-0" align="start">
+            <PopoverContent
+              aria-label="Rental dates"
+              className="w-auto p-0"
+              align="start"
+              onKeyDownCapture={(event) => {
+                if (event.key === "Escape") {
+                  event.preventDefault();
+                  setDatesOpen(false);
+                }
+              }}
+            >
               <Calendar
                 mode="range"
                 selected={{ from: startDate, to: endDate }}
@@ -390,7 +408,7 @@ export default function Explore() {
         ) : (
           <div className="grid grid-cols-1 gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
             {results.map((car, i) => (
-              <VehicleCard key={car.id} car={car} tripDays={tripDays} eager={i < 3} />
+              <VehicleCard key={car.id} car={car} tripDays={tripDays} eager={i < 3} detailsSearch={vehicleDetailsSearch} />
             ))}
           </div>
         )}

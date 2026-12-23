@@ -3,13 +3,18 @@ import { shouldNoIndex } from "./seo-indexing";
 import { findSeoRoute, seoRegistry } from "./seo-registry";
 
 describe("route indexing policy", () => {
-  it.each(["/", "/explore", "/cars/vehicle-123", "/for-hosts", "/how-it-works", "/privacy", "/concierge", "/travel-planner"])(
+  it.each(["/", "/explore", "/cars/vehicle-123", "/for-hosts", "/how-it-works", "/concierge", "/travel-planner"])(
     "allows public known route %s",
     (route) => expect(shouldNoIndex(route)).toBe(false),
   );
 
-  it.each(["/trips", "/trips/abc", "/checkout/abc", "/dashboard/payments", "/admin/support", "/host/cars", "/profile", "/login", "/signup", "/favorites", "/messages", "/concierge/thread-123", "/TRIPS/", "/become-host", "/host/cars/new", "/host/cars/abc/documents", "/admin/support", "/dashboard/security"])(
+  it.each(["/trips", "/trips/abc", "/checkout/abc", "/dashboard/payments", "/admin/support", "/host/cars", "/profile", "/login", "/signup", "/favorites", "/messages", "/concierge/thread-123", "/TRIPS/", "/become-host", "/host/cars/new", "/host/cars/abc/documents", "/admin/privacy-requests", "/dashboard/security", "/privacy-center"])(
     "excludes private route %s",
+    (route) => expect(shouldNoIndex(route)).toBe(true),
+  );
+
+  it.each(["/privacy", "/terms", "/insurance", "/cancellation-policy", "/help"])(
+    "excludes draft legal content from indexing at %s",
     (route) => expect(shouldNoIndex(route)).toBe(true),
   );
 

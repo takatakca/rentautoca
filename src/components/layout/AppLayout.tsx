@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
+import { GlobalPreferences } from "@/components/GlobalPreferences";
+import { SignupInvitation } from "@/components/SignupInvitation";
 import { AppHeader } from "./AppHeader";
 import { MobileBottomNav } from "./MobileBottomNav";
 import { PublicFooter } from "./PublicFooter";
@@ -8,10 +10,14 @@ import { ConciergeLauncher } from "@/components/concierge/ConciergeLauncher";
 export function AppLayout() {
   const { pathname } = useLocation();
   const mainRef = useRef<HTMLElement>(null);
+  const previousPathname = useRef(pathname);
   const [announcement, setAnnouncement] = useState("");
 
   useEffect(() => {
-    mainRef.current?.focus({ preventScroll: true });
+    if (previousPathname.current !== pathname) {
+      previousPathname.current = pathname;
+      mainRef.current?.focus({ preventScroll: true });
+    }
     const timer = window.setTimeout(() => {
       setAnnouncement("Page content updated");
     }, 0);
@@ -26,6 +32,8 @@ export function AppLayout() {
       >
         Skip to main content
       </a>
+      <GlobalPreferences />
+      <SignupInvitation />
       <AppHeader />
       <main
         id="main-content"

@@ -45,10 +45,10 @@ for (const route of indexable) {
   assert(canonical(html) === expectedCanonical, `${route.pattern}: canonical mismatch`);
 }
 
-for (const path of ["/login", "/not-a-real-route"]) {
+for (const [path, expectedStatus] of [["/login", 200], ["/privacy-center", 200], ["/privacy", 200], ["/not-a-real-route", 404]]) {
   const response = await fetch(`${origin}${path}`);
   const html = await response.text();
-  assert(response.status === 200, `${path}: SPA fallback must remain 200`);
+  assert(response.status === expectedStatus, `${path}: expected ${expectedStatus}, got ${response.status}`);
   assert(response.headers.get("x-robots-tag") === "noindex, nofollow", `${path}: missing X-Robots-Tag`);
   assert(meta(html, "name", "robots") === "noindex, nofollow", `${path}: missing HTML noindex`);
 }
@@ -62,6 +62,7 @@ for (const route of indexable) {
   assert(sitemap.includes(`<loc>${expected}</loc>`), `sitemap missing ${expected}`);
 }
 assert(!sitemap.includes("/login"), "sitemap leaked private login route");
+assert(!sitemap.includes("/privacy"), "sitemap exposed draft privacy routes");
 assert(!sitemap.includes("/cars/:carId"), "sitemap leaked dynamic placeholder");
 
 console.log(`SEO crawl passed: ${indexable.length} indexable routes + private/unknown fail-closed checks`);

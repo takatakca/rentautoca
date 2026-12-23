@@ -78,7 +78,7 @@ function replaceMeta(html, pattern, replacement) {
 
 function renderIndex(pathname) {
   const registry = getSeoRegistry();
-  if (!registry) return { html: indexTemplate, indexable: false };
+  if (!registry) return { html: indexTemplate, indexable: false, known: true };
   const route = findSeoRoute(registry, pathname);
   const meta = route || registry.fallback;
   const indexable = route?.indexable === true;
@@ -102,7 +102,7 @@ function renderIndex(pathname) {
   html = replaceMeta(html, /<meta\s+name="twitter:title"[^>]*>/i, `<meta name="twitter:title" content="${title}" />`);
   html = replaceMeta(html, /<meta\s+name="twitter:description"[^>]*>/i, `<meta name="twitter:description" content="${description}" />`);
 
-  return { html, indexable };
+  return { html, indexable, known: Boolean(route) };
 }
 
 app.get("/healthz", (_req, res) => {
@@ -136,7 +136,7 @@ app.get(/.*/, (req, res) => {
   const rendered = renderIndex(req.path);
   res.setHeader("Cache-Control", "no-cache");
   if (!rendered.indexable) res.setHeader("X-Robots-Tag", "noindex, nofollow");
-  res.type("html").status(200).send(rendered.html);
+  res.type("html").status(rendered.known ? 200 : 404).send(rendered.html);
 });
 
 const server = app.listen(PORT, () => {
