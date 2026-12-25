@@ -1,3 +1,7 @@
+## 2026-12-25 — PR #54 consent counter (Lane C3)
+
+Checked PR code SHA `e0bc18ee5b8a48677e626d6b4ea1d42f05a00462`, main `971e214a6161665230d2e26aa0ac06e049a10066`. No decision taken. Global revision and retention purge remain proposals pending Loi 25 approval.
+
 ## 2026-12-20 — PR #48 browser setup and release evidence
 
 - The source candidate for comparison was `10cd56c3027434827ef09799856aa3762a84406d`. The latest prior browser job stopped during npm dependency installation. The browser workflow now uses the same frozen-install peer-dependency mode as the passing app job, uses that mode for the pinned Playwright setup, and points the test build at loopback. The corrected install and production build both passed on `9f684b8a`. The pinned Playwright then refused Ubuntu 26.04. The browser job uses Ubuntu 24.04, which the pinned release supports.
